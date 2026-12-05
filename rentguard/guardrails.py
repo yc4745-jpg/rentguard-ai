@@ -1,10 +1,13 @@
 """Fail-closed publication gate. Temporary JSON boundary pending shared schemas."""
 from decimal import Decimal, InvalidOperation
 
-def validate_findings(findings, evidence, costs, housing, *, tool_calls=0, max_tools=4):
+def validate_findings(findings, evidence, costs, housing, *, claim_sources=None, tool_calls=0, max_tools=4):
     """Return accepted findings and audit errors; never trust model-supplied totals."""
     accepted, errors = [], []
+    # claim_sources is provided by trusted extraction/calculation/snapshot adapters,
+    # not by the model or retrieved document text.
     allowed = {str(e["id"]) for e in evidence if isinstance(e, dict) and e.get("id")}
+    claim_sources = claim_sources or {}
     if not isinstance(tool_calls, int) or not 0 <= tool_calls <= max_tools:
         return [], ["Tool budget exceeded"]
     for f in findings:
@@ -35,6 +38,9 @@ def validate_findings(findings, evidence, costs, housing, *, tool_calls=0, max_t
             equal = False
         if not equal:
             errors.append("Authoritative value mismatch"); continue
+        supported = set(claim_sources.get((kind, key), ()))
+        if not supported or not set(ids).issubset(supported):
+            errors.append("Citation does not support authoritative claim"); continue
         # Drop all free-form model prose and use authoritative values.
         accepted.append({"kind":kind,"key":key,"value":source[key],"evidence_ids":ids})
     return accepted, errors
