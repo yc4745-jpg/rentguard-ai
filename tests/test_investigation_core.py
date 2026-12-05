@@ -11,13 +11,19 @@ HOUSING = {"building_id":"42","open_violations":3,"open_class_c":None}
 GOOD = {"kind":"cost","key":"monthly","value":2800,"evidence_ids":["lease-1"]}
 HPD = {"kind":"housing","key":"open_violations","value":3,"building_id":"42","evidence_ids":["hpd-1"]}
 
+BINDINGS = {("cost","monthly"): ["lease-1"], ("housing","open_violations"): ["hpd-1"]}
+
 class GateTests(unittest.TestCase):
     def gate(self, *findings, **kwargs):
-        return validate_findings(findings,EVIDENCE,COSTS,HOUSING,**kwargs)
+        return validate_findings(findings,EVIDENCE,COSTS,HOUSING,claim_sources=BINDINGS,**kwargs)
     def test_valid(self):
         self.assertEqual(len(self.gate(GOOD,HPD)[0]),2)
     def test_fake_citation(self):
         self.assertFalse(self.gate(dict(GOOD,evidence_ids=["invented"]))[0])
+    def test_unrelated_citation(self):
+        self.assertFalse(self.gate(dict(GOOD,evidence_ids=["hpd-1"]))[0])
+    def test_no_binding(self):
+        self.assertFalse(validate_findings([GOOD],EVIDENCE,COSTS,HOUSING)[0])
     def test_wrong_amount(self):
         self.assertFalse(self.gate(dict(GOOD,value=1))[0])
     def test_wrong_building(self):
@@ -43,7 +49,7 @@ class Sequence:
 class AgentTests(unittest.IsolatedAsyncioTestCase):
     async def run_agent(self,model,critic,tools=None,**kwargs):
         return await investigate_core(model,critic,tools or {},evidence=EVIDENCE,
-                                      costs=COSTS,housing=HOUSING,**kwargs)
+                                      costs=COSTS,housing=HOUSING,claim_sources=BINDINGS,**kwargs)
     async def test_pass(self):
         model=Sequence({"findings":[GOOD]})
         critic=Sequence({"decision":"pass","issues":[]})
@@ -70,7 +76,8 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
                        {"findings":[dict(GOOD,evidence_ids=["new"])]})
         report=await self.run_agent(model,Sequence(),{"retrieve":retrieve},use_critic=False)
         self.assertEqual(report["tool_calls"],1)
-        self.assertEqual(len(report["findings"]),1)
+        self.assertEqual(len(report["findings"]),0)
+        self.assertIn("Citation does not support authoritative claim",report["audit"])
     async def test_blocked_tool(self):
         model=Sequence({"tool":"write_file","query":"secret"})
         report=await self.run_agent(model,Sequence(),use_critic=False)
