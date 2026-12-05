@@ -6,6 +6,8 @@ Choose IDs from the official Buildings dataset and verify demo suitability. No A
 import argparse
 import json
 import os
+import time
+from urllib.error import HTTPError, URLError
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
@@ -21,8 +23,18 @@ def get_json(path, params=None):
     headers = {"Accept": "application/json"}
     if os.environ.get("SOCRATA_APP_TOKEN"):
         headers["X-App-Token"] = os.environ["SOCRATA_APP_TOKEN"]
-    with urlopen(Request(url, headers=headers), timeout=45) as response:
-        return json.load(response)
+    for attempt in range(4):
+        try:
+            with urlopen(Request(url, headers=headers), timeout=30) as response:
+                return json.load(response)
+        except HTTPError as exc:
+            if exc.code not in {429, 500, 502, 503, 504} or attempt == 3:
+                raise
+            print(f"Retryable HTTP {exc.code} on {path}; attempt {attempt + 1}/4", flush=True)
+        except (URLError, TimeoutError):
+            if attempt == 3:
+                raise
+        time.sleep(2 ** (attempt + 1))
 
 def fields(dataset):
     meta = get_json("/api/views/" + dataset)
