@@ -3,6 +3,7 @@
 Integration adapter will bind Andrew's shared schemas and actual model provider.
 """
 import json
+import asyncio
 from .critic import review_candidate
 from .guardrails import validate_findings
 
@@ -39,11 +40,23 @@ async def investigate_core(model, critic_model, tools, *, evidence, costs, housi
         if calls >= max_tools or name not in {"retrieve","housing"} or name not in tools or not isinstance(query,str) or len(query)>500:
             audit.append("Blocked tool call"); break
         calls += 1
-        output = await tools[name](query)
+        try:
+            output = await asyncio.wait_for(tools[name](query), timeout=15)
+        except Exception as exc:
+            audit.append('Tool unavailable: '+name+' ('+type(exc).__name__+')')
+            continue
         audit.append("Tool: "+name)
         context.setdefault("tool_results",[]).append({"tool":name,"output":output})
         if name == "retrieve" and isinstance(output,list):
-            context["evidence"].extend(e for e in output if isinstance(e,dict) and e.get("id"))
+            known = {e.get("id") for e in context["evidence"] if isinstance(e,dict)}
+            for e in output:
+                if not isinstance(e,dict) or not isinstance(e.get("id"),str):
+                    continue
+                if e["id"] in known:
+                    audit.append("Duplicate evidence ID ignored")
+                    continue
+                context["evidence"].append(e)
+                known.add(e["id"])
     review = None
     if use_critic:
         review = await review_candidate(critic_model,candidate,context)

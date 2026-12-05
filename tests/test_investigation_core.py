@@ -78,6 +78,21 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report["tool_calls"],1)
         self.assertEqual(len(report["findings"]),0)
         self.assertIn("Citation does not support authoritative claim",report["audit"])
+    async def test_tool_failure_degrades(self):
+        async def retrieve(query):
+            raise TimeoutError("private detail")
+        model=Sequence({"tool":"retrieve","query":"rent"},{"findings":[GOOD]})
+        report=await self.run_agent(model,Sequence(),{"retrieve":retrieve},use_critic=False)
+        self.assertEqual(len(report["findings"]),1)
+        self.assertIn("Tool unavailable: retrieve (TimeoutError)",report["audit"])
+        self.assertNotIn("private detail",str(report))
+    async def test_duplicate_evidence_ignored(self):
+        async def retrieve(query):
+            return [{"id":"lease-1","text":"contradictory content"}]
+        model=Sequence({"tool":"retrieve","query":"rent"},{"findings":[GOOD]})
+        report=await self.run_agent(model,Sequence(),{"retrieve":retrieve},use_critic=False)
+        self.assertEqual(len(report["findings"]),1)
+        self.assertIn("Duplicate evidence ID ignored",report["audit"])
     async def test_blocked_tool(self):
         model=Sequence({"tool":"write_file","query":"secret"})
         report=await self.run_agent(model,Sequence(),use_critic=False)
