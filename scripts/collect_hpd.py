@@ -1,8 +1,7 @@
 """Collect reproducible, privacy-minimized HPD snapshots using NYC Open Data.
 
-Run: python scripts/collect_hpd.py 510711 510865 510851
-The IDs are candidates from the official Buildings dataset; confirm suitability
-for the demo before freezing them. No API token is required for small requests.
+Run: python scripts/collect_hpd.py BUILDING_ID [BUILDING_ID ...]
+Choose IDs from the official Buildings dataset and verify demo suitability. No API token is required for small requests.
 """
 import argparse
 import json
@@ -62,7 +61,7 @@ def collect(building_id, now):
         raise ValueError("Building identity not unique")
     cf = fields(SOURCES["complaints"])
     vf = fields(SOURCES["violations"])
-    c_extra = [x for x in ("major_category", "minor_category", "code", "type", "problem_status") if x in cf]
+    c_extra = [x for x in ("major_category", "minor_category", "problem_code", "type", "problem_status") if x in cf]
     v_extra = [x for x in ("novdescription", "currentstatus", "inspectiondate") if x in vf]
     complaints, cq = query(SOURCES["complaints"],
         f"building_id={bid} AND received_date >= '{start}' AND received_date <= '{end}'",
