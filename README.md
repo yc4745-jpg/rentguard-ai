@@ -50,8 +50,8 @@ The model may extract information, choose an allowed tool, and organize a report
 
 | Concept | Group | Observable implementation | Primary files | Owner |
 |---|---|---|---|---|
-| Structured Output | Tools and Harnesses | Pydantic lease schema with typed fields, `null` for missing values, conflicts, and evidence IDs | `rentguard/schemas.py`, `rentguard/extraction.py` | Ruochen |
-| Semantic RAG | RAG | Real embeddings and cosine top-k over separate private-document and official-policy corpora | `rentguard/retrieval.py` | Ruochen |
+| Structured Output | Tools and Harnesses | Pydantic lease schema with typed fields, `null` for missing values, conflicts, and evidence IDs | `rentguard/schemas.py`, `rentguard/extraction.py` | Andrew |
+| Semantic RAG | RAG | Real embeddings and cosine top-k over separate private-document and official-policy corpora | `rentguard/retrieval.py` | Andrew |
 | Generator/Critic | Multi-Agent | Investigator and Critic are separate model calls with separate instructions; Critic can trigger one revision | `rentguard/agent.py`, `rentguard/critic.py` | Wenyu |
 | Guardrails | Tools and Harnesses | Deterministic validation of citations, costs, HPD values, address identity, and tool limits | `rentguard/guardrails.py` | Wenyu |
 | Offline eval suite | Evaluation | Twelve frozen cases with deterministic checks; six holdout cases support Critic on/off comparison | `evals/runner.py`, `evals/cases/` | Andrew |
@@ -60,25 +60,23 @@ The model may extract information, choose an allowed tool, and organize a report
 
 Ownership means the person is responsible for implementation, tests, fixtures, documentation of actual behavior, and fixing failures in that area. It does not prevent review by another teammate.
 
-### Ruochen (`rf2960`) - Document, Cost, and RAG Intelligence
+### Ruochen (`rf2960`) - Document Parsing and Cost Utilities
 
-Branch: `ruochen/document-rag`
+Branch: `ruochen/docs-costs`
 
 Owns:
 
 - `rentguard/documents.py`: text-based PDF/TXT parsing, page locators, file limits, and readable errors.
-- `rentguard/extraction.py`: structured lease extraction.
 - `rentguard/costs.py`: deterministic `Decimal` calculations and duplicate/conflict handling.
-- `rentguard/retrieval.py`: chunking, embeddings, cosine top-k, and separate private/policy indexes.
-- `data/policies/` and synthetic lease/listing/addendum examples.
-- Unit tests for parsing, extraction contracts, cost math, and semantic retrieval.
-- Four offline eval cases covering lease fields, full cost calculation, unknown utilities, and duplicate fees.
+- `data/samples/`: small synthetic lease/listing/addendum examples used by tests and demos.
+- Unit tests for PDF/TXT parsing, file errors, page locators, cost math, unknown values, duplicate fees, and conflicting amounts.
+- Two offline eval cases covering full cost calculation and unknown/duplicate fees.
 
 Independent acceptance criteria:
 
-- The module runs from its own CLI or tests without Streamlit, HPD, or the Investigator.
+- Both modules run from tests without model credentials, Streamlit, HPD, embeddings, or the Investigator.
 - It accepts the frozen JSON fixtures defined below and returns schema-valid JSON.
-- CI can use a deterministic fake embedding; at least one local test must use the real embedding provider.
+- Cost totals are produced only by deterministic code, and missing or conflicting values are never silently converted to zero.
 
 ### Wenyu (`Dwyyy123`) - Housing, Investigator, Critic, and Guardrails
 
@@ -100,16 +98,19 @@ Independent acceptance criteria:
 - Agent and Critic tests consume frozen `LeaseProfile`, `CostBreakdown`, and `Evidence` fixture JSON instead of waiting for Ruochen's implementation.
 - A model-free test path verifies every deterministic guardrail.
 
-### Andrew (`yc4745-jpg`) - Contracts, Product, Evaluation, and Deployment
+### Andrew (`yc4745-jpg`) - Extraction, RAG, Product, Evaluation, and Deployment
 
-Branch: `andrew/product-evals`
+Branch: `andrew/product-rag-evals`
 
 Owns:
 
 - The initial shared schemas and fixture contract, with team review before feature work.
+- `rentguard/extraction.py`: structured lease extraction with evidence IDs and explicit unknowns/conflicts.
+- `rentguard/retrieval.py`: chunking, real embeddings, cosine top-k, and separate private/policy indexes.
+- `data/policies/`: the small curated official-policy corpus with source URLs and retrieval tests.
 - `app.py` and `rentguard/ui.py`: Streamlit input, presets, results, evidence, unknowns, and audit trail.
 - `evals/runner.py`, deterministic check operators, summaries, and Critic on/off execution.
-- Four end-to-end eval cases covering document conflict, invalid citation, prompt injection, and complaint/violation wording.
+- Six offline eval cases covering structured extraction, semantic retrieval, document conflict, invalid citation, prompt injection, and complaint/violation wording.
 - `pyproject.toml`, lockfile, Dockerfile, CI, secrets configuration, and Cloud Run deployment.
 - Integration, README, `submission.json`, deployment verification, and the timed demo run.
 
@@ -117,6 +118,7 @@ Independent acceptance criteria:
 
 - The UI is developed against committed full-report fixture JSON before the real modules are connected.
 - Eval runner tests use a fake agent adapter and do not require model credentials in CI.
+- Retrieval tests can use a deterministic fake embedding in CI; at least one local test uses the real embedding provider.
 - An empty or fixture-backed app is deployed to Cloud Run before integration begins.
 
 ## How we avoid blocking one another
@@ -149,7 +151,7 @@ All three teammates review this PR. After it is merged, fields may only be added
 - A Critic response.
 - A complete final report for UI development.
 
-Each owner develops against these fixtures. Ruochen does not need HPD or UI code; Wenyu does not need the real lease extractor; Andrew does not need either implementation to build the UI and eval harness.
+Each owner develops against these fixtures. Ruochen needs only the frozen schemas and does not need model, HPD, RAG, Agent, or UI code. Wenyu does not need the real parser or extractor. Andrew can build extraction, RAG, the UI, and the eval harness against committed evidence and report fixtures before the other modules are complete.
 
 ### 3. Keep public interfaces small
 
@@ -211,9 +213,9 @@ Expected: the listing's “no additional fees” claim conflicts with a fee in t
 
 The frozen suite contains twelve cases:
 
-- Four document/cost/RAG cases owned by Ruochen.
+- Two deterministic document/cost cases owned by Ruochen.
 - Four housing/degradation cases owned by Wenyu.
-- Four end-to-end safety and evidence cases owned by Andrew.
+- Six extraction/RAG/end-to-end safety and evidence cases owned by Andrew.
 
 Six cases are held out for a small Critic experiment. Configuration, model, tools, snapshots, and deterministic guardrails stay fixed; only `use_critic` changes. We report task success, amount accuracy, evidence validity, unsupported-claim rate, latency, and tokens. The sample is small, so results are descriptive rather than statistically significant.
 
@@ -221,12 +223,12 @@ Six cases are held out for a small Critic experiment. Configuration, model, tool
 
 | Date | Shared milestone | Ruochen | Wenyu | Andrew |
 |---|---|---|---|---|
-| 12/4 | Cloud Run shell works; schema and fixtures freeze | Parser, lease/cost schemas and tests | Verify HPD fields; create three snapshots | Repo, contracts, fixtures, CI, Docker, empty deployment |
-| 12/5 | Example 1 vertical slice works | Structured extraction and cost module | Snapshot loader and minimal Investigator | Fixture-backed UI, then connect the vertical slice |
-| 12/6 | All three grader examples run locally | Semantic RAG and four eval cases | Critic, guardrails, and four eval cases | Integration and four end-to-end eval cases |
-| 12/7 | Twelve evals reproducible; feature freeze | Fix document/cost failures | Fix housing/agent failures | Run Critic comparison, merge `main`, deploy |
-| 12/8 | Incognito acceptance and backup demo | Verify citations and README section | Verify snapshot counts and risks | Cloud Run, README, `submission.json`, timed demo |
-| 12/9 | Blocker fixes only; final review and submission | Handwrite assigned DESIGN sections | Handwrite assigned DESIGN sections | Verify URL and submission package |
+| 12/4 | Cloud Run shell works; schema and fixtures freeze | Parser skeleton and synthetic samples | Verify HPD fields; create three snapshots | Repo, contracts, fixtures, CI, Docker, empty deployment |
+| 12/5 | Example 1 vertical slice works | Parser, Decimal cost module, deterministic tests | Snapshot loader and minimal Investigator | Structured extraction, fixture-backed UI, connect vertical slice |
+| 12/6 | All three grader examples run locally | Two document/cost eval cases | Critic, guardrails, and four eval cases | Semantic RAG, integration, and six eval cases |
+| 12/7 | Twelve evals reproducible; feature freeze | Fix parser/cost test failures and verify samples | Fix housing/agent failures | Run Critic comparison, merge `main`, deploy |
+| 12/8 | Incognito acceptance and backup demo | Final independent module check | Verify snapshot counts and risks | Cloud Run, README, `submission.json`, timed demo |
+| 12/9 | Blocker fixes only; final review and submission | Handwrite a concise assigned DESIGN contribution | Handwrite assigned DESIGN sections | Handwrite main DESIGN sections; verify URL and submit |
 
 Go/No-Go rules:
 
