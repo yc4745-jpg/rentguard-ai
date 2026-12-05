@@ -2,14 +2,14 @@ name: Collect verified HPD candidates
 on:
   push:
     branches: [wenyu/housing-agent]
-    paths: ['.github/workflows/wenyu-hpd.yml']
+    paths: ['.github/workflows/wenyu-hpd.yml', 'scripts/collect_hpd.py']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
