@@ -1,0 +1,76 @@
+name: Collect verified HPD candidates
+on:
+  push:
+    branches: [wenyu/housing-agent]
+    paths: ['.github/workflows/wenyu-hpd.yml', 'scripts/collect_hpd.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/wenyu/housing-agent'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Select and validate three contrasting public building snapshots
+        run: |
+          python - <<'PY'
+          from scripts.collect_hpd import collect, get_json, SOURCES
+          from rentguard.housing import aggregate_snapshot
+          from dataclasses import asdict
+          from datetime import datetime, timezone, timedelta
+          from pathlib import Path
+          import json
+          now = datetime.now(timezone.utc)
+          cutoff = (now - timedelta(days=90)).strftime('%Y-%m-%dT00:00:00')
+          candidates = get_json('/resource/' + SOURCES['complaints'] + '.json', {
+              '$select': 'building_id,count(*) as n',
+              '$where': "received_date >= '" + cutoff + "' AND building_id > 0",
+              '$group': 'building_id', '$having': 'count(*) >= 5',
+              '$order': 'n DESC,building_id ASC', '$limit': 15})
+          selected = []
+          for row in candidates:
+              try:
+                  snapshot = collect(int(row['building_id']), now)
+                  s = aggregate_snapshot(snapshot)
+                  if s.completeness == 'complete' and s.heating_complaints and s.open_class_c:
+                      selected.append(snapshot)
+                      break
+              except (ValueError, OSError, KeyError) as exc:
+                  print('Candidate skipped:', type(exc).__name__, str(exc)[:200])
+          if not selected:
+              raise SystemExit('No complete building with heating complaints and open Class C violations')
+          for bid in (510711, 510865, 510851):
+              snapshot = collect(bid, now)
+              s = aggregate_snapshot(snapshot)
+              if s.completeness == 'complete' and s.building_id != str(selected[0]['building']['buildingid']):
+                  selected.append(snapshot)
+              if len(selected) == 3:
+                  break
+          if len(selected) != 3:
+              raise SystemExit('Need three complete snapshots')
+          root = Path('data/snapshots')
+          root.mkdir(parents=True, exist_ok=True)
+          for snapshot in selected:
+              s = aggregate_snapshot(snapshot)
+              print(json.dumps(asdict(s)))
+              (root / ('hpd_' + s.building_id + '.json')).write_text(json.dumps(snapshot, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hpd-candidate-snapshots
+          path: data/snapshots/hpd_*.json
+          if-no-files-found: error
+      - name: Freeze validated snapshots on personal branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/snapshots/hpd_*.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Freeze three validated public HPD snapshots"
+            git push origin HEAD:refs/heads/wenyu/housing-agent
+          fi
