@@ -54,4 +54,32 @@ class HousingTests(unittest.TestCase):
         s=fixture(); s['violations'][1]['violationstatus']='Close'
         self.assertIsNone(aggregate_snapshot(s).open_violations)
 
+class FrozenPublicSnapshotTests(unittest.TestCase):
+    """Regression checks against frozen public records, not live conditions."""
+    def test_frozen_counts(self):
+        expected = {
+            '421713': (5081, 63, 36, 93),
+            '510711': (0, 0, 0, 0),
+            '510865': (0, 0, 0, 0),
+        }
+        for bid, counts in expected.items():
+            with self.subTest(building=bid):
+                s = load_building_snapshot(bid)
+                self.assertEqual(s.building_id, bid)
+                self.assertEqual(s.snapshot_date, '2026-12-05')
+                self.assertEqual(s.completeness, 'complete')
+                self.assertEqual((s.distinct_complaints, s.open_violations, s.open_class_c, s.heating_complaints), counts)
+
+    def test_query_manifest_counts(self):
+        root = Path(__file__).resolve().parents[1] / 'data' / 'snapshots'
+        for bid in ('421713', '510711', '510865'):
+            with self.subTest(building=bid):
+                data = json.loads((root / f'hpd_{bid}.json').read_text(encoding='utf-8'))
+                counts = {q['dataset']: q['row_count'] for q in data['queries']}
+                self.assertEqual(counts['kj4p-ruqc'], 1)
+                self.assertEqual(counts['ygpa-z7cr'], len(data['complaints']))
+                self.assertEqual(counts['wvxf-dwi5'], len(data['violations']))
+                self.assertTrue(all(str(r['building_id']) == bid for r in data['complaints']))
+                self.assertTrue(all(str(r['buildingid']) == bid for r in data['violations']))
+
 if __name__ == '__main__': unittest.main()
