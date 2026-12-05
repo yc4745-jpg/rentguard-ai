@@ -115,6 +115,12 @@ complaint count must therefore remain separate from a confirmed violation count.
 - HPD snapshots cover only three buildings. For any other address, the report should
   still complete lease-cost analysis and say building data is unavailable. It must
   never turn an unavailable lookup into "zero complaints" or a safety claim.
+- [Wenyu's draft snapshot](https://github.com/yc4745-jpg/rentguard-ai/blob/wenyu/housing-agent/data/snapshots/hpd_421713.json)
+  for Building ID `421713` contains 5,081 distinct complaint
+  IDs in its stated 2024-12-05 to 2026-12-05 window. This is an unusually large
+  count, and her integration note already calls for independent source
+  reconciliation. Keep that check open before using the building as a headline
+  demo; show the collection date and two-year window even after verification.
 - Show the date of each official policy or HPD snapshot near its finding. A stated
   fee is not automatically a lawful fee; cost arithmetic and policy interpretation
   are separate steps.
