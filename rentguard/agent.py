@@ -20,10 +20,12 @@ def parse_response(raw):
     return result
 
 async def investigate_core(model, critic_model, tools, *, evidence, costs, housing,
-                           concern="", use_critic=True, max_tools=4):
+                           concern="", use_critic=True, max_tools=4, claim_sources=None):
     if not isinstance(max_tools,int) or not 0 <= max_tools <= 4:
         raise ValueError("Invalid tool budget")
     context = {"evidence":list(evidence),"costs":costs,"housing":housing,"concern":concern}
+    bindings = claim_sources or {}
+    context["claim_sources"] = [{"kind":k[0],"key":k[1],"evidence_ids":list(v)} for k,v in bindings.items()]
     audit, calls = [], 0
     candidate = []
     for _ in range(max_tools+1):
@@ -55,5 +57,5 @@ async def investigate_core(model, critic_model, tools, *, evidence, costs, housi
             else:
                 candidate = revised["findings"]
                 audit.append("One revision")
-    accepted, errors = validate_findings(candidate,context["evidence"],costs,housing,tool_calls=calls,max_tools=max_tools)
+    accepted, errors = validate_findings(candidate,context["evidence"],costs,housing,claim_sources=bindings,tool_calls=calls,max_tools=max_tools)
     return {"findings":accepted,"audit":audit+errors,"critic":review,"tool_calls":calls}
