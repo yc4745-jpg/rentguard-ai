@@ -4,11 +4,12 @@
   "source": "data/samples/hidden_fees_lease.txt (synthetic)",
   "input": {
     "term_months": 12,
+    "fixed_monthly_throughout_term": true,
     "lines": [
       {"label": "Base rent", "category": "rent", "amount": "2800", "evidence_ids": ["lease-p1"], "due_at_move_in": true},
       {"label": "Facility fee", "category": "recurring_fee", "amount": "75", "evidence_ids": ["lease-p1"], "due_at_move_in": true},
       {"label": "Pet fee", "category": "recurring_fee", "amount": "50", "evidence_ids": ["lease-p1"], "due_at_move_in": true},
-      {"label": "Application fee", "category": "one_time_fee", "amount": "100", "evidence_ids": ["lease-p1"], "due_at_move_in": true},
+      {"label": "Pet onboarding fee", "category": "one_time_fee", "amount": "100", "evidence_ids": ["lease-p1"], "due_at_move_in": true},
       {"label": "Security deposit", "category": "refundable_charge", "amount": "2800", "evidence_ids": ["lease-p1"], "due_at_move_in": true},
       {"label": "Utilities", "category": "utility", "amount": null, "evidence_ids": ["lease-p1"], "due_at_move_in": null}
     ]

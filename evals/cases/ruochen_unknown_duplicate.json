@@ -4,6 +4,7 @@
   "source": "Synthetic lease/addendum boundary case for cost arithmetic",
   "input": {
     "term_months": 12,
+    "fixed_monthly_throughout_term": true,
     "lines": [
       {"label": "Base rent", "category": "rent", "amount": "2800", "evidence_ids": ["lease-p1"], "due_at_move_in": true},
       {"label": "Pet fee", "category": "recurring_fee", "amount": "50", "evidence_ids": ["lease-p1"], "due_at_move_in": true},

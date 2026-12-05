@@ -17,10 +17,10 @@ class CostTests(unittest.TestCase):
             line("Base rent", "rent", "2,800", "lease-p1", due=True),
             line("Facility fee", "recurring_fee", "75", "lease-p1", due=True),
             line("Pet fee", "recurring_fee", "50", "lease-p1", due=True),
-            line("Application fee", "one_time_fee", "100", "lease-p1", due=True),
+            line("Pet onboarding fee", "one_time_fee", "100", "lease-p1", due=True),
             line("Security deposit", "refundable_charge", "2800", "lease-p1", due=True),
             line("Utilities", "utility", None, "lease-p1"),
-        )))
+        ), fixed_monthly_throughout_term=True))
         self.assertEqual(result.known_monthly_cost, Decimal("2925.00"))
         self.assertEqual(result.known_nonrefundable_term_cost, Decimal("35200.00"))
         self.assertEqual(result.known_move_in_cash, Decimal("5825.00"))
@@ -64,12 +64,22 @@ class CostTests(unittest.TestCase):
         self.assertIsNone(result.known_move_in_cash)
         self.assertTrue(result.move_in_is_partial)
 
+    def test_unverified_or_variable_monthly_schedule_blocks_term_total(self):
+        for fixed in (None, False):
+            with self.subTest(fixed=fixed):
+                result = calculate_cost(CostProfile(12, (
+                    line("Base rent", "rent", "2800", "lease", due=True),
+                ), fixed_monthly_throughout_term=fixed))
+                self.assertEqual(result.known_monthly_cost, Decimal("2800.00"))
+                self.assertIsNone(result.known_nonrefundable_term_cost)
+                self.assertEqual(result.term_total_unavailable_reason, "monthly_schedule_not_verified")
+
     def test_conflicting_due_date_is_excluded(self):
         result = calculate_cost(CostProfile(12, (
             line("Base rent", "rent", "2800", "lease", due=True),
             line("Broker fee", "one_time_fee", "200", "lease", due=True),
             line("Broker fee", "one_time_fee", "200", "addendum", due=False),
-        )))
+        ), fixed_monthly_throughout_term=True))
         self.assertEqual(result.known_nonrefundable_term_cost, Decimal("33600.00"))
         self.assertEqual(result.unresolved_lines[0].reason, "conflicting_due_date")
 

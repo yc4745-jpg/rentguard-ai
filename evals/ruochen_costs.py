@@ -22,7 +22,7 @@ def run_case(path: Path) -> dict[str, object]:
             evidence_ids=tuple(item["evidence_ids"]),
             due_at_move_in=item["due_at_move_in"],
         ) for item in raw["lines"]
-    ))
+    ), fixed_monthly_throughout_term=raw.get("fixed_monthly_throughout_term"))
     result = calculate_cost(profile).as_dict()
     observed = {key: result[key] for key in case["expected"] if key != "unresolved_reasons"}
     observed["unresolved_reasons"] = [item["reason"] for item in result["unresolved_lines"]]

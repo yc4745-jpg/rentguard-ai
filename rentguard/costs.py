@@ -35,8 +35,12 @@ class CostLine:
 
 @dataclass(frozen=True)
 class CostProfile:
+    """Extracted charges; only verified fixed schedules support term multiplication."""
+
     term_months: int | None
     lines: tuple[CostLine, ...]
+    # Unknown or False blocks a term total, even when one month's bill is known.
+    fixed_monthly_throughout_term: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -64,6 +68,7 @@ class CalculatedCosts:
     monthly_is_partial: bool
     term_is_partial: bool
     move_in_is_partial: bool
+    term_total_unavailable_reason: str | None
     counted_lines: tuple[CountedLine, ...]
     unresolved_lines: tuple[UnresolvedLine, ...]
 
@@ -123,6 +128,8 @@ def calculate_cost(profile: CostProfile) -> CalculatedCosts:
     term = profile.term_months
     if term is not None and (isinstance(term, bool) or not isinstance(term, int) or not 1 <= term <= 600):
         raise CostInputError("Lease term must be a positive number of months or unknown.")
+    if profile.fixed_monthly_throughout_term is not None and not isinstance(profile.fixed_monthly_throughout_term, bool):
+        raise CostInputError("fixed_monthly_throughout_term must be true, false, or unknown.")
 
     groups: dict[tuple[str, str], list[tuple[str, Category, Decimal | None, tuple[str, ...], bool | None]]] = {}
     for line in profile.lines:
@@ -154,7 +161,15 @@ def calculate_cost(profile: CostProfile) -> CalculatedCosts:
     monthly_partial = not rent_present or any(line.category in MONTHLY for line in unresolved)
 
     one_time = sum((line.amount for line in counted if line.category == "one_time_fee"), Decimal("0.00"))
-    term_value = monthly * term + one_time if term is not None and rent_present else None
+    if term is None:
+        term_reason = "unknown_term"
+    elif not rent_present:
+        term_reason = "missing_or_conflicting_rent"
+    elif profile.fixed_monthly_throughout_term is not True:
+        term_reason = "monthly_schedule_not_verified"
+    else:
+        term_reason = None
+    term_value = monthly * term + one_time if term_reason is None else None
     term_partial = term_value is None or monthly_partial or any(
         line.category == "one_time_fee" for line in unresolved
     )
@@ -172,6 +187,7 @@ def calculate_cost(profile: CostProfile) -> CalculatedCosts:
         monthly_is_partial=monthly_partial,
         term_is_partial=term_partial,
         move_in_is_partial=move_in_partial,
+        term_total_unavailable_reason=term_reason,
         counted_lines=tuple(counted),
         unresolved_lines=tuple(unresolved),
     )

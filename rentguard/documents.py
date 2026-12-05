@@ -17,7 +17,7 @@ import unicodedata
 
 
 MAX_FILES = 4
-MAX_FILE_BYTES = 5 * 1024 * 1024
+MAX_FILE_BYTES = 20 * 1024 * 1024
 MAX_PDF_PAGES = 50
 MAX_TEXT_CHARS = 200_000
 
@@ -61,7 +61,7 @@ def _read_file(value: DocumentFile | Path | BinaryIO) -> DocumentFile:
     elif isinstance(value, Path):
         try:
             if value.stat().st_size > MAX_FILE_BYTES:
-                raise DocumentParseError(f"{value.name}: file exceeds the 5 MB limit.")
+                raise DocumentParseError(f"{value.name}: file exceeds the 20 MB limit.")
             item = DocumentFile(value.name, value.read_bytes())
         except OSError as exc:
             raise DocumentParseError(f"{value.name}: file could not be read.") from exc
@@ -91,7 +91,7 @@ def _read_file(value: DocumentFile | Path | BinaryIO) -> DocumentFile:
     if not item.content:
         raise DocumentParseError(f"{name}: file is empty.")
     if len(item.content) > MAX_FILE_BYTES:
-        raise DocumentParseError(f"{name}: file exceeds the 5 MB limit.")
+        raise DocumentParseError(f"{name}: file exceeds the 20 MB limit.")
     suffix = Path(name).suffix.lower()
     if suffix not in {".pdf", ".txt"}:
         raise DocumentParseError(f"{name}: only text PDF and TXT files are supported.")
@@ -128,9 +128,14 @@ def _pdf_pages(item: DocumentFile) -> list[tuple[int, str]]:
     except Exception as exc:
         raise DocumentParseError(f"{item.name}: PDF could not be read as text.") from exc
 
-    pages = [(number, text) for number, text in pages if text]
     if not pages:
         raise DocumentParseError(f"{item.name}: no extractable text found; scanned PDFs need OCR.")
+    missing_text = [number for number, text in pages if not text]
+    if missing_text:
+        page_list = ", ".join(str(number) for number in missing_text[:5])
+        raise DocumentParseError(
+            f"{item.name}: page {page_list} has no extractable text; complete review cannot be guaranteed."
+        )
     return pages
 
 

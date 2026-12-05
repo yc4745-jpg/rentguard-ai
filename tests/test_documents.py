@@ -57,10 +57,10 @@ class DocumentTests(unittest.TestCase):
                          {"id", "source_type", "source_name", "locator", "text", "url", "as_of"})
 
     def test_two_page_pdf_keeps_actual_page_number(self):
-        evidence = parse_documents([DocumentFile("lease.pdf", make_text_pdf(["", "Rent is $2800"]))])
-        self.assertEqual(len(evidence), 1)
-        self.assertEqual(evidence[0].locator, "page 2")
-        self.assertIn("Rent is $2800", evidence[0].text)
+        evidence = parse_documents([DocumentFile("lease.pdf", make_text_pdf(["Lease term is 12 months", "Rent is $2800"]))])
+        self.assertEqual(len(evidence), 2)
+        self.assertEqual(evidence[1].locator, "page 2")
+        self.assertIn("Rent is $2800", evidence[1].text)
 
     def test_same_filename_gets_unique_ids_for_distinct_inputs(self):
         evidence = parse_documents([
@@ -82,6 +82,8 @@ class DocumentTests(unittest.TestCase):
     def test_rejects_scanned_or_corrupt_pdf(self):
         with self.assertRaisesRegex(DocumentParseError, "no extractable text"):
             parse_documents([DocumentFile("scan.pdf", make_text_pdf([""]))])
+        with self.assertRaisesRegex(DocumentParseError, "page 2 has no extractable text"):
+            parse_documents([DocumentFile("partly-scanned.pdf", make_text_pdf(["Lease text", ""]))])
         with self.assertRaisesRegex(DocumentParseError, "could not be read"):
             parse_documents([DocumentFile("bad.pdf", b"not a pdf")])
 
@@ -90,7 +92,7 @@ class DocumentTests(unittest.TestCase):
             (DocumentFile("empty.txt", b""), "empty"),
             (DocumentFile("bad.txt", b"\xff"), "UTF-8"),
             (DocumentFile("bad.docx", b"abc"), "only text PDF and TXT"),
-            (DocumentFile("huge.txt", b"x" * (MAX_FILE_BYTES + 1)), "5 MB"),
+            (DocumentFile("huge.txt", b"x" * (MAX_FILE_BYTES + 1)), "20 MB"),
         ]
         for item, message in invalid:
             with self.subTest(item=item.name), self.assertRaisesRegex(DocumentParseError, message):

@@ -2,10 +2,10 @@ SYNTHETIC EXAMPLE — NOT A REAL LEASE
 
 Residential lease for Sample Apartment, New York City
 Lease term: January 1, 2027 through December 31, 2027 (12 months).
-Base rent: $2,800 per month. The first month's rent is due at move-in.
-Facility fee: $75 per month, including the first month at move-in.
-Pet fee: $50 per month, including the first month at move-in.
-Application fee: $100 one time, non-refundable, due at move-in.
+Base rent: $2,800 per month for all 12 months. The first month's rent is due at move-in.
+Facility fee: $75 per month throughout the term, including the first month at move-in.
+Pet fee: $50 per month throughout the term, including the first month at move-in.
+One-time pet onboarding fee: $100, stated as non-refundable and due at move-in.
 Security deposit: $2,800, refundable subject to the lease, due at move-in.
 Utilities: Tenant may be responsible for utilities; no dollar amount is stated here.
 
