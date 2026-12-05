@@ -1,0 +1,45 @@
+{
+  "snapshot_version": 1,
+  "collected_at": "2026-12-05T08:04:02.280913+00:00",
+  "complaint_window_start": "2024-12-05T00:00:00",
+  "complaint_window_end": "2026-12-05T08:04:02",
+  "building": {
+    "buildingid": "510865",
+    "boro": "QUEENS",
+    "housenumber": "219-40",
+    "streetname": "100 AVENUE",
+    "zip": "11429"
+  },
+  "complaints": [],
+  "violations": [],
+  "complete": true,
+  "queries": [
+    {
+      "dataset": "kj4p-ruqc",
+      "params": {
+        "$where": "buildingid=510865",
+        "$select": "buildingid,boro,housenumber,streetname,zip",
+        "$order": "buildingid"
+      },
+      "row_count": 1
+    },
+    {
+      "dataset": "ygpa-z7cr",
+      "params": {
+        "$where": "building_id=510865 AND received_date >= '2024-12-05T00:00:00' AND received_date <= '2026-12-05T08:04:02'",
+        "$select": "building_id,complaint_id,problem_id,received_date,major_category,minor_category,problem_code,type,problem_status",
+        "$order": "problem_id"
+      },
+      "row_count": 0
+    },
+    {
+      "dataset": "wvxf-dwi5",
+      "params": {
+        "$where": "buildingid=510865",
+        "$select": "buildingid,violationid,class,violationstatus,novdescription,currentstatus,inspectiondate",
+        "$order": "violationid"
+      },
+      "row_count": 0
+    }
+  ]
+}
