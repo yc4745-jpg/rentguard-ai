@@ -46,7 +46,7 @@ class GeminiEmbeddingProvider:
         self.client = client or genai.Client(
             enterprise=settings.google_genai_use_enterprise,
             project=settings.google_cloud_project,
-            location=settings.google_cloud_location,
+            location=settings.embedding_location,
             http_options=types.HttpOptions(api_version="v1"),
         )
 

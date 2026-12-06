@@ -307,6 +307,7 @@ export EXTRACTION_THINKING_LEVEL="LOW"
 export INVESTIGATOR_THINKING_LEVEL="MEDIUM"
 export CRITIC_THINKING_LEVEL="HIGH"
 export EMBEDDING_MODEL="gemini-embedding-001"
+export EMBEDDING_LOCATION="us-central1"
 export EMBEDDING_DIMENSIONS="768"
 ```
 
@@ -316,6 +317,9 @@ export EMBEDDING_DIMENSIONS="768"
 official-policy corpora must use separate `SemanticIndex` instances. Local development uses
 `gcloud auth application-default login`; Cloud Run uses its service account, so no Gemini API
 key is stored in the repository or deployment.
+
+Generation uses the global endpoint, while `gemini-embedding-001` uses the regional
+`us-central1` endpoint because that embedding model is not served from `global`.
 
 The default generation model is the GA `gemini-3.8-flash`. Extraction uses `LOW` thinking,
 the future Investigator uses `MEDIUM`, and the future Critic uses `HIGH`; this gives each call

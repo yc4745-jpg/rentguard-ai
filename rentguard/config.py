@@ -16,6 +16,7 @@ class Settings:
     investigator_thinking_level: str
     critic_thinking_level: str
     embedding_model: str
+    embedding_location: str
     embedding_dimensions: int
 
     def __post_init__(self) -> None:
@@ -23,6 +24,8 @@ class Settings:
             raise ValueError("GOOGLE_CLOUD_PROJECT cannot be empty")
         if not self.google_cloud_location.strip():
             raise ValueError("GOOGLE_CLOUD_LOCATION cannot be empty")
+        if not self.embedding_location.strip():
+            raise ValueError("EMBEDDING_LOCATION cannot be empty")
         if self.embedding_dimensions < 1:
             raise ValueError("EMBEDDING_DIMENSIONS must be positive")
         allowed_levels = {"LOW", "MEDIUM", "HIGH"}
@@ -49,6 +52,7 @@ class Settings:
             ).upper(),
             critic_thinking_level=os.getenv("CRITIC_THINKING_LEVEL", "HIGH").upper(),
             embedding_model=os.getenv("EMBEDDING_MODEL", "gemini-embedding-001"),
+            embedding_location=os.getenv("EMBEDDING_LOCATION", "us-central1"),
             embedding_dimensions=int(os.getenv("EMBEDDING_DIMENSIONS", "768")),
         )
 
