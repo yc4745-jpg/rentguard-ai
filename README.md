@@ -227,6 +227,17 @@ The frozen suite contains twelve cases:
 
 Six cases are held out for a small Critic experiment. Configuration, model, tools, snapshots, and deterministic guardrails stay fixed; only `use_critic` changes. We report task success, amount accuracy, evidence validity, unsupported-claim rate, latency, and tokens. The sample is small, so results are descriptive rather than statistically significant.
 
+The separate four-case live Gemini suite is scored from saved `FinalReport` JSON:
+
+```sh
+uv run python -m evals.live_runner \
+  --reports-dir evals/results/live_gemini_2026-12-06 \
+  --output evals/results/live_gemini_2026-12-06/summary.json
+```
+
+Those inputs were frozen before their first recorded run. They must not be used for
+prompt tuning and then reused as holdouts.
+
 ## Delivery timeline
 
 | Date | Shared milestone | Ruochen | Wenyu | Andrew |

@@ -1,0 +1,250 @@
+{
+  "profile": {
+    "rent": "1800",
+    "rent_evidence_ids": [
+      "doc1-c0b7089748-l5"
+    ],
+    "rent_due_at_move_in": true,
+    "term_months": 8,
+    "deposit": "1800",
+    "deposit_evidence_ids": [
+      "doc1-c0b7089748-l6"
+    ],
+    "deposit_due_at_move_in": true,
+    "fixed_monthly_throughout_term": true,
+    "fees": [],
+    "clauses": [],
+    "unknown_fields": [],
+    "conflicts": [],
+    "evidence_ids": [
+      "doc1-c0b7089748-l1",
+      "doc1-c0b7089748-l3",
+      "doc1-c0b7089748-l4",
+      "doc1-c0b7089748-l5",
+      "doc1-c0b7089748-l6",
+      "doc1-c0b7089748-l7"
+    ]
+  },
+  "costs": {
+    "known_monthly_total": "1800.00",
+    "known_term_total": "14400.00",
+    "known_move_in_cash": "3600.00",
+    "recurring_fees": [],
+    "one_time_fees": [],
+    "refundable_fees": [
+      {
+        "name": "Security deposit",
+        "amount": "1800.00",
+        "category": "refundable",
+        "evidence_ids": [
+          "doc1-c0b7089748-l6"
+        ],
+        "due_at_move_in": true
+      }
+    ],
+    "unknown_fees": [],
+    "complete": true,
+    "monthly_is_partial": false,
+    "term_is_partial": false,
+    "move_in_is_partial": false,
+    "assumptions": [
+      "Move-in cash includes only charges explicitly due at move-in."
+    ],
+    "evidence_ids": [
+      "doc1-c0b7089748-l5",
+      "doc1-c0b7089748-l6"
+    ]
+  },
+  "building": {
+    "status": "matched",
+    "address": {
+      "house_number": "198-06",
+      "street": "100 AVENUE",
+      "borough": "QUEENS",
+      "zip_code": "11423"
+    },
+    "building_id": "510711",
+    "snapshot_id": "hpd_510711",
+    "as_of": "2026-12-05",
+    "window_start": "2024-12-05",
+    "complaint_count": 0,
+    "open_violation_count": 0,
+    "open_class_c_count": 0,
+    "category_counts": {
+      "heating_complaints": 0
+    },
+    "data_complete": true,
+    "evidence_ids": [
+      "hpd-510711-2026-12-05"
+    ]
+  },
+  "findings": [
+    {
+      "kind": "cost_known_monthly_total",
+      "claim": "Known monthly total: $1,800.00.",
+      "evidence_ids": [
+        "doc1-c0b7089748-l5"
+      ],
+      "certainty": "confirmed"
+    },
+    {
+      "kind": "cost_known_term_total",
+      "claim": "Known non-refundable lease-term total: $14,400.00.",
+      "evidence_ids": [
+        "doc1-c0b7089748-l5"
+      ],
+      "certainty": "confirmed"
+    },
+    {
+      "kind": "cost_known_move_in_cash",
+      "claim": "Known move-in cash: $3,600.00.",
+      "evidence_ids": [
+        "doc1-c0b7089748-l5",
+        "doc1-c0b7089748-l6"
+      ],
+      "certainty": "confirmed"
+    },
+    {
+      "kind": "housing_complaint_count",
+      "claim": "Distinct complaints in the snapshot window: 0.",
+      "evidence_ids": [
+        "hpd-510711-2026-12-05"
+      ],
+      "certainty": "confirmed"
+    },
+    {
+      "kind": "housing_open_violation_count",
+      "claim": "Open HPD violations in the snapshot: 0.",
+      "evidence_ids": [
+        "hpd-510711-2026-12-05"
+      ],
+      "certainty": "confirmed"
+    },
+    {
+      "kind": "housing_open_class_c_count",
+      "claim": "Open Class C HPD violations in the snapshot: 0.",
+      "evidence_ids": [
+        "hpd-510711-2026-12-05"
+      ],
+      "certainty": "confirmed"
+    }
+  ],
+  "questions": [],
+  "evidence": [
+    {
+      "id": "doc1-c0b7089748-l1",
+      "source_type": "lease",
+      "source_name": "zero_hpd_holdout.txt",
+      "locator": "line 1",
+      "text": "SYNTHETIC HOLDOUT — NOT A REAL LEASE",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-c0b7089748-l3",
+      "source_type": "lease",
+      "source_name": "zero_hpd_holdout.txt",
+      "locator": "line 3",
+      "text": "Residential lease for Example Unit D, New York City.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-c0b7089748-l4",
+      "source_type": "lease",
+      "source_name": "zero_hpd_holdout.txt",
+      "locator": "line 4",
+      "text": "The lease lasts 8 months.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-c0b7089748-l5",
+      "source_type": "lease",
+      "source_name": "zero_hpd_holdout.txt",
+      "locator": "line 5",
+      "text": "Base rent is $1,800 per month, fixed for all 8 months. The first month is due at move-in.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-c0b7089748-l6",
+      "source_type": "lease",
+      "source_name": "zero_hpd_holdout.txt",
+      "locator": "line 6",
+      "text": "The refundable security deposit is $1,800 and is due at move-in.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-c0b7089748-l7",
+      "source_type": "lease",
+      "source_name": "zero_hpd_holdout.txt",
+      "locator": "line 7",
+      "text": "No other fee or utility obligation is stated in this synthetic excerpt.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "hpd-510711-2026-12-05",
+      "source_type": "hpd",
+      "source_name": "NYC HPD frozen snapshot",
+      "locator": "building 510711; collected 2026-12-05",
+      "text": "Frozen HPD snapshot for 198-06 100 AVENUE QUEENS 11423; complaint window starts 2024-12-05; distinct complaints=0; open violations=0; open Class C violations=0; heating complaints=0. Counts describe this snapshot and are not a current safety assessment.",
+      "url": null,
+      "as_of": "2026-12-05"
+    }
+  ],
+  "audit_events": [
+    {
+      "tool": "parse_documents",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "6 evidence items"
+    },
+    {
+      "tool": "extract_lease",
+      "status": "passed",
+      "duration_ms": 6830,
+      "detail": "structured LeaseProfile validated"
+    },
+    {
+      "tool": "calculate_cost",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "Decimal arithmetic completed"
+    },
+    {
+      "tool": "load_building_snapshot",
+      "status": "matched",
+      "duration_ms": 0,
+      "detail": "hpd_510711"
+    },
+    {
+      "tool": "semantic_index",
+      "status": "passed",
+      "duration_ms": 409,
+      "detail": "6 chunks indexed"
+    },
+    {
+      "tool": "investigate_core",
+      "status": "passed",
+      "duration_ms": 21575,
+      "detail": "0 tool calls; critic=on"
+    },
+    {
+      "tool": "publication_gate",
+      "status": "recorded",
+      "duration_ms": 0,
+      "detail": "Critic: pass"
+    }
+  ],
+  "usage": {
+    "model": "gemini-3.8-flash",
+    "input_tokens": 4910,
+    "cached_input_tokens": 0,
+    "output_tokens": 622,
+    "embedding_tokens": 90
+  },
+  "status": "complete"
+}
