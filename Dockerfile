@@ -12,6 +12,7 @@ RUN pip install --no-cache-dir .
 
 COPY app.py ./
 COPY tests/fixtures/contracts ./tests/fixtures/contracts
+COPY data/snapshots ./data/snapshots
 
 EXPOSE 8080
 
