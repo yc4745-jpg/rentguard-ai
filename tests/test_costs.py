@@ -4,8 +4,15 @@ from decimal import Decimal
 import json
 import unittest
 
-from rentguard.costs import CostInputError, CostLine, CostProfile, calculate_cost, to_cost_breakdown
-from rentguard.schemas import CostBreakdown
+from rentguard.costs import (
+    CostInputError,
+    CostLine,
+    CostProfile,
+    calculate_cost,
+    cost_profile_from_lease,
+    to_cost_breakdown,
+)
+from rentguard.schemas import CostBreakdown, FeeCategory, FeeItem, LeaseProfile
 
 
 def line(label, category, amount, *ids, due=None):
@@ -110,12 +117,46 @@ class CostTests(unittest.TestCase):
         self.assertEqual(report.unknown_fees[0].name, "Utilities")
         self.assertEqual(set(report.evidence_ids), {"rent", "facility", "utilities"})
 
-    def test_shared_breakdown_refuses_to_invent_unknown_totals(self):
+    def test_shared_breakdown_preserves_unknown_totals_as_null(self):
         calculated = calculate_cost(CostProfile(12, (
             line("Base rent", "rent", "2800", "rent"),
         )))
-        with self.assertRaisesRegex(CostInputError, "cannot represent an unknown"):
-            to_cost_breakdown(calculated)
+        report = to_cost_breakdown(calculated)
+        self.assertEqual(report.known_monthly_total, Decimal("2800.00"))
+        self.assertIsNone(report.known_move_in_cash)
+        self.assertTrue(report.move_in_is_partial)
+        self.assertFalse(report.complete)
+
+    def test_lease_adapter_preserves_timing_and_unknown_fee(self):
+        profile, unknown = cost_profile_from_lease(LeaseProfile(
+            rent=Decimal("2800"),
+            rent_evidence_ids=["rent"],
+            rent_due_at_move_in=True,
+            term_months=12,
+            fixed_monthly_throughout_term=True,
+            fees=[
+                FeeItem(
+                    name="Facility fee",
+                    amount=Decimal("75"),
+                    category=FeeCategory.MONTHLY,
+                    evidence_ids=["fee"],
+                    due_at_move_in=True,
+                ),
+                FeeItem(
+                    name="Utilities",
+                    amount=None,
+                    category=FeeCategory.UNKNOWN,
+                    evidence_ids=["utilities"],
+                ),
+            ],
+        ))
+        self.assertEqual([line.category for line in profile.lines], ["rent", "recurring_fee"])
+        self.assertTrue(all(line.due_at_move_in for line in profile.lines))
+        self.assertEqual([item.name for item in unknown], ["Utilities"])
+        report = to_cost_breakdown(calculate_cost(profile), unknown)
+        self.assertEqual(report.known_monthly_total, Decimal("2875.00"))
+        self.assertFalse(report.complete)
+        self.assertEqual(report.unknown_fees[0].evidence_ids, ["utilities"])
 
 
 if __name__ == "__main__":

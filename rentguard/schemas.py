@@ -73,6 +73,7 @@ class FeeItem(ContractModel):
     amount: Decimal | None = Field(default=None, ge=0)
     category: FeeCategory
     evidence_ids: list[str] = Field(default_factory=list)
+    due_at_move_in: bool | None = None
 
 
 class LeaseClause(ContractModel):
@@ -89,8 +90,13 @@ class FieldConflict(ContractModel):
 
 class LeaseProfile(ContractModel):
     rent: Decimal | None = Field(default=None, ge=0)
+    rent_evidence_ids: list[str] = Field(default_factory=list)
+    rent_due_at_move_in: bool | None = None
     term_months: int | None = Field(default=None, ge=1, le=120)
     deposit: Decimal | None = Field(default=None, ge=0)
+    deposit_evidence_ids: list[str] = Field(default_factory=list)
+    deposit_due_at_move_in: bool | None = None
+    fixed_monthly_throughout_term: bool | None = None
     fees: list[FeeItem] = Field(default_factory=list)
     clauses: list[LeaseClause] = Field(default_factory=list)
     unknown_fields: list[str] = Field(default_factory=list)
@@ -99,14 +105,17 @@ class LeaseProfile(ContractModel):
 
 
 class CostBreakdown(ContractModel):
-    known_monthly_total: Decimal = Field(ge=0)
+    known_monthly_total: Decimal | None = Field(default=None, ge=0)
     known_term_total: Decimal | None = Field(default=None, ge=0)
-    known_move_in_cash: Decimal = Field(ge=0)
+    known_move_in_cash: Decimal | None = Field(default=None, ge=0)
     recurring_fees: list[FeeItem] = Field(default_factory=list)
     one_time_fees: list[FeeItem] = Field(default_factory=list)
     refundable_fees: list[FeeItem] = Field(default_factory=list)
     unknown_fees: list[FeeItem] = Field(default_factory=list)
     complete: bool
+    monthly_is_partial: bool = False
+    term_is_partial: bool = False
+    move_in_is_partial: bool = False
     assumptions: list[str] = Field(default_factory=list)
     evidence_ids: list[str] = Field(default_factory=list)
 

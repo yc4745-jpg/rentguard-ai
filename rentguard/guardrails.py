@@ -39,7 +39,7 @@ def validate_findings(findings, evidence, costs, housing, *, claim_sources=None,
         if not equal:
             errors.append("Authoritative value mismatch"); continue
         supported = set(claim_sources.get((kind, key), ()))
-        if not supported or not set(ids).issubset(supported):
+        if not supported or set(ids) != supported:
             errors.append("Citation does not support authoritative claim"); continue
         # Drop all free-form model prose and use authoritative values.
         accepted.append({"kind":kind,"key":key,"value":source[key],"evidence_ids":ids})
