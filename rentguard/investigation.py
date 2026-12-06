@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 from time import perf_counter
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 from .agent import investigate_core
 from .costs import (
@@ -15,6 +16,7 @@ from .costs import (
     cost_profile_from_lease,
     to_cost_breakdown,
 )
+from .config import Settings
 from .documents import DocumentFile, parse_documents
 from .extraction import ExtractionProvider, GeminiExtractionProvider, extract_lease
 from .housing import ROOT as HPD_ROOT
@@ -31,10 +33,12 @@ from .schemas import (
     AuditEvent,
     BuildingReport,
     Certainty,
+    CostBreakdown,
     Evidence,
     FinalReport,
     Finding,
     InvestigationRequest,
+    LeaseProfile,
     MatchStatus,
     ReportStatus,
     Usage,
@@ -48,14 +52,19 @@ class InvestigationDependencies:
     investigator_model: Any
     critic_model: Any
     snapshot_root: Path = HPD_ROOT
+    extraction_timeout_seconds: float = 35.0
+    agent_timeout_seconds: float = 45.0
 
 
 def production_dependencies() -> InvestigationDependencies:
+    settings = Settings.from_env()
     return InvestigationDependencies(
         extraction_provider=GeminiExtractionProvider(),
         embedding_provider=GeminiEmbeddingProvider(),
         investigator_model=GeminiJsonModel(role="investigator"),
         critic_model=GeminiJsonModel(role="critic"),
+        extraction_timeout_seconds=settings.extraction_timeout_seconds,
+        agent_timeout_seconds=settings.agent_timeout_seconds,
     )
 
 
@@ -66,6 +75,7 @@ async def run_investigation(
     dependencies: InvestigationDependencies | None = None,
     use_critic: bool = True,
     max_tools: int = 4,
+    stage_callback: Callable[[str], None] | None = None,
 ) -> FinalReport:
     """Run parsing, extraction, arithmetic, retrieval, HPD, review, and gating."""
     if request.mode != "snapshot":
@@ -73,14 +83,31 @@ async def run_investigation(
     deps = dependencies or production_dependencies()
     audit: list[AuditEvent] = []
 
+    _stage(stage_callback, "parse")
     started = perf_counter()
     document_evidence = parse_documents(files)
     audit.append(_event("parse_documents", started, f"{len(document_evidence)} evidence items"))
 
+    _stage(stage_callback, "extract")
     started = perf_counter()
-    profile = await extract_lease(document_evidence, deps.extraction_provider)
+    try:
+        profile = await asyncio.wait_for(
+            extract_lease(document_evidence, deps.extraction_provider),
+            timeout=deps.extraction_timeout_seconds,
+        )
+    except TimeoutError:
+        audit.append(_event(
+            "extract_lease",
+            started,
+            f"timed out after {deps.extraction_timeout_seconds:g} seconds",
+            status="timeout",
+        ))
+        report = _extraction_timeout_report(request, document_evidence, deps, audit)
+        _stage(stage_callback, "partial")
+        return report
     audit.append(_event("extract_lease", started, "structured LeaseProfile validated"))
 
+    _stage(stage_callback, "calculate")
     started = perf_counter()
     cost_profile, extra_unknown = cost_profile_from_lease(profile)
     calculated = calculate_cost(cost_profile)
@@ -95,6 +122,7 @@ async def run_investigation(
         detail=building.snapshot_id,
     ))
 
+    _stage(stage_callback, "index")
     retrieval_corpus = [
         chunk
         for item in document_evidence
@@ -122,35 +150,62 @@ async def run_investigation(
     authoritative_housing = building.model_dump(mode="json")
     bindings = _claim_bindings(calculated, costs, building)
 
+    _stage(stage_callback, "review")
     started = perf_counter()
-    agent_result = await investigate_core(
-        deps.investigator_model,
-        deps.critic_model,
-        {"retrieve": retrieve_tool, "housing": housing_tool},
-        evidence=[item.model_dump(mode="json") for item in final_evidence],
-        costs=authoritative_costs,
-        housing=authoritative_housing,
-        concern="; ".join(request.preferences),
-        use_critic=use_critic,
-        max_tools=max_tools,
-        claim_sources=bindings,
-    )
-    audit.append(_event(
-        "investigate_core",
-        started,
-        f"{agent_result['tool_calls']} tool calls; critic={'on' if use_critic else 'off'}",
-    ))
+    agent_timed_out = False
+    try:
+        agent_result = await asyncio.wait_for(
+            investigate_core(
+                deps.investigator_model,
+                deps.critic_model,
+                {"retrieve": retrieve_tool, "housing": housing_tool},
+                evidence=[item.model_dump(mode="json") for item in final_evidence],
+                costs=authoritative_costs,
+                housing=authoritative_housing,
+                concern="; ".join(request.preferences),
+                use_critic=use_critic,
+                max_tools=max_tools,
+                claim_sources=bindings,
+            ),
+            timeout=deps.agent_timeout_seconds,
+        )
+        audit.append(_event(
+            "investigate_core",
+            started,
+            f"{agent_result['tool_calls']} tool calls; critic={'on' if use_critic else 'off'}",
+        ))
+    except TimeoutError:
+        agent_timed_out = True
+        agent_result = {
+            "findings": _authoritative_fallback_findings(
+                bindings,
+                authoritative_costs,
+                authoritative_housing,
+            ),
+            "audit": ["Model review timed out; deterministic authoritative fallback used"],
+            "tool_calls": 0,
+        }
+        audit.append(_event(
+            "investigate_core",
+            started,
+            f"timed out after {deps.agent_timeout_seconds:g} seconds",
+            status="timeout",
+        ))
     for detail in agent_result["audit"]:
         audit.append(AuditEvent(tool="publication_gate", status="recorded", duration_ms=0, detail=detail))
 
     findings, questions = _published_output(agent_result["findings"])
+    if agent_timed_out:
+        questions.append(
+            "The model review timed out; retry if you need a Critic-reviewed narrative."
+        )
     usage = _usage(deps, index)
     status = (
         ReportStatus.COMPLETE
-        if costs.complete and building.data_complete
+        if costs.complete and building.data_complete and not agent_timed_out
         else ReportStatus.PARTIAL
     )
-    return FinalReport(
+    report = FinalReport(
         profile=profile,
         costs=costs,
         building=building,
@@ -161,6 +216,8 @@ async def run_investigation(
         usage=usage,
         status=status,
     )
+    _stage(stage_callback, "complete" if status == ReportStatus.COMPLETE else "partial")
+    return report
 
 
 def _building_for_request(
@@ -183,6 +240,72 @@ def _building_for_request(
             data_complete=False,
         ), []
     return load_building_report(summary.building_id, root)
+
+
+def _extraction_timeout_report(
+    request: InvestigationRequest,
+    document_evidence: list[Evidence],
+    deps: InvestigationDependencies,
+    audit: list[AuditEvent],
+) -> FinalReport:
+    building, building_evidence = _building_for_request(request, deps.snapshot_root)
+    audit.append(AuditEvent(
+        tool="load_building_snapshot",
+        status="matched" if building.status == MatchStatus.MATCHED else "unavailable",
+        duration_ms=0,
+        detail=building.snapshot_id,
+    ))
+    return FinalReport(
+        profile=LeaseProfile(
+            unknown_fields=["Lease extraction timed out."],
+            evidence_ids=[item.id for item in document_evidence],
+        ),
+        costs=CostBreakdown(
+            complete=False,
+            monthly_is_partial=True,
+            term_is_partial=True,
+            move_in_is_partial=True,
+            assumptions=[
+                "Lease extraction timed out; no lease amount should be treated as complete."
+            ],
+        ),
+        building=building,
+        questions=[
+            "Lease extraction timed out. Retry before relying on the lease-cost section."
+        ],
+        evidence=[*document_evidence, *building_evidence],
+        audit_events=audit,
+        usage=_usage(deps),
+        status=ReportStatus.PARTIAL,
+    )
+
+
+def _authoritative_fallback_findings(
+    bindings: dict[tuple[str, str], list[str]],
+    costs: dict[str, Any],
+    housing: dict[str, Any],
+) -> list[dict[str, Any]]:
+    findings: list[dict[str, Any]] = []
+    for (kind, key), evidence_ids in bindings.items():
+        source = costs if kind == "cost" else housing
+        value = source.get(key)
+        if value is None:
+            continue
+        item: dict[str, Any] = {
+            "kind": kind,
+            "key": key,
+            "value": value,
+            "evidence_ids": list(evidence_ids),
+        }
+        if kind == "housing":
+            item["building_id"] = housing.get("building_id")
+        findings.append(item)
+    return findings
+
+
+def _stage(callback: Callable[[str], None] | None, stage: str) -> None:
+    if callback is not None:
+        callback(stage)
 
 
 def _claim_bindings(
@@ -255,7 +378,10 @@ def _published_output(raw: list[dict[str, Any]]) -> tuple[list[Finding], list[st
     return findings, questions
 
 
-def _usage(deps: InvestigationDependencies, index: SemanticIndex) -> Usage:
+def _usage(
+    deps: InvestigationDependencies,
+    index: SemanticIndex | None = None,
+) -> Usage:
     providers = (
         deps.extraction_provider,
         deps.investigator_model,
@@ -268,14 +394,20 @@ def _usage(deps: InvestigationDependencies, index: SemanticIndex) -> Usage:
             int(getattr(item, "cached_input_tokens", 0)) for item in providers
         ),
         output_tokens=sum(int(getattr(item, "output_tokens", 0)) for item in providers),
-        embedding_tokens=index.embedding_tokens + index.query_tokens,
+        embedding_tokens=(index.embedding_tokens + index.query_tokens) if index else 0,
     )
 
 
-def _event(tool: str, started: float, detail: str) -> AuditEvent:
+def _event(
+    tool: str,
+    started: float,
+    detail: str,
+    *,
+    status: str = "passed",
+) -> AuditEvent:
     return AuditEvent(
         tool=tool,
-        status="passed",
+        status=status,
         duration_ms=max(0, round((perf_counter() - started) * 1000)),
         detail=detail,
     )

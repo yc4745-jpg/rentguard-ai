@@ -320,6 +320,8 @@ export CRITIC_THINKING_LEVEL="HIGH"
 export EMBEDDING_MODEL="gemini-embedding-001"
 export EMBEDDING_LOCATION="us-central1"
 export EMBEDDING_DIMENSIONS="768"
+export EXTRACTION_TIMEOUT_SECONDS="35"
+export AGENT_TIMEOUT_SECONDS="45"
 ```
 
 `GeminiExtractionProvider` uses Vertex AI Gemini structured output to return a Pydantic
@@ -331,6 +333,10 @@ key is stored in the repository or deployment.
 
 Generation uses the global endpoint, while `gemini-embedding-001` uses the regional
 `us-central1` endpoint because that embedding model is not served from `global`.
+The UI reports the current pipeline stage. Extraction is bounded to 35 seconds and
+Investigator/Critic review to 45 seconds. An extraction timeout returns an explicitly
+incomplete report; a review timeout publishes only deterministic Decimal/HPD findings
+and marks the missing Critic review instead of waiting indefinitely.
 
 The default generation model is the GA `gemini-3.8-flash`. Extraction uses `LOW` thinking,
 the future Investigator uses `MEDIUM`, and the future Critic uses `HIGH`; this gives each call
