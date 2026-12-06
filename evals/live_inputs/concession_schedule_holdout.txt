@@ -1,0 +1,8 @@
+SYNTHETIC HOLDOUT — NOT A REAL LEASE
+
+Residential lease for Example Unit B, New York City.
+The lease lasts 12 months.
+The stated gross rent is $3,000 per month. Month 1 is free; months 2 through 12 each require $3,000.
+No rent is due at move-in because the first month is the concession month.
+The refundable security deposit is $3,000 and is due at move-in.
+The payment schedule is variable and must not be calculated as twelve paid months.
