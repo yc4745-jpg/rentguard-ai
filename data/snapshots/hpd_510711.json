@@ -1,0 +1,109 @@
+{
+  "snapshot_version": 1,
+  "collected_at": "2026-12-05T08:04:02.280913+00:00",
+  "complaint_window_start": "2024-12-05T00:00:00",
+  "complaint_window_end": "2026-12-05T08:04:02",
+  "building": {
+    "buildingid": "510711",
+    "boro": "QUEENS",
+    "housenumber": "198-06",
+    "streetname": "100 AVENUE",
+    "zip": "11423"
+  },
+  "complaints": [],
+  "violations": [
+    {
+      "buildingid": "510711",
+      "violationid": "16236529",
+      "class": "B",
+      "violationstatus": "Close",
+      "novdescription": "HMC ADM CODE: § 27-2017.4 ABATE THE INFESTATION CONSISTING OF ROACHES IN THE ENTIRE APARTMENT LOCATED AT APT 1STFLO, 1st STORY, 1st APARTMENT FROM EAST AT SOUTH",
+      "currentstatus": "VIOLATION DISMISSED",
+      "inspectiondate": "2023-09-19T00:00:00.000"
+    },
+    {
+      "buildingid": "510711",
+      "violationid": "16236530",
+      "class": "A",
+      "violationstatus": "Close",
+      "novdescription": "§ 27-2017.3 HMC: TRACE AND REPAIR THE SOURCE AND ABATE THE VISIBLE MOLD CONDITION... APPROX 3 SQUARE FEET AT CEILING IN THE BATHROOM LOCATED AT APT 1STFLO, 1st STORY, 1st APARTMENT FROM EAST AT SOUTH",
+      "currentstatus": "VIOLATION CLOSED",
+      "inspectiondate": "2023-09-19T00:00:00.000"
+    },
+    {
+      "buildingid": "510711",
+      "violationid": "16236531",
+      "class": "B",
+      "violationstatus": "Close",
+      "novdescription": "§ 27-2005 HMC: PROPERLY REPAIR OR REPLACE THE BROKEN OR DEFECTIVE REFRIGERATOR DOOR SEAL IN THE KITCHEN LOCATED AT APT 1STFLO, 1st STORY, 1st APARTMENT FROM EAST AT SOUTH",
+      "currentstatus": "VIOLATION DISMISSED",
+      "inspectiondate": "2023-09-19T00:00:00.000"
+    },
+    {
+      "buildingid": "510711",
+      "violationid": "16245705",
+      "class": "A",
+      "violationstatus": "Close",
+      "novdescription": "§ 27-2017.3 HMC: TRACE AND REPAIR THE SOURCE AND ABATE THE VISIBLE MOLD CONDITION... APPROXIMATELY 1SQ FOOT AT CEILING IN THE BATHROOM LOCATED AT APT 1STFLO, 1st STORY, 1st APARTMENT FROM EAST AT SOUTH",
+      "currentstatus": "VIOLATION DISMISSED",
+      "inspectiondate": "2023-09-23T00:00:00.000"
+    },
+    {
+      "buildingid": "510711",
+      "violationid": "16255158",
+      "class": "A",
+      "violationstatus": "Close",
+      "novdescription": "§ 27-2013 ADMIN. CODE: PAINT WITH LIGHT COLORED PAINT TO THE SATISFACTION OF THIS DEPARTMENT ALL PEELING PAINT SURFACES IN THE KITCHEN , THE BATHROOM LOCATED AT APT 1STFLO, 1st STORY, 1st APARTMENT FROM EAST AT SOUTH",
+      "currentstatus": "VIOLATION DISMISSED",
+      "inspectiondate": "2023-09-23T00:00:00.000"
+    },
+    {
+      "buildingid": "510711",
+      "violationid": "16533671",
+      "class": "B",
+      "violationstatus": "Close",
+      "novdescription": "§ 27-2046.1 HMC: REPAIR OR REPLACE THE CARBON MONOXIDE DETECTING DEVICE(S). DEFECTIVE IN THE ENTIRE APARTMENT LOCATED AT APT 1, 1st STORY, 1st APARTMENT FROM WEST AT NORTH",
+      "currentstatus": "VIOLATION DISMISSED",
+      "inspectiondate": "2023-12-19T00:00:00.000"
+    },
+    {
+      "buildingid": "510711",
+      "violationid": "16609601",
+      "class": "B",
+      "violationstatus": "Close",
+      "novdescription": "§ 27-2017.3 HMC: TRACE AND REPAIR THE SOURCE AND ABATE THE VISIBLE MOLD CONDITION... APPROX 3 SQUARE FEET AT CEILING IN THE BATHROOM LOCATED AT APT 1STFLO, 1st STORY, 1st APARTMENT FROM EAST AT SOUTH ORIGINAL VIOLATION 16236530 ISSUED 19-SEP-23 HAS BEEN UPGRADED TO CLASS B PER ADMINISTRATIVE CODE §27-2017.3a(3)(a) or (b).",
+      "currentstatus": "VIOLATION CLOSED",
+      "inspectiondate": "2023-09-19T00:00:00.000"
+    }
+  ],
+  "complete": true,
+  "queries": [
+    {
+      "dataset": "kj4p-ruqc",
+      "params": {
+        "$where": "buildingid=510711",
+        "$select": "buildingid,boro,housenumber,streetname,zip",
+        "$order": "buildingid"
+      },
+      "row_count": 1
+    },
+    {
+      "dataset": "ygpa-z7cr",
+      "params": {
+        "$where": "building_id=510711 AND received_date >= '2024-12-05T00:00:00' AND received_date <= '2026-12-05T08:04:02'",
+        "$select": "building_id,complaint_id,problem_id,received_date,major_category,minor_category,problem_code,type,problem_status",
+        "$order": "problem_id"
+      },
+      "row_count": 0
+    },
+    {
+      "dataset": "wvxf-dwi5",
+      "params": {
+        "$where": "buildingid=510711",
+        "$select": "buildingid,violationid,class,violationstatus,novdescription,currentstatus,inspectiondate",
+        "$order": "violationid"
+      },
+      "row_count": 7
+    }
+  ]
+}
