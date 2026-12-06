@@ -75,6 +75,8 @@ def test_gemini_provider_uses_pydantic_structured_output() -> None:
     kwargs = client.aio.models.kwargs
     assert kwargs["config"].response_schema is LeaseProfile
     assert kwargs["config"].response_mime_type == "application/json"
+    assert kwargs["config"].thinking_config.thinking_level == "LOW"
+    assert kwargs["config"].temperature is None
     assert kwargs["model"] == "test-model"
     rendered = kwargs["contents"]
     assert '"id": "lease-rent"' in rendered

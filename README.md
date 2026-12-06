@@ -296,7 +296,10 @@ Google Application Default Credentials and read configuration from environment v
 export GOOGLE_CLOUD_PROJECT="commonground-nyc"
 export GOOGLE_CLOUD_LOCATION="global"
 export GOOGLE_GENAI_USE_ENTERPRISE="true"
-export MODEL_NAME="gemini-2.5-flash"
+export MODEL_NAME="gemini-3.8-flash"
+export EXTRACTION_THINKING_LEVEL="LOW"
+export INVESTIGATOR_THINKING_LEVEL="MEDIUM"
+export CRITIC_THINKING_LEVEL="HIGH"
 export EMBEDDING_MODEL="gemini-embedding-001"
 export EMBEDDING_DIMENSIONS="768"
 ```
@@ -307,6 +310,10 @@ export EMBEDDING_DIMENSIONS="768"
 official-policy corpora must use separate `SemanticIndex` instances. Local development uses
 `gcloud auth application-default login`; Cloud Run uses its service account, so no Gemini API
 key is stored in the repository or deployment.
+
+The default generation model is the GA `gemini-3.8-flash`. Extraction uses `LOW` thinking,
+the future Investigator uses `MEDIUM`, and the future Critic uses `HIGH`; this gives each call
+an effort level appropriate to its role without depending on a preview Pro model.
 
 The Cloud Run runtime service account must have permission to call Agent Platform / Vertex AI.
 Course credits cover eligible usage only while the education billing credit remains active; the

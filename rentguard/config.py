@@ -12,6 +12,9 @@ class Settings:
     google_cloud_location: str
     google_genai_use_enterprise: bool
     model_name: str
+    extraction_thinking_level: str
+    investigator_thinking_level: str
+    critic_thinking_level: str
     embedding_model: str
     embedding_dimensions: int
 
@@ -22,6 +25,14 @@ class Settings:
             raise ValueError("GOOGLE_CLOUD_LOCATION cannot be empty")
         if self.embedding_dimensions < 1:
             raise ValueError("EMBEDDING_DIMENSIONS must be positive")
+        allowed_levels = {"LOW", "MEDIUM", "HIGH"}
+        for field_name in (
+            "extraction_thinking_level",
+            "investigator_thinking_level",
+            "critic_thinking_level",
+        ):
+            if getattr(self, field_name) not in allowed_levels:
+                raise ValueError(f"{field_name.upper()} must be LOW, MEDIUM, or HIGH")
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -29,7 +40,14 @@ class Settings:
             google_cloud_project=os.getenv("GOOGLE_CLOUD_PROJECT", "commonground-nyc"),
             google_cloud_location=os.getenv("GOOGLE_CLOUD_LOCATION", "global"),
             google_genai_use_enterprise=_env_bool("GOOGLE_GENAI_USE_ENTERPRISE", True),
-            model_name=os.getenv("MODEL_NAME", "gemini-2.5-flash"),
+            model_name=os.getenv("MODEL_NAME", "gemini-3.8-flash"),
+            extraction_thinking_level=os.getenv(
+                "EXTRACTION_THINKING_LEVEL", "LOW"
+            ).upper(),
+            investigator_thinking_level=os.getenv(
+                "INVESTIGATOR_THINKING_LEVEL", "MEDIUM"
+            ).upper(),
+            critic_thinking_level=os.getenv("CRITIC_THINKING_LEVEL", "HIGH").upper(),
             embedding_model=os.getenv("EMBEDDING_MODEL", "gemini-embedding-001"),
             embedding_dimensions=int(os.getenv("EMBEDDING_DIMENSIONS", "768")),
         )
