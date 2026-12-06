@@ -2,7 +2,9 @@
 
 RentGuard AI is a pre-signing evidence investigation agent for New York City renters. It extracts lease costs, checks a verified NYC HPD building snapshot, identifies conflicts across documents, and produces a cited report reviewed by an independent critic.
 
-> Status: Phase 0 scaffold is runnable with three clearly labeled synthetic presets, strict shared contracts, tests, CI, and a Cloud Run-ready Dockerfile. Real document extraction, RAG, HPD snapshots, and model agents are not integrated yet. The deploy URL will be added after the first Cloud Run deployment.
+> Status: The fixture-backed app is deployed to Cloud Run with continuous deployment from `main`. Shared contracts, Structured Output and Semantic RAG providers, three synthetic presets, and CI are implemented. Real document parsing, verified HPD snapshots, Investigator/Critic calls, and end-to-end provider wiring remain in progress.
+
+Deployed app: [RentGuard AI](https://rentguard-ai-1053619589756.us-east1.run.app) (Columbia Google account required).
 
 ## User story
 
@@ -284,6 +286,18 @@ The future offline runner entry point will be:
 ```bash
 uv run python -m evals.runner --split holdout --critic both
 ```
+
+### Model providers
+
+CI uses deterministic providers and never needs an API key. Real providers read configuration from environment variables:
+
+```bash
+export OPENAI_API_KEY="..."
+export MODEL_NAME="gpt-6-luna"
+export EMBEDDING_MODEL="text-embedding-3-small"
+```
+
+`OpenAIExtractionProvider` uses Responses API Structured Outputs to return a Pydantic `LeaseProfile`. `OpenAIEmbeddingProvider` creates real embeddings and records embedding-token usage. Private-document and official-policy corpora must use separate `SemanticIndex` instances. API keys belong in Secret Manager for Cloud Run and must never be committed or pasted into logs.
 
 ## Privacy and limitations
 
