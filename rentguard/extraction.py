@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Sequence
 from typing import Any, Protocol
 
@@ -10,7 +11,7 @@ from google import genai
 from google.genai import types
 
 from .config import Settings
-from .schemas import Evidence, LeaseProfile
+from .schemas import Evidence, FeeCategory, FeeItem, LeaseProfile
 
 
 EXTRACTION_INSTRUCTIONS = """You extract facts from rental documents.
@@ -22,6 +23,10 @@ Set due_at_move_in fields only when payment timing is explicit.
 Set fixed_monthly_throughout_term true only when the complete monthly schedule is
 explicitly fixed for the full term; otherwise use false or null.
 Keep missing fields null or list them in unknown_fields.
+Whenever the tenant may owe a utility or recurring service (including electricity,
+gas, water, heat, internet, or utilities generally) but the amount is not stated,
+create a fee with amount null, category monthly, and the supporting evidence ID.
+Never omit an obligation merely because its amount is unknown.
 Preserve conflicting candidates instead of choosing one without support.
 Do not make legal judgments or infer whether a lease is fair.
 """
@@ -105,7 +110,63 @@ async def extract_lease(
     provider: ExtractionProvider,
 ) -> LeaseProfile:
     """Extract a schema-valid lease profile through the selected provider."""
-    return await provider.extract(evidence)
+    profile = await provider.extract(evidence)
+    reconciled = _reconcile_unknown_obligations(profile, evidence)
+    _validate_profile_evidence(reconciled, evidence)
+    return reconciled
+
+
+_RESPONSIBILITY = re.compile(
+    r"(?is)(?:\b(?:tenant|resident|renter|lessee)\b.{0,80}"
+    r"\b(?:pay|pays|responsible|liable|billed|charged)\b|"
+    r"\b(?:electricity|electric|gas|water|sewer|heat|internet|utilities?)\b.{0,80}"
+    r"\b(?:tenant|resident|renter|lessee)\b.{0,40}\b(?:responsibility|responsible|pays?)\b)"
+)
+_EXCLUDED_RESPONSIBILITY = re.compile(
+    r"(?is)\b(?:included in (?:the )?rent|no separate charge|"
+    r"tenant (?:is )?not responsible|landlord (?:will )?pay)\b"
+)
+_UTILITY_LABELS = (
+    ("Utilities", re.compile(r"(?i)\butilities?\b")),
+    ("Electricity", re.compile(r"(?i)\b(?:electricity|electric)\b")),
+    ("Gas", re.compile(r"(?i)\bgas\b")),
+    ("Water", re.compile(r"(?i)\b(?:water|sewer)\b")),
+    ("Heat", re.compile(r"(?i)\b(?:heat|heating)\b")),
+    ("Internet", re.compile(r"(?i)\b(?:internet|broadband|wifi|wi-fi)\b")),
+)
+
+
+def _reconcile_unknown_obligations(
+    profile: LeaseProfile,
+    evidence: Sequence[Evidence],
+) -> LeaseProfile:
+    """Recover explicit tenant-paid utilities that extraction omitted.
+
+    This guardrail adds only unknown amounts. It never invents a dollar value and
+    keeps the exact source evidence ID so downstream partial totals are auditable.
+    """
+    result = profile.model_copy(deep=True)
+    covered = " ".join(fee.name.casefold() for fee in result.fees)
+    for item in evidence:
+        text = item.text
+        if not _RESPONSIBILITY.search(text) or _EXCLUDED_RESPONSIBILITY.search(text):
+            continue
+        matches = [label for label, pattern in _UTILITY_LABELS if pattern.search(text)]
+        if "Utilities" in matches:
+            matches = ["Utilities"]
+        for label in matches:
+            if label.casefold() in covered or "utilities" in covered:
+                continue
+            result.fees.append(FeeItem(
+                name=label,
+                amount=None,
+                category=FeeCategory.MONTHLY,
+                evidence_ids=[item.id],
+                due_at_move_in=None,
+            ))
+            result.evidence_ids = list(dict.fromkeys([*result.evidence_ids, item.id]))
+            covered += " " + label.casefold()
+    return result
 
 
 def _require_evidence(evidence: Sequence[Evidence]) -> None:
