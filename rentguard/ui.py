@@ -22,6 +22,7 @@ PRESETS = {
 STAGE_LABELS = {
     "parse": "Reading the lease...",
     "extract": "Extracting rent, fees, and obligations...",
+    "fallback": "Full extraction is slow — switching to quick cost extraction...",
     "calculate": "Calculating supported costs...",
     "index": "Indexing lease evidence...",
     "review": "Running Investigator and Critic review...",

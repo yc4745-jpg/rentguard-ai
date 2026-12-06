@@ -19,6 +19,7 @@ class Settings:
     embedding_location: str
     embedding_dimensions: int
     extraction_timeout_seconds: float
+    fallback_extraction_timeout_seconds: float
     agent_timeout_seconds: float
 
     def __post_init__(self) -> None:
@@ -32,6 +33,8 @@ class Settings:
             raise ValueError("EMBEDDING_DIMENSIONS must be positive")
         if self.extraction_timeout_seconds <= 0:
             raise ValueError("EXTRACTION_TIMEOUT_SECONDS must be positive")
+        if self.fallback_extraction_timeout_seconds <= 0:
+            raise ValueError("FALLBACK_EXTRACTION_TIMEOUT_SECONDS must be positive")
         if self.agent_timeout_seconds <= 0:
             raise ValueError("AGENT_TIMEOUT_SECONDS must be positive")
         allowed_levels = {"LOW", "MEDIUM", "HIGH"}
@@ -62,6 +65,9 @@ class Settings:
             embedding_dimensions=int(os.getenv("EMBEDDING_DIMENSIONS", "768")),
             extraction_timeout_seconds=float(
                 os.getenv("EXTRACTION_TIMEOUT_SECONDS", "35")
+            ),
+            fallback_extraction_timeout_seconds=float(
+                os.getenv("FALLBACK_EXTRACTION_TIMEOUT_SECONDS", "15")
             ),
             agent_timeout_seconds=float(os.getenv("AGENT_TIMEOUT_SECONDS", "45")),
         )
