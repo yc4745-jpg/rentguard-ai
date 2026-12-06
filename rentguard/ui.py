@@ -7,8 +7,10 @@ from decimal import Decimal
 
 import streamlit as st
 
-from .fixtures import run_investigation
-from .schemas import FinalReport, InvestigationRequest
+from .documents import DocumentFile
+from .fixtures import run_investigation as run_fixture_investigation
+from .investigation import run_investigation as run_live_investigation
+from .schemas import AddressInput, FinalReport, InvestigationRequest
 
 
 PRESETS = {
@@ -74,7 +76,7 @@ def render_report(report: FinalReport) -> None:
             hide_index=True,
         )
         st.caption(
-            f"Fixture usage: {report.usage.input_tokens} input / "
+            f"Usage: {report.usage.input_tokens} input / "
             f"{report.usage.output_tokens} output / "
             f"{report.usage.embedding_tokens} embedding tokens"
         )
@@ -85,8 +87,9 @@ def render_app() -> None:
     st.title("RentGuard AI")
     st.caption("Evidence-backed lease and building investigation before you sign")
     st.info(
-        "Phase 0 uses clearly labeled synthetic fixtures. It does not provide legal advice "
-        "or make safety guarantees."
+        "Built-in demos are labeled synthetic fixtures. Uploading a text-based lease runs "
+        "the Gemini investigation pipeline. RentGuard is not legal advice and does not make "
+        "safety guarantees."
     )
 
     preset_label = st.selectbox("Demo", list(PRESETS))
@@ -94,15 +97,37 @@ def render_app() -> None:
     budget = st.number_input("Optional monthly budget", min_value=0, value=0, step=100)
     uploaded = st.file_uploader("Optional text-based lease", type=["pdf", "txt"])
     if uploaded is not None:
-        st.caption(f"Selected {uploaded.name}; fixture mode does not parse uploads yet.")
+        st.caption(f"Selected {uploaded.name}; it will be processed in memory.")
+    with st.expander("Optional NYC building address"):
+        first, second = st.columns(2)
+        house_number = first.text_input("House number")
+        street = second.text_input("Street")
+        third, fourth = st.columns(2)
+        borough = third.text_input("Borough")
+        zip_code = fourth.text_input("ZIP code")
 
     if st.button("Run investigation", type="primary"):
+        address = None
+        if house_number.strip() and street.strip() and borough.strip():
+            address = AddressInput(
+                house_number=house_number,
+                street=street,
+                borough=borough,
+                zip_code=zip_code or None,
+            )
         request = InvestigationRequest(
             preset=PRESETS[preset_label],
+            address=address,
             preferences=[concern],
             budget=Decimal(budget) if budget else None,
         )
         with st.spinner("Checking the evidence..."):
-            report = asyncio.run(run_investigation(request))
+            if uploaded is None:
+                report = asyncio.run(run_fixture_investigation(request))
+            else:
+                report = asyncio.run(run_live_investigation(
+                    request,
+                    [DocumentFile(uploaded.name, uploaded.getvalue())],
+                ))
         render_report(report)
 

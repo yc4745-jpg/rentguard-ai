@@ -12,7 +12,7 @@ from decimal import Decimal
 import re
 from typing import Literal
 
-from .schemas import CostBreakdown, FeeCategory, FeeItem
+from .schemas import CostBreakdown, FeeCategory, FeeItem, LeaseProfile
 
 
 Category = Literal["rent", "recurring_fee", "utility", "one_time_fee", "refundable_charge"]
@@ -194,16 +194,64 @@ def calculate_cost(profile: CostProfile) -> CalculatedCosts:
     )
 
 
-def to_cost_breakdown(result: CalculatedCosts) -> CostBreakdown:
-    """Validate a calculated result against the frozen report contract.
+def cost_profile_from_lease(profile: LeaseProfile) -> tuple[CostProfile, list[FeeItem]]:
+    """Map structured extraction into deterministic arithmetic without guessing.
 
-    That contract requires numeric monthly and move-in values. Refuse conversion
-    when either is unknown; substituting zero would mislead the renter.
+    Fees whose cadence/category is unknown stay outside arithmetic and are returned
+    for the report's unknown-fee list.
     """
-    if result.known_monthly_cost is None or result.known_move_in_cash is None:
-        raise CostInputError(
-            "Shared CostBreakdown cannot represent an unknown monthly or move-in total."
-        )
+    lines: list[CostLine] = []
+    if profile.rent_evidence_ids:
+        lines.append(CostLine(
+            label="Base rent",
+            category="rent",
+            amount=profile.rent,
+            evidence_ids=tuple(profile.rent_evidence_ids),
+            due_at_move_in=profile.rent_due_at_move_in,
+        ))
+
+    unknown: list[FeeItem] = []
+    has_refundable_fee = False
+    category_map: dict[FeeCategory, Category] = {
+        FeeCategory.MONTHLY: "recurring_fee",
+        FeeCategory.ONE_TIME: "one_time_fee",
+        FeeCategory.REFUNDABLE: "refundable_charge",
+    }
+    for fee in profile.fees:
+        if fee.category == FeeCategory.UNKNOWN:
+            unknown.append(fee.model_copy(deep=True))
+            continue
+        category = category_map[fee.category]
+        has_refundable_fee = has_refundable_fee or category == "refundable_charge"
+        if fee.evidence_ids:
+            lines.append(CostLine(
+                label=fee.name,
+                category=category,
+                amount=fee.amount,
+                evidence_ids=tuple(fee.evidence_ids),
+                due_at_move_in=fee.due_at_move_in,
+            ))
+
+    if profile.deposit_evidence_ids and not has_refundable_fee:
+        lines.append(CostLine(
+            label="Security deposit",
+            category="refundable_charge",
+            amount=profile.deposit,
+            evidence_ids=tuple(profile.deposit_evidence_ids),
+            due_at_move_in=profile.deposit_due_at_move_in,
+        ))
+    return CostProfile(
+        term_months=profile.term_months,
+        lines=tuple(lines),
+        fixed_monthly_throughout_term=profile.fixed_monthly_throughout_term,
+    ), unknown
+
+
+def to_cost_breakdown(
+    result: CalculatedCosts,
+    extra_unknown: list[FeeItem] | None = None,
+) -> CostBreakdown:
+    """Adapt calculated values while preserving unavailable totals as null."""
 
     recurring: list[FeeItem] = []
     one_time: list[FeeItem] = []
@@ -216,8 +264,13 @@ def to_cost_breakdown(result: CalculatedCosts) -> CostBreakdown:
         category = (FeeCategory.MONTHLY if line.category in MONTHLY else
                     FeeCategory.ONE_TIME if line.category == "one_time_fee" else
                     FeeCategory.REFUNDABLE)
-        item = FeeItem(name=line.label, amount=line.amount,
-                       category=category, evidence_ids=list(line.evidence_ids))
+        item = FeeItem(
+            name=line.label,
+            amount=line.amount,
+            category=category,
+            evidence_ids=list(line.evidence_ids),
+            due_at_move_in=line.due_at_move_in,
+        )
         if category == FeeCategory.MONTHLY:
             recurring.append(item)
         elif category == FeeCategory.ONE_TIME:
@@ -225,7 +278,10 @@ def to_cost_breakdown(result: CalculatedCosts) -> CostBreakdown:
         else:
             refundable.append(item)
 
-    unknown: list[FeeItem] = []
+    unknown: list[FeeItem] = [item.model_copy(deep=True) for item in (extra_unknown or [])]
+    has_extra_unknown = bool(unknown)
+    for item in unknown:
+        evidence_ids.extend(item.evidence_ids)
     assumptions: list[str] = []
     for line in result.unresolved_lines:
         evidence_ids.extend(line.evidence_ids)
@@ -235,7 +291,12 @@ def to_cost_breakdown(result: CalculatedCosts) -> CostBreakdown:
         assumptions.append(f"Unresolved {line.label}: {line.reason}.")
     if result.term_total_unavailable_reason:
         assumptions.append(f"Term total unavailable: {result.term_total_unavailable_reason}.")
-    if result.monthly_is_partial or result.term_is_partial or result.move_in_is_partial:
+    if (
+        result.monthly_is_partial
+        or result.term_is_partial
+        or result.move_in_is_partial
+        or has_extra_unknown
+    ):
         assumptions.append("Displayed amounts are known subtotals, not complete obligations.")
     assumptions.append("Move-in cash includes only charges explicitly due at move-in.")
 
@@ -247,7 +308,15 @@ def to_cost_breakdown(result: CalculatedCosts) -> CostBreakdown:
         one_time_fees=one_time,
         refundable_fees=refundable,
         unknown_fees=unknown,
-        complete=not (result.monthly_is_partial or result.term_is_partial or result.move_in_is_partial),
+        complete=not (
+            result.monthly_is_partial
+            or result.term_is_partial
+            or result.move_in_is_partial
+            or has_extra_unknown
+        ),
+        monthly_is_partial=result.monthly_is_partial or has_extra_unknown,
+        term_is_partial=result.term_is_partial or has_extra_unknown,
+        move_in_is_partial=result.move_in_is_partial or has_extra_unknown,
         assumptions=assumptions,
         evidence_ids=list(dict.fromkeys(evidence_ids)),
     )

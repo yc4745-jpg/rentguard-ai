@@ -127,6 +127,7 @@ class SemanticIndex:
         self.matrix = matrix
         self.provider = provider
         self.embedding_tokens = embedding_tokens
+        self.query_tokens = 0
 
     @classmethod
     async def build(
@@ -157,6 +158,7 @@ class SemanticIndex:
         if top_k < 1:
             raise ValueError("top_k must be at least 1")
         batch = await self.provider.embed([query], task_type="RETRIEVAL_QUERY")
+        self.query_tokens += batch.token_count
         query_matrix = _normalized_matrix(batch.vectors, expected_rows=1)
         scores = self.matrix @ query_matrix[0]
         ranked = np.argsort(-scores, kind="stable")[: min(top_k, len(self.corpus))]

@@ -22,6 +22,11 @@ class GateTests(unittest.TestCase):
         self.assertFalse(self.gate(dict(GOOD,evidence_ids=["invented"]))[0])
     def test_unrelated_citation(self):
         self.assertFalse(self.gate(dict(GOOD,evidence_ids=["hpd-1"]))[0])
+    def test_aggregate_claim_requires_every_trusted_source(self):
+        bindings = {("cost", "monthly"): ["lease-1", "hpd-1"]}
+        self.assertFalse(validate_findings(
+            [GOOD], EVIDENCE, COSTS, HOUSING, claim_sources=bindings
+        )[0])
     def test_no_binding(self):
         self.assertFalse(validate_findings([GOOD],EVIDENCE,COSTS,HOUSING)[0])
     def test_wrong_amount(self):
