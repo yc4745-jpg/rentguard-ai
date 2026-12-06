@@ -1,5 +1,13 @@
 {
   "id": "ruochen_full_cost",
+  "task": "cost",
+  "split": "development",
+  "data_kind": "synthetic",
+  "provenance": {
+    "source": "data/samples/hidden_fees_lease.txt",
+    "retrieved_at": null,
+    "notes": "Fictional lease written for deterministic fee arithmetic."
+  },
   "description": "Known monthly charges, one-time nonrefundable fee, refundable deposit, and unknown utilities",
   "source": "data/samples/hidden_fees_lease.txt (synthetic)",
   "input": {

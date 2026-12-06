@@ -1,0 +1,22 @@
+{
+  "id": "hpd_510865_frozen",
+  "task": "housing_frozen",
+  "split": "holdout",
+  "data_kind": "public",
+  "description": "Second frozen public zero-count HPD snapshot checks building identity.",
+  "provenance": {
+    "source": "NYC Open Data datasets kj4p-ruqc, ygpa-z7cr, and wvxf-dwi5",
+    "retrieved_at": "2026-12-05",
+    "notes": "Kept separate from 510711 to catch accidental cross-building reuse."
+  },
+  "input": {"snapshot_id": "510865"},
+  "expected": {
+    "building_id": "510865",
+    "snapshot_date": "2026-12-05",
+    "distinct_complaints": 0,
+    "open_violations": 0,
+    "open_class_c": 0,
+    "heating_complaints": 0,
+    "completeness": "complete"
+  }
+}

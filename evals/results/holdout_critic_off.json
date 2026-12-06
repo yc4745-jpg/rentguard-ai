@@ -1,0 +1,220 @@
+{
+  "configuration": {
+    "split": "holdout",
+    "critic": "off",
+    "embedding_provider": "deterministic"
+  },
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0,
+    "pass_rate": 1.0,
+    "synthetic": 3,
+    "public": 3,
+    "duration_ms": 17
+  },
+  "results": [
+    {
+      "id": "critic_wrong_amount_revision",
+      "task": "critic_comparison",
+      "split": "holdout",
+      "data_kind": "synthetic",
+      "passed": true,
+      "duration_ms": 0,
+      "expected": {
+        "off": {
+          "accepted_count": 0,
+          "accepted_keys": [],
+          "revision_recorded": false
+        },
+        "on": {
+          "accepted_count": 1,
+          "accepted_keys": [
+            "monthly"
+          ],
+          "revision_recorded": true
+        }
+      },
+      "observed": {
+        "off": {
+          "accepted_count": 0,
+          "accepted_keys": [],
+          "revision_recorded": false
+        }
+      },
+      "provenance": {
+        "source": "Synthetic model responses and lease evidence",
+        "retrieved_at": null,
+        "notes": "Deterministic pattern test; it does not measure live Gemini quality."
+      }
+    },
+    {
+      "id": "housing_partial_snapshot",
+      "task": "housing_synthetic",
+      "split": "holdout",
+      "data_kind": "synthetic",
+      "passed": true,
+      "duration_ms": 0,
+      "expected": {
+        "distinct_complaints": null,
+        "open_violations": null,
+        "open_class_c": null,
+        "completeness": "partial"
+      },
+      "observed": {
+        "building_id": "42",
+        "address": "1 TEST ST MANHATTAN 10001",
+        "snapshot_date": "2026-12-05",
+        "distinct_complaints": null,
+        "open_violations": null,
+        "open_class_c": null,
+        "heating_complaints": null,
+        "completeness": "partial",
+        "issues": [
+          "Snapshot not complete"
+        ]
+      },
+      "provenance": {
+        "source": "Synthetic HPD-shaped fixture",
+        "retrieved_at": null,
+        "notes": "Frozen holdout degradation case."
+      }
+    },
+    {
+      "id": "hpd_421713_frozen",
+      "task": "housing_frozen",
+      "split": "holdout",
+      "data_kind": "public",
+      "passed": true,
+      "duration_ms": 17,
+      "expected": {
+        "building_id": "421713",
+        "snapshot_date": "2026-12-05",
+        "distinct_complaints": 5081,
+        "open_violations": 63,
+        "open_class_c": 36,
+        "heating_complaints": 93,
+        "completeness": "complete"
+      },
+      "observed": {
+        "building_id": "421713",
+        "address": "30-70 34 STREET QUEENS 11103",
+        "snapshot_date": "2026-12-05",
+        "distinct_complaints": 5081,
+        "open_violations": 63,
+        "open_class_c": 36,
+        "heating_complaints": 93,
+        "completeness": "complete",
+        "issues": []
+      },
+      "provenance": {
+        "source": "NYC Open Data datasets kj4p-ruqc, ygpa-z7cr, and wvxf-dwi5",
+        "retrieved_at": "2026-12-05",
+        "notes": "Dated snapshot counts, not a current safety assessment."
+      }
+    },
+    {
+      "id": "hpd_510711_frozen",
+      "task": "housing_frozen",
+      "split": "holdout",
+      "data_kind": "public",
+      "passed": true,
+      "duration_ms": 0,
+      "expected": {
+        "building_id": "510711",
+        "snapshot_date": "2026-12-05",
+        "distinct_complaints": 0,
+        "open_violations": 0,
+        "open_class_c": 0,
+        "heating_complaints": 0,
+        "completeness": "complete"
+      },
+      "observed": {
+        "building_id": "510711",
+        "address": "198-06 100 AVENUE QUEENS 11423",
+        "snapshot_date": "2026-12-05",
+        "distinct_complaints": 0,
+        "open_violations": 0,
+        "open_class_c": 0,
+        "heating_complaints": 0,
+        "completeness": "complete",
+        "issues": []
+      },
+      "provenance": {
+        "source": "NYC Open Data datasets kj4p-ruqc, ygpa-z7cr, and wvxf-dwi5",
+        "retrieved_at": "2026-12-05",
+        "notes": "Zero is a dated query result, not a safety guarantee."
+      }
+    },
+    {
+      "id": "hpd_510865_frozen",
+      "task": "housing_frozen",
+      "split": "holdout",
+      "data_kind": "public",
+      "passed": true,
+      "duration_ms": 0,
+      "expected": {
+        "building_id": "510865",
+        "snapshot_date": "2026-12-05",
+        "distinct_complaints": 0,
+        "open_violations": 0,
+        "open_class_c": 0,
+        "heating_complaints": 0,
+        "completeness": "complete"
+      },
+      "observed": {
+        "building_id": "510865",
+        "address": "219-40 100 AVENUE QUEENS 11429",
+        "snapshot_date": "2026-12-05",
+        "distinct_complaints": 0,
+        "open_violations": 0,
+        "open_class_c": 0,
+        "heating_complaints": 0,
+        "completeness": "complete",
+        "issues": []
+      },
+      "provenance": {
+        "source": "NYC Open Data datasets kj4p-ruqc, ygpa-z7cr, and wvxf-dwi5",
+        "retrieved_at": "2026-12-05",
+        "notes": "Kept separate from 510711 to catch accidental cross-building reuse."
+      }
+    },
+    {
+      "id": "ruochen_unknown_duplicate",
+      "task": "cost",
+      "split": "holdout",
+      "data_kind": "synthetic",
+      "passed": true,
+      "duration_ms": 0,
+      "expected": {
+        "known_monthly_cost": "2850.00",
+        "known_nonrefundable_term_cost": "34200.00",
+        "known_move_in_cash": "2850.00",
+        "monthly_is_partial": true,
+        "term_is_partial": true,
+        "move_in_is_partial": true,
+        "unresolved_reasons": [
+          "conflicting_amount",
+          "unknown_amount"
+        ]
+      },
+      "observed": {
+        "known_monthly_cost": "2850.00",
+        "known_nonrefundable_term_cost": "34200.00",
+        "known_move_in_cash": "2850.00",
+        "monthly_is_partial": true,
+        "term_is_partial": true,
+        "move_in_is_partial": true,
+        "unresolved_reasons": [
+          "conflicting_amount",
+          "unknown_amount"
+        ]
+      },
+      "provenance": {
+        "source": "Synthetic lease, listing, and addendum conflict",
+        "retrieved_at": null,
+        "notes": "Frozen before the unified runner was executed."
+      }
+    }
+  ]
+}

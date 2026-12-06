@@ -1,0 +1,35 @@
+{
+  "id": "guardrail_invalid_citation",
+  "task": "guardrail",
+  "split": "development",
+  "data_kind": "synthetic",
+  "description": "A correct amount with an unrelated citation must not be published.",
+  "provenance": {
+    "source": "Synthetic lease and HPD evidence",
+    "retrieved_at": null,
+    "notes": "Designed to isolate the trusted-claim binding check."
+  },
+  "input": {
+    "evidence": [
+      {"id": "lease-rent", "text": "Monthly rent is $2,800."},
+      {"id": "hpd-count", "text": "Building has three open violations."}
+    ],
+    "costs": {"monthly": 2800},
+    "housing": {"building_id": "42", "open_violations": 3},
+    "claim_sources": [
+      {"kind": "cost", "key": "monthly", "evidence_ids": ["lease-rent"]}
+    ],
+    "findings": [
+      {
+        "kind": "cost",
+        "key": "monthly",
+        "value": 2800,
+        "evidence_ids": ["hpd-count"]
+      }
+    ]
+  },
+  "expected": {
+    "accepted_count": 0,
+    "errors": ["Citation does not support authoritative claim"]
+  }
+}
