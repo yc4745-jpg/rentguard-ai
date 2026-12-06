@@ -73,6 +73,14 @@ class GeminiEmbeddingProvider:
             for item in embeddings
             if item.statistics is not None
         )
+        if token_count == 0:
+            usage = getattr(response, "usage_metadata", None)
+            if usage is not None:
+                token_count = int(
+                    getattr(usage, "prompt_token_count", 0)
+                    or getattr(usage, "total_token_count", 0)
+                    or 0
+                )
         return EmbeddingBatch(vectors=vectors, token_count=token_count)
 
 

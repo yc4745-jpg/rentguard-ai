@@ -43,6 +43,19 @@ class FakeGeminiClient:
         self.aio = SimpleNamespace(models=FakeModels())
 
 
+class UsageOnlyModels:
+    async def embed_content(self, **kwargs):
+        return SimpleNamespace(
+            embeddings=[SimpleNamespace(values=[1.0], statistics=None)],
+            usage_metadata=SimpleNamespace(prompt_token_count=9, total_token_count=9),
+        )
+
+
+class UsageOnlyGeminiClient:
+    def __init__(self) -> None:
+        self.aio = SimpleNamespace(models=UsageOnlyModels())
+
+
 def item(item_id: str, text: str) -> Evidence:
     return Evidence(
         id=item_id,
@@ -82,6 +95,15 @@ def test_gemini_embedding_provider_preserves_input_order_and_usage() -> None:
     assert kwargs["contents"] == ["first", "second"]
     assert kwargs["config"].task_type == "RETRIEVAL_DOCUMENT"
     assert kwargs["config"].output_dimensionality == 768
+
+
+def test_gemini_embedding_provider_falls_back_to_response_usage() -> None:
+    provider = GeminiEmbeddingProvider(
+        model="test-embedding",
+        client=UsageOnlyGeminiClient(),
+    )
+    batch = asyncio.run(provider.embed(["first"], task_type="RETRIEVAL_DOCUMENT"))
+    assert batch.token_count == 9
 
 
 def test_private_and_policy_indexes_remain_separate() -> None:
