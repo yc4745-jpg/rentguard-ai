@@ -1,0 +1,26 @@
+{
+  "id": "ruochen_unknown_duplicate",
+  "description": "Repeated fee mention counts once; conflicting fee amount is excluded; utility amount remains unknown",
+  "source": "Synthetic lease/addendum boundary case for cost arithmetic",
+  "input": {
+    "term_months": 12,
+    "fixed_monthly_throughout_term": true,
+    "lines": [
+      {"label": "Base rent", "category": "rent", "amount": "2800", "evidence_ids": ["lease-p1"], "due_at_move_in": true},
+      {"label": "Pet fee", "category": "recurring_fee", "amount": "50", "evidence_ids": ["lease-p1"], "due_at_move_in": true},
+      {"label": " pet  FEE ", "category": "recurring_fee", "amount": "$50.00", "evidence_ids": ["addendum-p1"], "due_at_move_in": true},
+      {"label": "Facility fee", "category": "recurring_fee", "amount": "75", "evidence_ids": ["listing-p1"], "due_at_move_in": true},
+      {"label": "Facility fee", "category": "recurring_fee", "amount": "95", "evidence_ids": ["addendum-p1"], "due_at_move_in": true},
+      {"label": "Utilities", "category": "utility", "amount": null, "evidence_ids": ["lease-p1"], "due_at_move_in": null}
+    ]
+  },
+  "expected": {
+    "known_monthly_cost": "2850.00",
+    "known_nonrefundable_term_cost": "34200.00",
+    "known_move_in_cash": "2850.00",
+    "monthly_is_partial": true,
+    "term_is_partial": true,
+    "move_in_is_partial": true,
+    "unresolved_reasons": ["conflicting_amount", "unknown_amount"]
+  }
+}
