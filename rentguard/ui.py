@@ -19,6 +19,16 @@ PRESETS = {
     "Example 3 - Evidence Conflict": "evidence-conflict",
 }
 
+STAGE_LABELS = {
+    "parse": "Reading the lease...",
+    "extract": "Extracting rent, fees, and obligations...",
+    "calculate": "Calculating supported costs...",
+    "index": "Indexing lease evidence...",
+    "review": "Running Investigator and Critic review...",
+    "complete": "Investigation complete",
+    "partial": "Partial report ready — review the warnings",
+}
+
 
 def money(value: Decimal | None) -> str:
     return "Unknown" if value is None else f"${value:,.2f}"
@@ -127,20 +137,37 @@ def render_app() -> None:
             preferences=[concern],
             budget=Decimal(budget) if budget else None,
         )
-        with st.spinner("Checking the evidence..."):
-            try:
-                if uploaded is None:
+        try:
+            if uploaded is None:
+                with st.spinner("Loading the synthetic example..."):
                     report = asyncio.run(run_fixture_investigation(request))
-                else:
+            else:
+                progress = st.status(STAGE_LABELS["parse"], expanded=True)
+
+                def update_stage(stage: str) -> None:
+                    progress.update(label=STAGE_LABELS.get(stage, stage), state="running")
+
+                try:
                     report = asyncio.run(run_live_investigation(
                         request,
                         [DocumentFile(uploaded.name, uploaded.getvalue())],
+                        stage_callback=update_stage,
                     ))
-            except Exception:
-                st.error(
-                    "The investigation could not complete. Please retry shortly or use a "
-                    "built-in example while the model service is unavailable."
+                except Exception:
+                    progress.update(label="Investigation failed", state="error")
+                    raise
+                progress.update(
+                    label=STAGE_LABELS[
+                        "complete" if report.status.value == "complete" else "partial"
+                    ],
+                    state="complete",
+                    expanded=False,
                 )
-                return
+        except Exception:
+            st.error(
+                "The investigation could not complete. Please retry shortly or use a "
+                "built-in example while the model service is unavailable."
+            )
+            return
         render_report(report)
 

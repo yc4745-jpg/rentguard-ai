@@ -10,6 +10,8 @@ def test_gemini_defaults(monkeypatch) -> None:
         "INVESTIGATOR_THINKING_LEVEL",
         "CRITIC_THINKING_LEVEL",
         "EMBEDDING_LOCATION",
+        "EXTRACTION_TIMEOUT_SECONDS",
+        "AGENT_TIMEOUT_SECONDS",
     ):
         monkeypatch.delenv(name, raising=False)
 
@@ -20,6 +22,8 @@ def test_gemini_defaults(monkeypatch) -> None:
     assert settings.investigator_thinking_level == "MEDIUM"
     assert settings.critic_thinking_level == "HIGH"
     assert settings.embedding_location == "us-central1"
+    assert settings.extraction_timeout_seconds == 35
+    assert settings.agent_timeout_seconds == 45
 
 
 def test_invalid_thinking_level_is_rejected(monkeypatch) -> None:
@@ -31,4 +35,10 @@ def test_invalid_thinking_level_is_rejected(monkeypatch) -> None:
 def test_empty_embedding_location_is_rejected(monkeypatch) -> None:
     monkeypatch.setenv("EMBEDDING_LOCATION", "  ")
     with pytest.raises(ValueError, match="EMBEDDING_LOCATION"):
+        Settings.from_env()
+
+
+def test_nonpositive_timeout_is_rejected(monkeypatch) -> None:
+    monkeypatch.setenv("EXTRACTION_TIMEOUT_SECONDS", "0")
+    with pytest.raises(ValueError, match="EXTRACTION_TIMEOUT_SECONDS"):
         Settings.from_env()

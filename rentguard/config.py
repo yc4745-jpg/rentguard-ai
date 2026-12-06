@@ -18,6 +18,8 @@ class Settings:
     embedding_model: str
     embedding_location: str
     embedding_dimensions: int
+    extraction_timeout_seconds: float
+    agent_timeout_seconds: float
 
     def __post_init__(self) -> None:
         if not self.google_cloud_project.strip():
@@ -28,6 +30,10 @@ class Settings:
             raise ValueError("EMBEDDING_LOCATION cannot be empty")
         if self.embedding_dimensions < 1:
             raise ValueError("EMBEDDING_DIMENSIONS must be positive")
+        if self.extraction_timeout_seconds <= 0:
+            raise ValueError("EXTRACTION_TIMEOUT_SECONDS must be positive")
+        if self.agent_timeout_seconds <= 0:
+            raise ValueError("AGENT_TIMEOUT_SECONDS must be positive")
         allowed_levels = {"LOW", "MEDIUM", "HIGH"}
         for field_name in (
             "extraction_thinking_level",
@@ -54,6 +60,10 @@ class Settings:
             embedding_model=os.getenv("EMBEDDING_MODEL", "gemini-embedding-001"),
             embedding_location=os.getenv("EMBEDDING_LOCATION", "us-central1"),
             embedding_dimensions=int(os.getenv("EMBEDDING_DIMENSIONS", "768")),
+            extraction_timeout_seconds=float(
+                os.getenv("EXTRACTION_TIMEOUT_SECONDS", "35")
+            ),
+            agent_timeout_seconds=float(os.getenv("AGENT_TIMEOUT_SECONDS", "45")),
         )
 
 

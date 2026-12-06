@@ -85,6 +85,18 @@ class PassingCritic:
         return {"decision": "pass", "issues": []}
 
 
+class SlowExtraction:
+    async def extract(self, _evidence):
+        await asyncio.sleep(0.05)
+        return LeaseProfile()
+
+
+class SlowInvestigator:
+    async def __call__(self, _instructions, _context):
+        await asyncio.sleep(0.05)
+        return {"findings": []}
+
+
 def test_unified_pipeline_runs_rag_cost_housing_critic_and_guardrails():
     deps = InvestigationDependencies(
         extraction_provider=EvidenceAwareExtraction(),
@@ -110,9 +122,13 @@ def test_unified_pipeline_runs_rag_cost_housing_critic_and_guardrails():
         ),
     )
 
-    report = asyncio.run(
-        run_investigation(request, [document], dependencies=deps)
-    )
+    stages = []
+    report = asyncio.run(run_investigation(
+        request,
+        [document],
+        dependencies=deps,
+        stage_callback=stages.append,
+    ))
 
     assert report.status is ReportStatus.COMPLETE
     assert report.costs.known_monthly_total == Decimal("2875.00")
@@ -128,3 +144,67 @@ def test_unified_pipeline_runs_rag_cost_housing_critic_and_guardrails():
     assert any(event.tool == "semantic_index" for event in report.audit_events)
     assert any("Critic: pass" in (event.detail or "") for event in report.audit_events)
     assert report.usage.embedding_tokens == 0
+    assert stages == ["parse", "extract", "calculate", "index", "review", "complete"]
+
+
+def test_extraction_timeout_returns_safe_partial_report():
+    deps = InvestigationDependencies(
+        extraction_provider=SlowExtraction(),
+        embedding_provider=HashEmbeddingProvider(),
+        investigator_model=SlowInvestigator(),
+        critic_model=PassingCritic(),
+        extraction_timeout_seconds=0.01,
+    )
+    stages = []
+    report = asyncio.run(run_investigation(
+        InvestigationRequest(),
+        [DocumentFile("lease.txt", b"Base rent is $2,800.")],
+        dependencies=deps,
+        stage_callback=stages.append,
+    ))
+    assert report.status is ReportStatus.PARTIAL
+    assert report.costs.known_monthly_total is None
+    assert report.costs.monthly_is_partial is True
+    assert "timed out" in report.profile.unknown_fields[0].lower()
+    assert any(event.tool == "extract_lease" and event.status == "timeout"
+               for event in report.audit_events)
+    assert stages == ["parse", "extract", "partial"]
+
+
+def test_agent_timeout_publishes_only_authoritative_fallback():
+    deps = InvestigationDependencies(
+        extraction_provider=EvidenceAwareExtraction(),
+        embedding_provider=HashEmbeddingProvider(),
+        investigator_model=SlowInvestigator(),
+        critic_model=PassingCritic(),
+        agent_timeout_seconds=0.01,
+    )
+    request = InvestigationRequest(
+        address=AddressInput(
+            house_number="30-70",
+            street="34 STREET",
+            borough="QUEENS",
+            zip_code="11103",
+        )
+    )
+    document = DocumentFile(
+        "lease.txt",
+        (
+            b"Base rent is $2,800 and is due at move-in.\n"
+            b"Facility fee is $75 per month and is due at move-in.\n"
+            b"The 12-month payment schedule is fixed."
+        ),
+    )
+    report = asyncio.run(run_investigation(request, [document], dependencies=deps))
+    assert report.status is ReportStatus.PARTIAL
+    assert {finding.kind for finding in report.findings} == {
+        "cost_known_monthly_total",
+        "cost_known_term_total",
+        "cost_known_move_in_cash",
+        "housing_complaint_count",
+        "housing_open_violation_count",
+        "housing_open_class_c_count",
+    }
+    assert any("Critic-reviewed" in question for question in report.questions)
+    assert any(event.tool == "investigate_core" and event.status == "timeout"
+               for event in report.audit_events)
