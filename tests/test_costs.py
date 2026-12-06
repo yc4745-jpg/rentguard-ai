@@ -1,0 +1,122 @@
+from __future__ import annotations
+
+from decimal import Decimal
+import json
+import unittest
+
+from rentguard.costs import CostInputError, CostLine, CostProfile, calculate_cost, to_cost_breakdown
+from rentguard.schemas import CostBreakdown
+
+
+def line(label, category, amount, *ids, due=None):
+    return CostLine(label, category, amount, ids, due)
+
+
+class CostTests(unittest.TestCase):
+    def test_hidden_fees_example_and_refundable_deposit(self):
+        result = calculate_cost(CostProfile(12, (
+            line("Base rent", "rent", "2,800", "lease-p1", due=True),
+            line("Facility fee", "recurring_fee", "75", "lease-p1", due=True),
+            line("Pet fee", "recurring_fee", "50", "lease-p1", due=True),
+            line("Pet onboarding fee", "one_time_fee", "100", "lease-p1", due=True),
+            line("Security deposit", "refundable_charge", "2800", "lease-p1", due=True),
+            line("Utilities", "utility", None, "lease-p1"),
+        ), fixed_monthly_throughout_term=True))
+        self.assertEqual(result.known_monthly_cost, Decimal("2925.00"))
+        self.assertEqual(result.known_nonrefundable_term_cost, Decimal("35200.00"))
+        self.assertEqual(result.known_move_in_cash, Decimal("5825.00"))
+        self.assertEqual([x.reason for x in result.unresolved_lines], ["unknown_amount"])
+        self.assertTrue(result.monthly_is_partial)
+        self.assertTrue(result.term_is_partial)
+        self.assertTrue(result.move_in_is_partial)
+        self.assertEqual(json.loads(json.dumps(result.as_dict()))["known_monthly_cost"], "2925.00")
+
+    def test_identical_duplicate_is_counted_once_and_merges_sources(self):
+        result = calculate_cost(CostProfile(12, (
+            line("Base rent", "rent", "2800", "lease"),
+            line("Facility fee", "recurring_fee", "75", "lease"),
+            line(" facility   FEE ", "recurring_fee", "$75.00", "addendum"),
+        )))
+        self.assertEqual(result.known_monthly_cost, Decimal("2875.00"))
+        fee = [item for item in result.counted_lines if item.category == "recurring_fee"][0]
+        self.assertEqual(fee.evidence_ids, ("lease", "addendum"))
+
+    def test_conflicting_amount_is_excluded_and_reported(self):
+        result = calculate_cost(CostProfile(12, (
+            line("Base rent", "rent", "2800", "lease"),
+            line("Facility fee", "recurring_fee", "75", "listing"),
+            line("Facility fee", "recurring_fee", "95", "addendum"),
+        )))
+        self.assertEqual(result.known_monthly_cost, Decimal("2800.00"))
+        self.assertTrue(result.monthly_is_partial)
+        self.assertEqual(result.unresolved_lines[0].reason, "conflicting_amount")
+        self.assertEqual(result.unresolved_lines[0].evidence_ids, ("listing", "addendum"))
+
+    def test_missing_rent_or_term_does_not_produce_misleading_total(self):
+        missing_rent = calculate_cost(CostProfile(12, (line("Facility fee", "recurring_fee", "75", "lease"),)))
+        self.assertIsNone(missing_rent.known_monthly_cost)
+        self.assertIsNone(missing_rent.known_nonrefundable_term_cost)
+        missing_term = calculate_cost(CostProfile(None, (line("Base rent", "rent", "2800", "lease"),)))
+        self.assertEqual(missing_term.known_monthly_cost, Decimal("2800.00"))
+        self.assertIsNone(missing_term.known_nonrefundable_term_cost)
+
+    def test_move_in_requires_explicit_timing(self):
+        result = calculate_cost(CostProfile(12, (line("Base rent", "rent", "2800", "lease"),)))
+        self.assertIsNone(result.known_move_in_cash)
+        self.assertTrue(result.move_in_is_partial)
+
+    def test_unverified_or_variable_monthly_schedule_blocks_term_total(self):
+        for fixed in (None, False):
+            with self.subTest(fixed=fixed):
+                result = calculate_cost(CostProfile(12, (
+                    line("Base rent", "rent", "2800", "lease", due=True),
+                ), fixed_monthly_throughout_term=fixed))
+                self.assertEqual(result.known_monthly_cost, Decimal("2800.00"))
+                self.assertIsNone(result.known_nonrefundable_term_cost)
+                self.assertEqual(result.term_total_unavailable_reason, "monthly_schedule_not_verified")
+
+    def test_conflicting_due_date_is_excluded(self):
+        result = calculate_cost(CostProfile(12, (
+            line("Base rent", "rent", "2800", "lease", due=True),
+            line("Broker fee", "one_time_fee", "200", "lease", due=True),
+            line("Broker fee", "one_time_fee", "200", "addendum", due=False),
+        ), fixed_monthly_throughout_term=True))
+        self.assertEqual(result.known_nonrefundable_term_cost, Decimal("33600.00"))
+        self.assertEqual(result.unresolved_lines[0].reason, "conflicting_due_date")
+
+    def test_bad_money_or_missing_source_is_rejected(self):
+        bad = [
+            line("Base rent", "rent", 2800.01, "lease"),
+            line("Base rent", "rent", "-1", "lease"),
+            line("Base rent", "rent", "100.001", "lease"),
+            line("Base rent", "rent", "2800"),
+            CostLine("Base rent", "rent", "2800", "lease"),
+        ]
+        for item in bad:
+            with self.subTest(item=item), self.assertRaises(CostInputError):
+                calculate_cost(CostProfile(12, (item,)))
+
+    def test_shared_breakdown_preserves_known_values_and_unresolved_fee(self):
+        calculated = calculate_cost(CostProfile(12, (
+            line("Base rent", "rent", "2800", "rent", due=True),
+            line("Facility fee", "recurring_fee", "75", "facility", due=True),
+            line("Utilities", "utility", None, "utilities"),
+        ), fixed_monthly_throughout_term=True))
+        report = to_cost_breakdown(calculated)
+        self.assertIsInstance(report, CostBreakdown)
+        self.assertEqual(report.known_monthly_total, Decimal("2875.00"))
+        self.assertEqual(report.known_move_in_cash, Decimal("2875.00"))
+        self.assertFalse(report.complete)
+        self.assertEqual(report.unknown_fees[0].name, "Utilities")
+        self.assertEqual(set(report.evidence_ids), {"rent", "facility", "utilities"})
+
+    def test_shared_breakdown_refuses_to_invent_unknown_totals(self):
+        calculated = calculate_cost(CostProfile(12, (
+            line("Base rent", "rent", "2800", "rent"),
+        )))
+        with self.assertRaisesRegex(CostInputError, "cannot represent an unknown"):
+            to_cost_breakdown(calculated)
+
+
+if __name__ == "__main__":
+    unittest.main()
