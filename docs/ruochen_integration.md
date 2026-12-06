@@ -64,6 +64,12 @@ dependencies:
 
 ## Current completion boundary
 
+For the team's newly assigned `Token cost` section, see
+[`ruochen_token_cost_workpad.md`](ruochen_token_cost_workpad.md). It records the
+model-call inventory, calculation, and fields needed for one real run. The
+submitted `DESIGN.md` remains student-written, and no actual per-task USD cost can
+be claimed until Andrew's model adapters expose usage for a live run.
+
 | README acceptance item | Status |
 | --- | --- |
 | Independent parser and cost modules, without model/HPD/Streamlit | Complete; 15 model-free unit tests pass. |
