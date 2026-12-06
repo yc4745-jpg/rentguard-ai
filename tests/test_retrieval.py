@@ -5,8 +5,8 @@ import pytest
 
 from rentguard.retrieval import (
     EmbeddingBatch,
+    GeminiEmbeddingProvider,
     HashEmbeddingProvider,
-    OpenAIEmbeddingProvider,
     SemanticIndex,
     chunk_evidence,
     retrieve,
@@ -17,29 +17,30 @@ from rentguard.schemas import Evidence, SourceType
 class MappingEmbeddingProvider:
     def __init__(self, mapping: dict[str, list[float]]) -> None:
         self.mapping = mapping
+        self.task_types = []
 
-    async def embed(self, texts):
+    async def embed(self, texts, *, task_type):
+        self.task_types.append(task_type)
         return EmbeddingBatch(vectors=[self.mapping[text] for text in texts], token_count=7)
 
 
-class FakeEmbeddingsResource:
+class FakeModels:
     def __init__(self) -> None:
         self.kwargs = None
 
-    async def create(self, **kwargs):
+    async def embed_content(self, **kwargs):
         self.kwargs = kwargs
         return SimpleNamespace(
-            data=[
-                SimpleNamespace(index=1, embedding=[0.0, 1.0]),
-                SimpleNamespace(index=0, embedding=[1.0, 0.0]),
+            embeddings=[
+                SimpleNamespace(values=[1.0, 0.0], statistics=SimpleNamespace(token_count=5)),
+                SimpleNamespace(values=[0.0, 1.0], statistics=SimpleNamespace(token_count=7)),
             ],
-            usage=SimpleNamespace(prompt_tokens=12),
         )
 
 
-class FakeOpenAIClient:
+class FakeGeminiClient:
     def __init__(self) -> None:
-        self.embeddings = FakeEmbeddingsResource()
+        self.aio = SimpleNamespace(models=FakeModels())
 
 
 def item(item_id: str, text: str) -> Evidence:
@@ -65,19 +66,22 @@ def test_semantic_index_ranks_by_cosine_similarity() -> None:
     results = asyncio.run(retrieve("heating problem", index, top_k=2))
     assert [result.id for result in results] == ["heat", "pet"]
     assert index.embedding_tokens == 7
+    assert provider.task_types == ["RETRIEVAL_DOCUMENT", "RETRIEVAL_QUERY"]
 
 
-def test_openai_embedding_provider_preserves_input_order_and_usage() -> None:
-    client = FakeOpenAIClient()
-    provider = OpenAIEmbeddingProvider(model="test-embedding", client=client)
-    batch = asyncio.run(provider.embed(["first", "second"]))
+def test_gemini_embedding_provider_preserves_input_order_and_usage() -> None:
+    client = FakeGeminiClient()
+    provider = GeminiEmbeddingProvider(model="test-embedding", client=client)
+    batch = asyncio.run(
+        provider.embed(["first", "second"], task_type="RETRIEVAL_DOCUMENT")
+    )
     assert batch.vectors == [[1.0, 0.0], [0.0, 1.0]]
     assert batch.token_count == 12
-    assert client.embeddings.kwargs == {
-        "model": "test-embedding",
-        "input": ["first", "second"],
-        "encoding_format": "float",
-    }
+    kwargs = client.aio.models.kwargs
+    assert kwargs["model"] == "test-embedding"
+    assert kwargs["contents"] == ["first", "second"]
+    assert kwargs["config"].task_type == "RETRIEVAL_DOCUMENT"
+    assert kwargs["config"].output_dimensionality == 768
 
 
 def test_private_and_policy_indexes_remain_separate() -> None:

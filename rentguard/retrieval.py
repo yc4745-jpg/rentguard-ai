@@ -9,7 +9,8 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 import numpy as np
-from openai import AsyncOpenAI
+from google import genai
+from google.genai import types
 
 from .config import Settings
 from .schemas import Evidence
@@ -22,11 +23,16 @@ class EmbeddingBatch:
 
 
 class EmbeddingProvider(Protocol):
-    async def embed(self, texts: Sequence[str]) -> EmbeddingBatch: ...
+    async def embed(
+        self,
+        texts: Sequence[str],
+        *,
+        task_type: str,
+    ) -> EmbeddingBatch: ...
 
 
-class OpenAIEmbeddingProvider:
-    """OpenAI embedding provider with token accounting."""
+class GeminiEmbeddingProvider:
+    """Vertex AI Gemini embedding provider with token accounting."""
 
     def __init__(
         self,
@@ -36,18 +42,37 @@ class OpenAIEmbeddingProvider:
     ) -> None:
         settings = Settings.from_env()
         self.model = model or settings.embedding_model
-        self.client = client or AsyncOpenAI()
-
-    async def embed(self, texts: Sequence[str]) -> EmbeddingBatch:
-        _validate_embedding_input(texts)
-        response = await self.client.embeddings.create(
-            model=self.model,
-            input=list(texts),
-            encoding_format="float",
+        self.dimensions = settings.embedding_dimensions
+        self.client = client or genai.Client(
+            enterprise=settings.google_genai_use_enterprise,
+            project=settings.google_cloud_project,
+            location=settings.google_cloud_location,
+            http_options=types.HttpOptions(api_version="v1"),
         )
-        ordered = sorted(response.data, key=lambda item: item.index)
-        vectors = [list(item.embedding) for item in ordered]
-        token_count = int(getattr(response.usage, "prompt_tokens", 0) or 0)
+
+    async def embed(
+        self,
+        texts: Sequence[str],
+        *,
+        task_type: str,
+    ) -> EmbeddingBatch:
+        _validate_embedding_input(texts)
+        response = await self.client.aio.models.embed_content(
+            model=self.model,
+            contents=list(texts),
+            config=types.EmbedContentConfig(
+                task_type=task_type,
+                output_dimensionality=self.dimensions,
+                auto_truncate=False,
+            ),
+        )
+        embeddings = response.embeddings or []
+        vectors = [list(item.values or []) for item in embeddings]
+        token_count = sum(
+            int(getattr(item.statistics, "token_count", 0) or 0)
+            for item in embeddings
+            if item.statistics is not None
+        )
         return EmbeddingBatch(vectors=vectors, token_count=token_count)
 
 
@@ -59,7 +84,12 @@ class HashEmbeddingProvider:
             raise ValueError("dimensions must be at least 2")
         self.dimensions = dimensions
 
-    async def embed(self, texts: Sequence[str]) -> EmbeddingBatch:
+    async def embed(
+        self,
+        texts: Sequence[str],
+        *,
+        task_type: str,
+    ) -> EmbeddingBatch:
         _validate_embedding_input(texts)
         return EmbeddingBatch(vectors=[self._vector(text) for text in texts])
 
@@ -109,7 +139,10 @@ class SemanticIndex:
         ids = [item.id for item in corpus]
         if len(ids) != len(set(ids)):
             raise ValueError("semantic index evidence IDs must be unique")
-        batch = await provider.embed([item.text for item in corpus])
+        batch = await provider.embed(
+            [item.text for item in corpus],
+            task_type="RETRIEVAL_DOCUMENT",
+        )
         matrix = _normalized_matrix(batch.vectors, expected_rows=len(corpus))
         return cls(
             corpus=corpus,
@@ -123,7 +156,7 @@ class SemanticIndex:
             raise ValueError("retrieval query cannot be empty")
         if top_k < 1:
             raise ValueError("top_k must be at least 1")
-        batch = await self.provider.embed([query])
+        batch = await self.provider.embed([query], task_type="RETRIEVAL_QUERY")
         query_matrix = _normalized_matrix(batch.vectors, expected_rows=1)
         scores = self.matrix @ query_matrix[0]
         ranked = np.argsort(-scores, kind="stable")[: min(top_k, len(self.corpus))]

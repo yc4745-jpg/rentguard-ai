@@ -6,7 +6,8 @@ import json
 from collections.abc import Sequence
 from typing import Any, Protocol
 
-from openai import AsyncOpenAI
+from google import genai
+from google.genai import types
 
 from .config import Settings
 from .schemas import Evidence, LeaseProfile
@@ -26,8 +27,8 @@ class ExtractionProvider(Protocol):
     async def extract(self, evidence: Sequence[Evidence]) -> LeaseProfile: ...
 
 
-class OpenAIExtractionProvider:
-    """Responses API provider using Pydantic Structured Outputs."""
+class GeminiExtractionProvider:
+    """Vertex AI Gemini provider using Pydantic structured output."""
 
     def __init__(
         self,
@@ -37,20 +38,32 @@ class OpenAIExtractionProvider:
     ) -> None:
         settings = Settings.from_env()
         self.model = model or settings.model_name
-        self.client = client or AsyncOpenAI()
+        self.client = client or genai.Client(
+            enterprise=settings.google_genai_use_enterprise,
+            project=settings.google_cloud_project,
+            location=settings.google_cloud_location,
+            http_options=types.HttpOptions(api_version="v1"),
+        )
 
     async def extract(self, evidence: Sequence[Evidence]) -> LeaseProfile:
         _require_evidence(evidence)
-        response = await self.client.responses.parse(
+        response = await self.client.aio.models.generate_content(
             model=self.model,
-            input=[
-                {"role": "system", "content": EXTRACTION_INSTRUCTIONS},
-                {"role": "user", "content": _render_evidence(evidence)},
-            ],
-            text_format=LeaseProfile,
+            contents=_render_evidence(evidence),
+            config=types.GenerateContentConfig(
+                system_instruction=EXTRACTION_INSTRUCTIONS,
+                response_mime_type="application/json",
+                response_schema=LeaseProfile,
+                temperature=0,
+            ),
         )
-        profile = response.output_parsed
-        if profile is None:
+        if isinstance(response.parsed, LeaseProfile):
+            profile = response.parsed
+        elif response.parsed is not None:
+            profile = LeaseProfile.model_validate(response.parsed)
+        elif response.text:
+            profile = LeaseProfile.model_validate_json(response.text)
+        else:
             raise RuntimeError("structured extraction returned no parsed output")
         _validate_profile_evidence(profile, evidence)
         return profile
