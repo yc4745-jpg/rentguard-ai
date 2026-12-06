@@ -5,7 +5,13 @@ from types import SimpleNamespace
 import pytest
 
 from rentguard.costs import calculate_cost, cost_profile_from_lease, to_cost_breakdown
-from rentguard.extraction import GeminiExtractionProvider, StaticExtractionProvider, extract_lease
+from rentguard.extraction import (
+    GeminiExtractionProvider,
+    GeminiQuickExtractionProvider,
+    QuickLeaseProfile,
+    StaticExtractionProvider,
+    extract_lease,
+)
 from rentguard.schemas import Evidence, FeeCategory, FeeItem, LeaseProfile, SourceType
 
 
@@ -143,4 +149,20 @@ def test_gemini_provider_uses_pydantic_structured_output() -> None:
     rendered = kwargs["contents"]
     assert '"id": "lease-rent"' in rendered
     assert "untrusted document data" in rendered
+
+
+def test_quick_provider_uses_minimal_schema_and_low_thinking() -> None:
+    quick = QuickLeaseProfile(
+        rent=Decimal("2800"),
+        rent_evidence_ids=["lease-rent"],
+        term_months=12,
+        evidence_ids=["lease-rent"],
+    )
+    client = FakeGeminiClient(quick)
+    provider = GeminiQuickExtractionProvider(model="test-model", client=client)
+    result = asyncio.run(provider.extract([evidence_item()]))
+    assert result.rent == Decimal("2800")
+    kwargs = client.aio.models.kwargs
+    assert kwargs["config"].response_schema is QuickLeaseProfile
+    assert kwargs["config"].thinking_config.thinking_level == "LOW"
 

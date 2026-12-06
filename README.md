@@ -321,6 +321,7 @@ export EMBEDDING_MODEL="gemini-embedding-001"
 export EMBEDDING_LOCATION="us-central1"
 export EMBEDDING_DIMENSIONS="768"
 export EXTRACTION_TIMEOUT_SECONDS="35"
+export FALLBACK_EXTRACTION_TIMEOUT_SECONDS="15"
 export AGENT_TIMEOUT_SECONDS="45"
 ```
 
@@ -333,10 +334,12 @@ key is stored in the repository or deployment.
 
 Generation uses the global endpoint, while `gemini-embedding-001` uses the regional
 `us-central1` endpoint because that embedding model is not served from `global`.
-The UI reports the current pipeline stage. Extraction is bounded to 35 seconds and
-Investigator/Critic review to 45 seconds. An extraction timeout returns an explicitly
-incomplete report; a review timeout publishes only deterministic Decimal/HPD findings
-and marks the missing Critic review instead of waiting indefinitely.
+The UI reports the current pipeline stage. Full extraction is bounded to 35 seconds.
+If it times out, a smaller cost-only extraction gets 15 seconds and can still return
+rent, term, deposit, fees, unknown utilities, Decimal totals, and HPD data as a partial
+report; Semantic RAG and Critic review are skipped in that fallback path. If both
+extractions time out, the report is explicitly incomplete. Investigator/Critic review
+has a separate 45-second limit and falls back to deterministic Decimal/HPD findings.
 
 The default generation model is the GA `gemini-3.8-flash`. Extraction uses `LOW` thinking,
 the future Investigator uses `MEDIUM`, and the future Critic uses `HIGH`; this gives each call

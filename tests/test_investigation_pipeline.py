@@ -171,6 +171,62 @@ def test_extraction_timeout_returns_safe_partial_report():
     assert stages == ["parse", "extract", "partial"]
 
 
+def test_quick_extraction_fallback_returns_costs_without_deep_review():
+    slow_investigator = SlowInvestigator()
+    deps = InvestigationDependencies(
+        extraction_provider=SlowExtraction(),
+        fallback_extraction_provider=EvidenceAwareExtraction(),
+        embedding_provider=HashEmbeddingProvider(),
+        investigator_model=slow_investigator,
+        critic_model=PassingCritic(),
+        extraction_timeout_seconds=0.01,
+        fallback_extraction_timeout_seconds=0.1,
+    )
+    stages = []
+    document = DocumentFile(
+        "lease.txt",
+        (
+            b"Base rent is $2,800 and is due at move-in.\n"
+            b"Facility fee is $75 per month and is due at move-in.\n"
+            b"The 12-month payment schedule is fixed."
+        ),
+    )
+    report = asyncio.run(run_investigation(
+        InvestigationRequest(),
+        [document],
+        dependencies=deps,
+        stage_callback=stages.append,
+    ))
+    assert report.status is ReportStatus.PARTIAL
+    assert report.costs.known_monthly_total == Decimal("2875.00")
+    assert report.costs.known_term_total == Decimal("34500.00")
+    assert "Deep lease extraction timed out" in report.profile.unknown_fields[-1]
+    assert any(event.tool == "extract_lease_fallback" and event.status == "fallback"
+               for event in report.audit_events)
+    assert any(event.tool == "investigate_core" and event.status == "skipped"
+               for event in report.audit_events)
+    assert stages == ["parse", "extract", "fallback", "calculate", "partial"]
+
+
+def test_both_extraction_deadlines_return_empty_partial_report():
+    deps = InvestigationDependencies(
+        extraction_provider=SlowExtraction(),
+        fallback_extraction_provider=SlowExtraction(),
+        embedding_provider=HashEmbeddingProvider(),
+        investigator_model=SlowInvestigator(),
+        critic_model=PassingCritic(),
+        extraction_timeout_seconds=0.01,
+        fallback_extraction_timeout_seconds=0.01,
+    )
+    report = asyncio.run(run_investigation(
+        InvestigationRequest(),
+        [DocumentFile("lease.txt", b"Base rent is $2,800.")],
+        dependencies=deps,
+    ))
+    assert report.costs.known_monthly_total is None
+    assert sum(event.status == "timeout" for event in report.audit_events) == 2
+
+
 def test_agent_timeout_publishes_only_authoritative_fallback():
     deps = InvestigationDependencies(
         extraction_provider=EvidenceAwareExtraction(),

@@ -11,6 +11,7 @@ def test_gemini_defaults(monkeypatch) -> None:
         "CRITIC_THINKING_LEVEL",
         "EMBEDDING_LOCATION",
         "EXTRACTION_TIMEOUT_SECONDS",
+        "FALLBACK_EXTRACTION_TIMEOUT_SECONDS",
         "AGENT_TIMEOUT_SECONDS",
     ):
         monkeypatch.delenv(name, raising=False)
@@ -23,6 +24,7 @@ def test_gemini_defaults(monkeypatch) -> None:
     assert settings.critic_thinking_level == "HIGH"
     assert settings.embedding_location == "us-central1"
     assert settings.extraction_timeout_seconds == 35
+    assert settings.fallback_extraction_timeout_seconds == 15
     assert settings.agent_timeout_seconds == 45
 
 
