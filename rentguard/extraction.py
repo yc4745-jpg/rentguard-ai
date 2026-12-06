@@ -38,6 +38,7 @@ class GeminiExtractionProvider:
     ) -> None:
         settings = Settings.from_env()
         self.model = model or settings.model_name
+        self.thinking_level = settings.extraction_thinking_level
         self.client = client or genai.Client(
             enterprise=settings.google_genai_use_enterprise,
             project=settings.google_cloud_project,
@@ -54,7 +55,9 @@ class GeminiExtractionProvider:
                 system_instruction=EXTRACTION_INSTRUCTIONS,
                 response_mime_type="application/json",
                 response_schema=LeaseProfile,
-                temperature=0,
+                thinking_config=types.ThinkingConfig(
+                    thinking_level=self.thinking_level,
+                ),
             ),
         )
         if isinstance(response.parsed, LeaseProfile):
