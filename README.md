@@ -289,15 +289,28 @@ uv run python -m evals.runner --split holdout --critic both
 
 ### Model providers
 
-CI uses deterministic providers and never needs an API key. Real providers read configuration from environment variables:
+CI uses deterministic providers and never calls a paid model. Real providers use
+Google Application Default Credentials and read configuration from environment variables:
 
 ```bash
-export OPENAI_API_KEY="..."
-export MODEL_NAME="gpt-6-luna"
-export EMBEDDING_MODEL="text-embedding-3-small"
+export GOOGLE_CLOUD_PROJECT="commonground-nyc"
+export GOOGLE_CLOUD_LOCATION="global"
+export GOOGLE_GENAI_USE_ENTERPRISE="true"
+export MODEL_NAME="gemini-2.5-flash"
+export EMBEDDING_MODEL="gemini-embedding-001"
+export EMBEDDING_DIMENSIONS="768"
 ```
 
-`OpenAIExtractionProvider` uses Responses API Structured Outputs to return a Pydantic `LeaseProfile`. `OpenAIEmbeddingProvider` creates real embeddings and records embedding-token usage. Private-document and official-policy corpora must use separate `SemanticIndex` instances. API keys belong in Secret Manager for Cloud Run and must never be committed or pasted into logs.
+`GeminiExtractionProvider` uses Vertex AI Gemini structured output to return a Pydantic
+`LeaseProfile`. `GeminiEmbeddingProvider` uses `RETRIEVAL_DOCUMENT` for indexed evidence,
+`RETRIEVAL_QUERY` for searches, and records embedding-token usage. Private-document and
+official-policy corpora must use separate `SemanticIndex` instances. Local development uses
+`gcloud auth application-default login`; Cloud Run uses its service account, so no Gemini API
+key is stored in the repository or deployment.
+
+The Cloud Run runtime service account must have permission to call Agent Platform / Vertex AI.
+Course credits cover eligible usage only while the education billing credit remains active; the
+models are metered services, not permanently free APIs.
 
 ## Privacy and limitations
 

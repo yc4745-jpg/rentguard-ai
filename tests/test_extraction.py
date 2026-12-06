@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from rentguard.extraction import OpenAIExtractionProvider, StaticExtractionProvider, extract_lease
+from rentguard.extraction import GeminiExtractionProvider, StaticExtractionProvider, extract_lease
 from rentguard.schemas import Evidence, FeeCategory, FeeItem, LeaseProfile, SourceType
 
 
@@ -52,29 +52,31 @@ def test_extraction_requires_evidence() -> None:
         asyncio.run(extract_lease([], StaticExtractionProvider(LeaseProfile())))
 
 
-class FakeResponses:
+class FakeModels:
     def __init__(self, parsed: LeaseProfile) -> None:
         self.parsed = parsed
         self.kwargs = None
 
-    async def parse(self, **kwargs):
+    async def generate_content(self, **kwargs):
         self.kwargs = kwargs
-        return SimpleNamespace(output_parsed=self.parsed)
+        return SimpleNamespace(parsed=self.parsed, text=None)
 
 
-class FakeOpenAIClient:
+class FakeGeminiClient:
     def __init__(self, parsed: LeaseProfile) -> None:
-        self.responses = FakeResponses(parsed)
+        self.aio = SimpleNamespace(models=FakeModels(parsed))
 
 
-def test_openai_provider_uses_pydantic_structured_output() -> None:
-    client = FakeOpenAIClient(profile())
-    provider = OpenAIExtractionProvider(model="test-model", client=client)
+def test_gemini_provider_uses_pydantic_structured_output() -> None:
+    client = FakeGeminiClient(profile())
+    provider = GeminiExtractionProvider(model="test-model", client=client)
     result = asyncio.run(provider.extract([evidence_item()]))
     assert result.rent == Decimal("2800")
-    assert client.responses.kwargs["text_format"] is LeaseProfile
-    assert client.responses.kwargs["model"] == "test-model"
-    rendered = client.responses.kwargs["input"][1]["content"]
+    kwargs = client.aio.models.kwargs
+    assert kwargs["config"].response_schema is LeaseProfile
+    assert kwargs["config"].response_mime_type == "application/json"
+    assert kwargs["model"] == "test-model"
+    rendered = kwargs["contents"]
     assert '"id": "lease-rent"' in rendered
     assert "untrusted document data" in rendered
 
