@@ -22,6 +22,8 @@ Each case records provenance, expected fields, and deterministic checks. We comp
 
 A separate frozen live Gemini holdout used four new synthetic leases with the Critic enabled. Three cases passed and 32/33 checks passed. Variable rent, prompt injection, an unknown service fee, exact costs, and zero-count HPD identity passed. One case failed because extraction omitted an electricity obligation with no stated amount, making the known monthly subtotal appear complete. This small result is descriptive, not a general quality claim.
 
+After fixing that omission and adding bounded latency fallbacks, we reran the same four cases as regression tests, not as a new holdout. All 4 cases and 33/33 checks passed; p95 recorded latency fell from 128.337 to 42.067 seconds in this small, uncontrolled comparison.
+
 ## Token cost
 
 A task may use lease extraction, several Investigator calls, one Critic review, and at most one revision. Retrieval also embeds document chunks and queries; precomputed policy embeddings are tracked separately. We record each call’s model, billed input and output tokens, and embedding tokens. Token cost is input tokens times input price plus output tokens times output price, with the embedding charge added separately. PDF parsing, HPD lookup, and Decimal calculations add no model tokens. In a completed Cloud Run test on December 6, 2026, four model requests (extraction, one embedding batch, Investigator, and Critic) used 6,792 input, 1,192 output, and 194 embedding tokens. At Google’s listed Gemini 3.8 Flash rates of $0.75/$3.75 per million input/output tokens, plus the listed Gemini Embedding rate, the estimated total was about $0.0096.

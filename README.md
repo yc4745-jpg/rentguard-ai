@@ -238,6 +238,20 @@ uv run python -m evals.live_runner \
 Those inputs were frozen before their first recorded run. They must not be used for
 prompt tuning and then reused as holdouts.
 
+After the unknown-utility and bounded-latency fixes, the same cases were rerun as a
+regression suite (not a new holdout):
+
+```sh
+uv run python -m evals.live_runner \
+  --reports-dir evals/results/post_fix_regression_2026-12-06 \
+  --output evals/results/post_fix_regression_2026-12-06/summary.json \
+  --run-label post_fix_regression_2026-12-06 \
+  --evaluation-kind regression
+```
+
+This post-fix run passed 4/4 cases and 33/33 checks. The original holdout artifacts
+remain unchanged for an honest before/after comparison.
+
 ## Delivery timeline
 
 | Date | Shared milestone | Ruochen | Wenyu | Andrew |

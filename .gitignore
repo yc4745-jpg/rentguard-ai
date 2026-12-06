@@ -11,4 +11,6 @@ evals/results/*
 !evals/results/holdout_critic_on.json
 !evals/results/live_gemini_2026-12-06/
 !evals/results/live_gemini_2026-12-06/*.json
+!evals/results/post_fix_regression_2026-12-06/
+!evals/results/post_fix_regression_2026-12-06/*.json
 

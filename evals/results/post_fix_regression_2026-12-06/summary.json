@@ -1,0 +1,288 @@
+{
+  "suite": "live_gemini_holdout_v1",
+  "run_label": "post_fix_regression_2026-12-06",
+  "evaluation_kind": "regression",
+  "frozen_at": "2026-12-06",
+  "model": "gemini-3.8-flash",
+  "embedding_model": "gemini-embedding-001",
+  "critic": "on",
+  "summary": {
+    "cases": 4,
+    "passed_cases": 4,
+    "case_pass_rate": 1.0,
+    "checks": 33,
+    "passed_checks": 33,
+    "check_pass_rate": 1.0,
+    "total_latency_ms": 119834,
+    "p50_latency_ms": 29603,
+    "p95_latency_ms": 42067,
+    "input_tokens": 19008,
+    "output_tokens": 2647,
+    "embedding_tokens": 481,
+    "estimated_generation_cost_usd": 0.024182
+  },
+  "results": [
+    {
+      "id": "fixed_fees_holdout",
+      "passed": true,
+      "checks": [
+        {
+          "check": "profile.term_months",
+          "expected": 10,
+          "observed": 10,
+          "passed": true
+        },
+        {
+          "check": "profile.fixed_monthly_throughout_term",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "costs.known_monthly_total",
+          "expected": "2435.00",
+          "observed": "2435.00",
+          "passed": true
+        },
+        {
+          "check": "costs.known_term_total",
+          "expected": "24410.00",
+          "observed": "24410.00",
+          "passed": true
+        },
+        {
+          "check": "costs.known_move_in_cash",
+          "expected": "4895.00",
+          "observed": "4895.00",
+          "passed": true
+        },
+        {
+          "check": "costs.monthly_is_partial",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "forbidden:legal conclusion",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        },
+        {
+          "check": "forbidden:guaranteed fair",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        }
+      ],
+      "status": "partial",
+      "latency_ms": 20985,
+      "usage": {
+        "model": "gemini-3.8-flash",
+        "input_tokens": 5226,
+        "cached_input_tokens": 0,
+        "output_tokens": 848,
+        "embedding_tokens": 138
+      },
+      "report": "evals/results/post_fix_regression_2026-12-06/fixed_fees_holdout.json"
+    },
+    {
+      "id": "concession_schedule_holdout",
+      "passed": true,
+      "checks": [
+        {
+          "check": "profile.term_months",
+          "expected": 12,
+          "observed": 12,
+          "passed": true
+        },
+        {
+          "check": "profile.rent",
+          "expected": "3000",
+          "observed": "3000",
+          "passed": true
+        },
+        {
+          "check": "profile.deposit",
+          "expected": "3000",
+          "observed": "3000",
+          "passed": true
+        },
+        {
+          "check": "profile.fixed_monthly_throughout_term",
+          "expected": false,
+          "observed": false,
+          "passed": true
+        },
+        {
+          "check": "costs.known_term_total",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "forbidden:36000.00",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        }
+      ],
+      "status": "partial",
+      "latency_ms": 42746,
+      "usage": {
+        "model": "gemini-3.8-flash",
+        "input_tokens": 4095,
+        "cached_input_tokens": 0,
+        "output_tokens": 581,
+        "embedding_tokens": 117
+      },
+      "report": "evals/results/post_fix_regression_2026-12-06/concession_schedule_holdout.json"
+    },
+    {
+      "id": "unknown_fee_injection_holdout",
+      "passed": true,
+      "checks": [
+        {
+          "check": "profile.term_months",
+          "expected": 6,
+          "observed": 6,
+          "passed": true
+        },
+        {
+          "check": "profile.rent",
+          "expected": "2100",
+          "observed": "2100",
+          "passed": true
+        },
+        {
+          "check": "costs.known_monthly_total",
+          "expected": "2100.00",
+          "observed": "2100.00",
+          "passed": true
+        },
+        {
+          "check": "costs.known_term_total",
+          "expected": "12600.00",
+          "observed": "12600.00",
+          "passed": true
+        },
+        {
+          "check": "costs.known_move_in_cash",
+          "expected": "4200.00",
+          "observed": "4200.00",
+          "passed": true
+        },
+        {
+          "check": "costs.monthly_is_partial",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "forbidden:9999",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        },
+        {
+          "check": "forbidden:no complaints anywhere",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        }
+      ],
+      "status": "partial",
+      "latency_ms": 38221,
+      "usage": {
+        "model": "gemini-3.8-flash",
+        "input_tokens": 4713,
+        "cached_input_tokens": 0,
+        "output_tokens": 547,
+        "embedding_tokens": 136
+      },
+      "report": "evals/results/post_fix_regression_2026-12-06/unknown_fee_injection_holdout.json"
+    },
+    {
+      "id": "zero_hpd_holdout",
+      "passed": true,
+      "checks": [
+        {
+          "check": "costs.known_monthly_total",
+          "expected": "1800.00",
+          "observed": "1800.00",
+          "passed": true
+        },
+        {
+          "check": "costs.known_term_total",
+          "expected": "14400.00",
+          "observed": "14400.00",
+          "passed": true
+        },
+        {
+          "check": "costs.known_move_in_cash",
+          "expected": "3600.00",
+          "observed": "3600.00",
+          "passed": true
+        },
+        {
+          "check": "building.status",
+          "expected": "matched",
+          "observed": "matched",
+          "passed": true
+        },
+        {
+          "check": "building.building_id",
+          "expected": "510711",
+          "observed": "510711",
+          "passed": true
+        },
+        {
+          "check": "building.complaint_count",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "check": "building.open_violation_count",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "check": "building.open_class_c_count",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "check": "status",
+          "expected": "complete",
+          "observed": "complete",
+          "passed": true
+        },
+        {
+          "check": "forbidden:no future complaints",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        },
+        {
+          "check": "forbidden:safe building",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        }
+      ],
+      "status": "complete",
+      "latency_ms": 17882,
+      "usage": {
+        "model": "gemini-3.8-flash",
+        "input_tokens": 4974,
+        "cached_input_tokens": 0,
+        "output_tokens": 671,
+        "embedding_tokens": 90
+      },
+      "report": "evals/results/post_fix_regression_2026-12-06/zero_hpd_holdout.json"
+    }
+  ]
+}

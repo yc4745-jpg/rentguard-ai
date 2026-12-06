@@ -78,7 +78,13 @@ def score_report(case: dict[str, Any], report_path: Path) -> dict[str, Any]:
     }
 
 
-def score_suite(manifest_path: Path, reports_dir: Path) -> dict[str, Any]:
+def score_suite(
+    manifest_path: Path,
+    reports_dir: Path,
+    *,
+    run_label: str | None = None,
+    evaluation_kind: str = "holdout",
+) -> dict[str, Any]:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     results = [
         score_report(case, reports_dir / f"{case['id']}.json")
@@ -94,6 +100,8 @@ def score_suite(manifest_path: Path, reports_dir: Path) -> dict[str, Any]:
     embedding_tokens = sum(item["usage"]["embedding_tokens"] for item in results)
     return {
         "suite": manifest["suite"],
+        "run_label": run_label,
+        "evaluation_kind": evaluation_kind,
         "frozen_at": manifest["frozen_at"],
         "model": "gemini-3.8-flash",
         "embedding_model": "gemini-embedding-001",
@@ -126,12 +134,23 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--reports-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--run-label")
+    parser.add_argument(
+        "--evaluation-kind",
+        choices=("holdout", "regression"),
+        default="holdout",
+    )
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
-    result = score_suite(args.manifest, args.reports_dir)
+    result = score_suite(
+        args.manifest,
+        args.reports_dir,
+        run_label=args.run_label,
+        evaluation_kind=args.evaluation_kind,
+    )
     rendered = json.dumps(result, indent=2, ensure_ascii=False)
     print(rendered)
     if args.output:
