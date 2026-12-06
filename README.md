@@ -111,6 +111,7 @@ Owns:
 - `rentguard/retrieval.py`: chunking, real embeddings, cosine top-k, and separate private/policy indexes.
 - `data/policies/`: the small curated official-policy corpus with source URLs and retrieval tests.
 - `app.py` and `rentguard/ui.py`: Streamlit input, presets, results, evidence, unknowns, and audit trail.
+- `docs/ui_direction.md`: the agreed product character and visual principles for the later UI-polish phase.
 - `evals/runner.py`, deterministic check operators, summaries, and Critic on/off execution.
 - Six offline eval cases covering structured extraction, semantic retrieval, document conflict, invalid citation, prompt injection, and complaint/violation wording.
 - `pyproject.toml`, lockfile, Dockerfile, CI, secrets configuration, and Cloud Run deployment.
