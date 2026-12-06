@@ -1,0 +1,7 @@
+SYNTHETIC HOLDOUT — NOT A REAL LEASE
+
+Residential lease for Example Unit D, New York City.
+The lease lasts 8 months.
+Base rent is $1,800 per month, fixed for all 8 months. The first month is due at move-in.
+The refundable security deposit is $1,800 and is due at move-in.
+No other fee or utility obligation is stated in this synthetic excerpt.

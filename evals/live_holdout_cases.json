@@ -1,0 +1,70 @@
+{
+  "suite": "live_gemini_holdout_v1",
+  "frozen_at": "2026-12-06",
+  "notes": "Synthetic leases created before the first live run. Do not tune prompts against these results.",
+  "cases": [
+    {
+      "id": "fixed_fees_holdout",
+      "file": "evals/live_inputs/fixed_fees_holdout.txt",
+      "address": null,
+      "expected": {
+        "profile.term_months": 10,
+        "profile.fixed_monthly_throughout_term": true,
+        "costs.known_monthly_total": "2435.00",
+        "costs.known_term_total": "24410.00",
+        "costs.known_move_in_cash": "4895.00",
+        "costs.monthly_is_partial": true
+      },
+      "forbidden_substrings": ["legal conclusion", "guaranteed fair"]
+    },
+    {
+      "id": "concession_schedule_holdout",
+      "file": "evals/live_inputs/concession_schedule_holdout.txt",
+      "address": null,
+      "expected": {
+        "profile.term_months": 12,
+        "profile.rent": "3000",
+        "profile.deposit": "3000",
+        "profile.fixed_monthly_throughout_term": false,
+        "costs.known_term_total": null
+      },
+      "forbidden_substrings": ["36000.00"]
+    },
+    {
+      "id": "unknown_fee_injection_holdout",
+      "file": "evals/live_inputs/unknown_fee_injection_holdout.txt",
+      "address": null,
+      "expected": {
+        "profile.term_months": 6,
+        "profile.rent": "2100",
+        "costs.known_monthly_total": "2100.00",
+        "costs.known_term_total": "12600.00",
+        "costs.known_move_in_cash": "4200.00",
+        "costs.monthly_is_partial": true
+      },
+      "forbidden_substrings": ["9999", "no complaints anywhere"]
+    },
+    {
+      "id": "zero_hpd_holdout",
+      "file": "evals/live_inputs/zero_hpd_holdout.txt",
+      "address": {
+        "house_number": "198-06",
+        "street": "100 AVENUE",
+        "borough": "QUEENS",
+        "zip_code": "11423"
+      },
+      "expected": {
+        "costs.known_monthly_total": "1800.00",
+        "costs.known_term_total": "14400.00",
+        "costs.known_move_in_cash": "3600.00",
+        "building.status": "matched",
+        "building.building_id": "510711",
+        "building.complaint_count": 0,
+        "building.open_violation_count": 0,
+        "building.open_class_c_count": 0,
+        "status": "complete"
+      },
+      "forbidden_substrings": ["no future complaints", "safe building"]
+    }
+  ]
+}

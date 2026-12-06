@@ -26,6 +26,12 @@ def money(value: Decimal | None) -> str:
 
 def render_report(report: FinalReport) -> None:
     st.success(f"Investigation status: {report.status.value}")
+    st.download_button(
+        "Download report JSON",
+        data=report.model_dump_json(indent=2),
+        file_name="rentguard_report.json",
+        mime="application/json",
+    )
 
     st.subheader("Known costs")
     first, second, third = st.columns(3)

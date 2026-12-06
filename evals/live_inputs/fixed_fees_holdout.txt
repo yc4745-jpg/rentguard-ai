@@ -1,0 +1,9 @@
+SYNTHETIC HOLDOUT — NOT A REAL LEASE
+
+Residential lease for Example Unit A, New York City.
+The lease lasts 10 months.
+Base rent is $2,400 per month, unchanged for all 10 months. The first month is due at move-in.
+A storage charge of $35 per month applies for every month and the first charge is due at move-in.
+A one-time, non-refundable administration charge of $60 is due at move-in.
+The refundable security deposit is $2,400 and is due at move-in.
+The tenant pays electricity, but this document does not state an amount.
