@@ -1,0 +1,7 @@
+{
+  "decision": "revise",
+  "issues": ["The fee conflict must cite both the listing and the addendum."],
+  "unsupported_finding_kinds": [],
+  "suggested_checks": ["Retrieve the fee statement from each source and preserve both evidence IDs."]
+}
+

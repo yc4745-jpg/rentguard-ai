@@ -1,0 +1,78 @@
+{
+  "profile": {
+    "rent": null,
+    "term_months": null,
+    "deposit": null,
+    "fees": [],
+    "clauses": [],
+    "unknown_fields": ["rent", "term_months", "deposit", "fees", "utilities"],
+    "conflicts": [],
+    "evidence_ids": []
+  },
+  "costs": {
+    "known_monthly_total": "0.00",
+    "known_term_total": null,
+    "known_move_in_cash": "0.00",
+    "recurring_fees": [],
+    "one_time_fees": [],
+    "refundable_fees": [],
+    "unknown_fees": [
+      {"name": "Lease costs", "amount": null, "category": "unknown", "evidence_ids": []}
+    ],
+    "complete": false,
+    "assumptions": ["No lease was supplied; zero means no known cost, not a free lease."],
+    "evidence_ids": []
+  },
+  "building": {
+    "status": "matched",
+    "address": {"house_number": "100", "street": "EXAMPLE STREET", "borough": "MANHATTAN", "zip_code": "10000"},
+    "building_id": "SYNTHETIC-001",
+    "snapshot_id": "synthetic-building-001",
+    "as_of": "2026-12-05",
+    "window_start": "2024-12-05",
+    "complaint_count": 7,
+    "open_violation_count": 2,
+    "open_class_c_count": 1,
+    "category_counts": {"HEAT/HOT WATER": 3, "PLUMBING": 2, "OTHER": 2},
+    "data_complete": false,
+    "evidence_ids": ["synthetic-hpd-summary"]
+  },
+  "findings": [
+    {
+      "kind": "heating_history",
+      "claim": "The synthetic fixture contains three heat or hot-water complaint records in the stated 24-month window.",
+      "evidence_ids": ["synthetic-hpd-summary"],
+      "certainty": "confirmed"
+    },
+    {
+      "kind": "data_limitation",
+      "claim": "This Phase 0 building result is synthetic and incomplete; it must not be presented as a real government record.",
+      "evidence_ids": ["synthetic-hpd-summary"],
+      "certainty": "confirmed"
+    }
+  ],
+  "questions": [
+    "Before the demo, replace this fixture with an independently verified real HPD snapshot.",
+    "Ask the landlord how recent heating complaints were resolved and request documentation where appropriate."
+  ],
+  "evidence": [
+    {
+      "id": "synthetic-hpd-summary",
+      "source_type": "derived",
+      "source_name": "Synthetic HPD-shaped fixture",
+      "locator": "tests/fixtures/contracts/final_report_building_check.json",
+      "text": "Synthetic counts for interface development only: 7 distinct complaints, 2 open violations, 1 open Class C violation, and 3 heat/hot-water complaint records.",
+      "url": null,
+      "as_of": "2026-12-05"
+    }
+  ],
+  "audit_events": [
+    {"tool": "load_building_snapshot", "status": "fixture", "duration_ms": 0, "detail": "Synthetic snapshot loaded; not an NYC Open Data result."},
+    {"tool": "focused_hpd_search", "status": "fixture", "duration_ms": 0, "detail": "Synthetic heating category selected."},
+    {"tool": "critic_review", "status": "fixture_pass", "duration_ms": 0, "detail": "Synthetic result; not an actual Critic call."},
+    {"tool": "validate_report", "status": "passed", "duration_ms": 0, "detail": "Evidence links validated by Pydantic contract."}
+  ],
+  "usage": {"model": "fixture-no-model", "input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0, "embedding_tokens": 0},
+  "status": "partial"
+}
+
