@@ -9,4 +9,6 @@ evals/results/*
 !evals/results/README.md
 !evals/results/holdout_critic_off.json
 !evals/results/holdout_critic_on.json
+!evals/results/live_gemini_2026-12-06/
+!evals/results/live_gemini_2026-12-06/*.json
 

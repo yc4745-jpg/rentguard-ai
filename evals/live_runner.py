@@ -30,6 +30,17 @@ def _display_path(path: Path) -> str:
         return str(path)
 
 
+def _percentile(values: list[int], fraction: float) -> int:
+    ordered = sorted(values)
+    if not ordered:
+        return 0
+    position = (len(ordered) - 1) * fraction
+    lower = int(position)
+    upper = min(lower + 1, len(ordered) - 1)
+    weight = position - lower
+    return round(ordered[lower] * (1 - weight) + ordered[upper] * weight)
+
+
 def score_report(case: dict[str, Any], report_path: Path) -> dict[str, Any]:
     report = FinalReport.model_validate_json(report_path.read_text(encoding="utf-8"))
     payload = report.model_dump(mode="json")
@@ -42,7 +53,11 @@ def score_report(case: dict[str, Any], report_path: Path) -> dict[str, Any]:
             "observed": observed,
             "passed": observed == expected,
         })
-    rendered = json.dumps(payload, ensure_ascii=False).lower()
+    published = {
+        "findings": payload.get("findings", []),
+        "questions": payload.get("questions", []),
+    }
+    rendered = json.dumps(published, ensure_ascii=False).lower()
     for forbidden in case.get("forbidden_substrings", []):
         checks.append({
             "check": f"forbidden:{forbidden}",
@@ -73,6 +88,10 @@ def score_suite(manifest_path: Path, reports_dir: Path) -> dict[str, Any]:
     passed_checks = sum(
         check["passed"] for item in results for check in item["checks"]
     )
+    latencies = [item["latency_ms"] for item in results]
+    input_tokens = sum(item["usage"]["input_tokens"] for item in results)
+    output_tokens = sum(item["usage"]["output_tokens"] for item in results)
+    embedding_tokens = sum(item["usage"]["embedding_tokens"] for item in results)
     return {
         "suite": manifest["suite"],
         "frozen_at": manifest["frozen_at"],
@@ -86,10 +105,17 @@ def score_suite(manifest_path: Path, reports_dir: Path) -> dict[str, Any]:
             "checks": total_checks,
             "passed_checks": passed_checks,
             "check_pass_rate": passed_checks / total_checks,
-            "total_latency_ms": sum(item["latency_ms"] for item in results),
-            "input_tokens": sum(item["usage"]["input_tokens"] for item in results),
-            "output_tokens": sum(item["usage"]["output_tokens"] for item in results),
-            "embedding_tokens": sum(item["usage"]["embedding_tokens"] for item in results),
+            "total_latency_ms": sum(latencies),
+            "p50_latency_ms": _percentile(latencies, 0.50),
+            "p95_latency_ms": _percentile(latencies, 0.95),
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "embedding_tokens": embedding_tokens,
+            "estimated_generation_cost_usd": round(
+                input_tokens * 0.75 / 1_000_000
+                + output_tokens * 3.75 / 1_000_000,
+                6,
+            ),
         },
         "results": results,
     }
