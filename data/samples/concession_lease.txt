@@ -1,0 +1,12 @@
+SYNTHETIC EDGE CASE — NOT A REAL LEASE OR A GRADER PRESET
+
+Residential lease for Sample Apartment, New York City
+Lease term: 12 months.
+Gross monthly rent: $3,000.
+The second month is free as a concession; the other 11 months are billed at $3,000.
+The listing may advertise a net effective rent of $2,750 per month.
+Security deposit: $3,000, stated as refundable.
+
+The gross monthly bill, net effective average, actual payment schedule, and
+refundable deposit are different numbers. An extractor must mark the monthly
+schedule as variable; multiplying $3,000 by 12 would overstate the stated rent.

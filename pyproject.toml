@@ -12,6 +12,7 @@ dependencies = [
   "google-genai>=3.7.0",
   "numpy>=1.26,<3",
   "pydantic>=2.10,<3",
+  "pypdf>=7.3,<8",
   "streamlit>=1.40,<2",
 ]
 
