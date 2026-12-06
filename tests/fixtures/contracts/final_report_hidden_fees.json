@@ -1,0 +1,91 @@
+{
+  "profile": {
+    "rent": "2800.00",
+    "term_months": 12,
+    "deposit": "2800.00",
+    "fees": [
+      {"name": "Facility fee", "amount": "75.00", "category": "monthly", "evidence_ids": ["addendum-facility"]},
+      {"name": "Pet fee", "amount": "50.00", "category": "monthly", "evidence_ids": ["addendum-pet"]},
+      {"name": "Move-in fee", "amount": "300.00", "category": "one_time", "evidence_ids": ["addendum-move-in"]},
+      {"name": "Security deposit", "amount": "2800.00", "category": "refundable", "evidence_ids": ["lease-deposit"]},
+      {"name": "Utilities", "amount": null, "category": "unknown", "evidence_ids": ["lease-utilities"]}
+    ],
+    "clauses": [
+      {"name": "Monthly rent", "summary": "Base rent is due monthly.", "evidence_ids": ["lease-rent"]}
+    ],
+    "unknown_fields": ["utilities_amount"],
+    "conflicts": [],
+    "evidence_ids": ["lease-rent", "lease-deposit", "lease-utilities", "addendum-facility", "addendum-pet", "addendum-move-in"]
+  },
+  "costs": {
+    "known_monthly_total": "2925.00",
+    "known_term_total": "35400.00",
+    "known_move_in_cash": "6025.00",
+    "recurring_fees": [
+      {"name": "Facility fee", "amount": "75.00", "category": "monthly", "evidence_ids": ["addendum-facility"]},
+      {"name": "Pet fee", "amount": "50.00", "category": "monthly", "evidence_ids": ["addendum-pet"]}
+    ],
+    "one_time_fees": [
+      {"name": "Move-in fee", "amount": "300.00", "category": "one_time", "evidence_ids": ["addendum-move-in"]}
+    ],
+    "refundable_fees": [
+      {"name": "Security deposit", "amount": "2800.00", "category": "refundable", "evidence_ids": ["lease-deposit"]}
+    ],
+    "unknown_fees": [
+      {"name": "Utilities", "amount": null, "category": "unknown", "evidence_ids": ["lease-utilities"]}
+    ],
+    "complete": false,
+    "assumptions": ["Known term total includes recurring charges for 12 months and the one-time move-in fee.", "Utilities are excluded because the amount is unknown."],
+    "evidence_ids": ["lease-rent", "lease-deposit", "lease-utilities", "addendum-facility", "addendum-pet", "addendum-move-in"]
+  },
+  "building": {
+    "status": "unavailable",
+    "address": null,
+    "building_id": null,
+    "snapshot_id": null,
+    "as_of": null,
+    "window_start": null,
+    "complaint_count": null,
+    "open_violation_count": null,
+    "open_class_c_count": null,
+    "category_counts": {},
+    "data_complete": false,
+    "evidence_ids": []
+  },
+  "findings": [
+    {
+      "kind": "hidden_monthly_fees",
+      "claim": "The synthetic addendum adds $125 in known monthly fees beyond the $2,800 base rent.",
+      "evidence_ids": ["lease-rent", "addendum-facility", "addendum-pet"],
+      "certainty": "confirmed"
+    },
+    {
+      "kind": "unknown_utilities",
+      "claim": "The lease assigns utilities to the renter but does not state an amount, so the budget is incomplete.",
+      "evidence_ids": ["lease-utilities"],
+      "certainty": "confirmed"
+    }
+  ],
+  "questions": [
+    "Which utilities are separately metered, and what have recent monthly charges been?",
+    "Are the facility and pet fees charged every month for the full lease term?"
+  ],
+  "evidence": [
+    {"id": "lease-rent", "source_type": "lease", "source_name": "Synthetic lease", "locator": "page 1, rent", "text": "Monthly base rent: $2,800.", "url": null, "as_of": "2026-12-05"},
+    {"id": "lease-deposit", "source_type": "lease", "source_name": "Synthetic lease", "locator": "page 2, deposit", "text": "Refundable security deposit: $2,800.", "url": null, "as_of": "2026-12-05"},
+    {"id": "lease-utilities", "source_type": "lease", "source_name": "Synthetic lease", "locator": "page 4, utilities", "text": "Tenant is responsible for separately billed utilities. Amounts are not specified.", "url": null, "as_of": "2026-12-05"},
+    {"id": "addendum-facility", "source_type": "addendum", "source_name": "Synthetic fee addendum", "locator": "page 1, facility fee", "text": "Facility fee: $75 per month.", "url": null, "as_of": "2026-12-05"},
+    {"id": "addendum-pet", "source_type": "addendum", "source_name": "Synthetic fee addendum", "locator": "page 1, pet fee", "text": "Pet fee: $50 per month.", "url": null, "as_of": "2026-12-05"},
+    {"id": "addendum-move-in", "source_type": "addendum", "source_name": "Synthetic fee addendum", "locator": "page 1, move-in fee", "text": "Non-refundable move-in fee: $300.", "url": null, "as_of": "2026-12-05"}
+  ],
+  "audit_events": [
+    {"tool": "parse_documents", "status": "fixture", "duration_ms": 0, "detail": "Synthetic evidence bundle loaded."},
+    {"tool": "extract_lease", "status": "fixture", "duration_ms": 0, "detail": "Structured fixture loaded; no model call."},
+    {"tool": "calculate_cost", "status": "fixture", "duration_ms": 0, "detail": "Acceptance totals provided for the Phase 0 UI."},
+    {"tool": "critic_review", "status": "fixture_pass", "duration_ms": 0, "detail": "Synthetic result; not an actual Critic call."},
+    {"tool": "validate_report", "status": "passed", "duration_ms": 0, "detail": "Evidence links validated by Pydantic contract."}
+  ],
+  "usage": {"model": "fixture-no-model", "input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0, "embedding_tokens": 0},
+  "status": "partial"
+}
+

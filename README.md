@@ -2,7 +2,7 @@
 
 RentGuard AI is a pre-signing evidence investigation agent for New York City renters. It extracts lease costs, checks a verified NYC HPD building snapshot, identifies conflicts across documents, and produces a cited report reviewed by an independent critic.
 
-> Status: MVP implementation in progress. The Cloud Run URL will be added here after the first deployment.
+> Status: Phase 0 scaffold is runnable with three clearly labeled synthetic presets, strict shared contracts, tests, CI, and a Cloud Run-ready Dockerfile. Real document extraction, RAG, HPD snapshots, and model agents are not integrated yet. The deploy URL will be added after the first Cloud Run deployment.
 
 ## User story
 
@@ -271,12 +271,17 @@ DESIGN.md
 
 ## Local development
 
-Commands will be finalized after the dependency lockfile is committed. The intended workflow is:
+Install the locked dependencies, run the tests, and start the fixture-backed app:
 
 ```bash
 uv sync --locked
 uv run pytest -q
 uv run streamlit run app.py
+```
+
+The future offline runner entry point will be:
+
+```bash
 uv run python -m evals.runner --split holdout --critic both
 ```
 
@@ -290,5 +295,5 @@ uv run python -m evals.runner --split holdout --critic both
 
 ## Course documentation note
 
-The team will write `DESIGN.md` by hand, keep it under 1,000 words, and update it to reflect the system and evaluation results that actually exist. Text from the planning PDF or AI-generated material will not be copied into `DESIGN.md`.
+The team will keep `DESIGN.md` under 1,000 words and update it to reflect the system and evaluation results that actually exist. Any AI assistance must follow the instructor's latest stated policy, while the project ideas, decisions, and reported outcomes remain the team's own.
 
