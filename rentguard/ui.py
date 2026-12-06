@@ -122,12 +122,19 @@ def render_app() -> None:
             budget=Decimal(budget) if budget else None,
         )
         with st.spinner("Checking the evidence..."):
-            if uploaded is None:
-                report = asyncio.run(run_fixture_investigation(request))
-            else:
-                report = asyncio.run(run_live_investigation(
-                    request,
-                    [DocumentFile(uploaded.name, uploaded.getvalue())],
-                ))
+            try:
+                if uploaded is None:
+                    report = asyncio.run(run_fixture_investigation(request))
+                else:
+                    report = asyncio.run(run_live_investigation(
+                        request,
+                        [DocumentFile(uploaded.name, uploaded.getvalue())],
+                    ))
+            except Exception:
+                st.error(
+                    "The investigation could not complete. Please retry shortly or use a "
+                    "built-in example while the model service is unavailable."
+                )
+                return
         render_report(report)
 
