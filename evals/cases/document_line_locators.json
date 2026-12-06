@@ -1,0 +1,21 @@
+{
+  "id": "document_line_locators",
+  "task": "document",
+  "split": "development",
+  "data_kind": "synthetic",
+  "description": "TXT parsing retains nonblank source line numbers.",
+  "provenance": {
+    "source": "Synthetic UTF-8 text document",
+    "retrieved_at": null,
+    "notes": "Blank line intentionally tests locator preservation."
+  },
+  "input": {
+    "name": "eval-lease.txt",
+    "text": "Lease term is 12 months.\n\nBase rent is $2,800."
+  },
+  "expected": {
+    "count": 2,
+    "locators": ["line 1", "line 3"],
+    "texts": ["Lease term is 12 months.", "Base rent is $2,800."]
+  }
+}

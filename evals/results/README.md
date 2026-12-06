@@ -1,0 +1,14 @@
+# Saved evaluation results
+
+`holdout_critic_off.json` and `holdout_critic_on.json` are deterministic offline
+reports produced on 2026-12-06. All six holdout cases passed in both configurations.
+
+Only `critic_wrong_amount_revision` exercises the Critic toggle: without the Critic,
+the wrong amount is blocked and no finding is published; with the Critic, one bounded
+revision produces the supported amount. The other five holdout cases are deterministic
+cost or HPD checks and do not call a model.
+
+These reports demonstrate orchestration and fail-closed behavior. They do not measure
+live Gemini quality, statistical significance, or a six-case model comparison. Any
+future live-model report must record the model ID, prompt version, snapshot versions,
+token usage, and run date separately.

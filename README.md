@@ -6,8 +6,8 @@ RentGuard AI is a pre-signing evidence investigation agent for New York City ren
 > Built-in presets remain clearly labeled fixtures; a lease upload now enters the
 > unified parser -> Gemini extraction -> Semantic RAG -> deterministic cost -> HPD
 > snapshot -> Investigator -> Critic -> guardrail pipeline. Verified HPD snapshots,
-> shared contracts, provider adapters, and CI are implemented. Cloud Run model-call
-> verification and the unified twelve-case evaluation suite remain in progress.
+> shared contracts, provider adapters, CI, and a unified twelve-case offline suite
+> are implemented. A live multi-case Gemini Critic quality comparison remains.
 
 Deployed app: [RentGuard AI](https://rentguard-ai-1053619589756.us-east1.run.app) (Columbia Google account required).
 
@@ -61,7 +61,7 @@ The model may extract information, choose an allowed tool, and organize a report
 | Semantic RAG | RAG | Real embeddings and cosine top-k over separate private-document and official-policy corpora | `rentguard/retrieval.py` | Andrew |
 | Generator/Critic | Multi-Agent | Investigator and Critic are separate model calls with separate instructions; Critic can trigger one revision | `rentguard/agent.py`, `rentguard/critic.py` | Wenyu |
 | Guardrails | Tools and Harnesses | Deterministic validation of citations, costs, HPD values, address identity, and tool limits | `rentguard/guardrails.py` | Wenyu |
-| Offline eval suite | Evaluation | Six frozen deterministic cases currently pass; the unified twelve-case runner and six-case Critic on/off holdout comparison are the remaining evaluation milestone | `evals/ruochen_costs.py`, `evals/wenyu_housing.py`, `evals/cases/` | Andrew |
+| Offline eval suite | Evaluation | Twelve frozen deterministic cases (8 synthetic, 4 official-public) run through one CLI; six development and six holdout cases currently pass | `evals/runner.py`, `evals/cases/`, `evals/results/` | Andrew |
 
 ## Team ownership
 

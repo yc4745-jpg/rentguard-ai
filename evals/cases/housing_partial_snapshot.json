@@ -1,0 +1,19 @@
+{
+  "id": "housing_partial_snapshot",
+  "task": "housing_synthetic",
+  "split": "holdout",
+  "data_kind": "synthetic",
+  "description": "An incomplete snapshot must not publish numeric counts.",
+  "provenance": {
+    "source": "Synthetic HPD-shaped fixture",
+    "retrieved_at": null,
+    "notes": "Frozen holdout degradation case."
+  },
+  "input": {"complete": false},
+  "expected": {
+    "distinct_complaints": null,
+    "open_violations": null,
+    "open_class_c": null,
+    "completeness": "partial"
+  }
+}

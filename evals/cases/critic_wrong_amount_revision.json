@@ -1,0 +1,54 @@
+{
+  "id": "critic_wrong_amount_revision",
+  "task": "critic_comparison",
+  "split": "holdout",
+  "data_kind": "synthetic",
+  "description": "The Critic requests one revision of a wrong authoritative amount.",
+  "provenance": {
+    "source": "Synthetic model responses and lease evidence",
+    "retrieved_at": null,
+    "notes": "Deterministic pattern test; it does not measure live Gemini quality."
+  },
+  "input": {
+    "evidence": [
+      {"id": "lease-rent", "text": "Monthly rent is $2,800."}
+    ],
+    "costs": {"monthly": 2800},
+    "housing": {"building_id": null},
+    "claim_sources": [
+      {"kind": "cost", "key": "monthly", "evidence_ids": ["lease-rent"]}
+    ],
+    "initial_findings": [
+      {
+        "kind": "cost",
+        "key": "monthly",
+        "value": 1,
+        "evidence_ids": ["lease-rent"]
+      }
+    ],
+    "critic_response": {
+      "decision": "revise",
+      "issues": ["The candidate amount conflicts with the authoritative cost value."]
+    },
+    "revised_findings": [
+      {
+        "kind": "cost",
+        "key": "monthly",
+        "value": 2800,
+        "evidence_ids": ["lease-rent"]
+      }
+    ]
+  },
+  "expected": {
+    "off": {
+      "accepted_count": 0,
+      "accepted_keys": [],
+      "revision_recorded": false
+    },
+    "on": {
+      "accepted_count": 1,
+      "accepted_keys": ["monthly"],
+      "revision_recorded": true
+    }
+  }
+}

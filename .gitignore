@@ -5,5 +5,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .streamlit/secrets.toml
-evals/results/
+evals/results/*
+!evals/results/README.md
+!evals/results/holdout_critic_off.json
+!evals/results/holdout_critic_on.json
 

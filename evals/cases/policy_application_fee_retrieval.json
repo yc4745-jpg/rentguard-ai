@@ -1,0 +1,26 @@
+{
+  "id": "policy_application_fee_retrieval",
+  "task": "retrieval",
+  "split": "development",
+  "data_kind": "public",
+  "description": "A fee-limit query ranks the relevant official NYC policy excerpt first.",
+  "provenance": {
+    "source": "https://www.nyc.gov/site/hpd/services-and-information/tenant-bill-of-rights.page",
+    "retrieved_at": "2026-12-06",
+    "notes": "Curated official-policy excerpts; not legal advice."
+  },
+  "input": {
+    "corpus": "nyc_tenant_rights.json",
+    "query": "What is the maximum apartment application fee?",
+    "top_k": 3,
+    "vectors": {
+      "policy-application-fee": [1.0, 0.0, 0.0],
+      "policy-security-deposit": [0.0, 1.0, 0.0],
+      "policy-housing-quality": [0.0, 0.0, 1.0],
+      "__query__": [0.95, 0.05, 0.0]
+    }
+  },
+  "expected": {
+    "top_id": "policy-application-fee"
+  }
+}

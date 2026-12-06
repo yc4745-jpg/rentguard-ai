@@ -1,0 +1,22 @@
+{
+  "id": "hpd_421713_frozen",
+  "task": "housing_frozen",
+  "split": "holdout",
+  "data_kind": "public",
+  "description": "Frozen public HPD snapshot with nonzero complaints and violations.",
+  "provenance": {
+    "source": "NYC Open Data datasets kj4p-ruqc, ygpa-z7cr, and wvxf-dwi5",
+    "retrieved_at": "2026-12-05",
+    "notes": "Dated snapshot counts, not a current safety assessment."
+  },
+  "input": {"snapshot_id": "421713"},
+  "expected": {
+    "building_id": "421713",
+    "snapshot_date": "2026-12-05",
+    "distinct_complaints": 5081,
+    "open_violations": 63,
+    "open_class_c": 36,
+    "heating_complaints": 93,
+    "completeness": "complete"
+  }
+}

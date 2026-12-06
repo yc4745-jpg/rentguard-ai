@@ -1,0 +1,34 @@
+{
+  "title": "Curated NYC tenant-rights retrieval corpus",
+  "retrieved_at": "2026-12-06",
+  "source": "https://www.nyc.gov/site/hpd/services-and-information/tenant-bill-of-rights.page",
+  "evidence": [
+    {
+      "id": "policy-application-fee",
+      "source_type": "policy",
+      "source_name": "NYC Tenant Bill of Rights",
+      "locator": "Leases & Security Deposits - application fees",
+      "text": "NYC landlords are not allowed to charge more than $20 for an apartment application.",
+      "url": "https://www.nyc.gov/site/hpd/services-and-information/tenant-bill-of-rights.page",
+      "as_of": "2026-12-06"
+    },
+    {
+      "id": "policy-security-deposit",
+      "source_type": "policy",
+      "source_name": "NYC Tenant Bill of Rights",
+      "locator": "Leases & Security Deposits - security deposits",
+      "text": "A security deposit may not exceed one month's rent and generally must be returned within 14 days after the tenant leaves.",
+      "url": "https://www.nyc.gov/site/hpd/services-and-information/tenant-bill-of-rights.page",
+      "as_of": "2026-12-06"
+    },
+    {
+      "id": "policy-housing-quality",
+      "source_type": "policy",
+      "source_name": "NYC Tenant Bill of Rights",
+      "locator": "Housing Quality",
+      "text": "NYC tenants have rights relating to housing quality, essential services, heat, hot water, detectors, lighting, and working locks.",
+      "url": "https://www.nyc.gov/site/hpd/services-and-information/tenant-bill-of-rights.page",
+      "as_of": "2026-12-06"
+    }
+  ]
+}

@@ -1,5 +1,13 @@
 {
   "id": "ruochen_unknown_duplicate",
+  "task": "cost",
+  "split": "holdout",
+  "data_kind": "synthetic",
+  "provenance": {
+    "source": "Synthetic lease, listing, and addendum conflict",
+    "retrieved_at": null,
+    "notes": "Frozen before the unified runner was executed."
+  },
   "description": "Repeated fee mention counts once; conflicting fee amount is excluded; utility amount remains unknown",
   "source": "Synthetic lease/addendum boundary case for cost arithmetic",
   "input": {

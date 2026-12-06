@@ -1,0 +1,17 @@
+{
+  "id": "housing_complaint_dedup",
+  "task": "housing_synthetic",
+  "split": "development",
+  "data_kind": "synthetic",
+  "description": "Repeated problem rows with one complaint ID count as one complaint.",
+  "provenance": {
+    "source": "Synthetic HPD-shaped fixture",
+    "retrieved_at": null,
+    "notes": "No claim about a real building."
+  },
+  "input": {"complete": true},
+  "expected": {
+    "distinct_complaints": 2,
+    "heating_complaints": 1
+  }
+}

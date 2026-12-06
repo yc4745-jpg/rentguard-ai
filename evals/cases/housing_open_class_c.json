@@ -1,0 +1,17 @@
+{
+  "id": "housing_open_class_c",
+  "task": "housing_synthetic",
+  "split": "development",
+  "data_kind": "synthetic",
+  "description": "Open violations are deduplicated and Class C is counted separately.",
+  "provenance": {
+    "source": "Synthetic HPD-shaped fixture",
+    "retrieved_at": null,
+    "notes": "Includes one closed Class C record that must not be counted as open."
+  },
+  "input": {"complete": true},
+  "expected": {
+    "open_violations": 2,
+    "open_class_c": 1
+  }
+}
