@@ -1,10 +1,4 @@
-"""Deterministic parsing of text PDFs and UTF-8 documents.
-
-The shared ``Evidence`` Pydantic contract is owned by the integration branch and has
-not been committed yet. ``DocumentEvidence.as_dict()`` uses the seven fields in the
-team's published contract so the integration adapter can validate each item with
-``Evidence.model_validate(item.as_dict())`` once that contract lands.
-"""
+"""Deterministic parsing of text PDFs and UTF-8 documents into shared Evidence."""
 
 from __future__ import annotations
 
@@ -14,6 +8,8 @@ from io import BytesIO
 from pathlib import Path
 from typing import BinaryIO, Iterable
 import unicodedata
+
+from .schemas import Evidence, SourceType
 
 
 MAX_FILES = 4
@@ -30,13 +26,13 @@ class DocumentParseError(ValueError):
 class DocumentFile:
     name: str
     content: bytes
-    source_type: str = "private_document"
+    source_type: SourceType | str = SourceType.LEASE
 
 
 @dataclass(frozen=True)
 class DocumentEvidence:
     id: str
-    source_type: str
+    source_type: SourceType
     source_name: str
     locator: str
     text: str
@@ -83,7 +79,7 @@ def _read_file(value: DocumentFile | Path | BinaryIO) -> DocumentFile:
                         value.seek(position)
         except (OSError, ValueError, TypeError) as exc:
             raise DocumentParseError(f"{_safe_name(name)}: upload could not be read.") from exc
-        item = DocumentFile(name, content, getattr(value, "source_type", "private_document"))
+        item = DocumentFile(name, content, getattr(value, "source_type", SourceType.LEASE))
 
     name = _safe_name(item.name)
     if not isinstance(item.content, bytes):
@@ -95,9 +91,12 @@ def _read_file(value: DocumentFile | Path | BinaryIO) -> DocumentFile:
     suffix = Path(name).suffix.lower()
     if suffix not in {".pdf", ".txt"}:
         raise DocumentParseError(f"{name}: only text PDF and TXT files are supported.")
-    source_type = str(item.source_type).strip()
-    if not source_type:
-        raise DocumentParseError(f"{name}: source type cannot be blank.")
+    try:
+        source_type = SourceType(item.source_type)
+    except ValueError as exc:
+        raise DocumentParseError(f"{name}: source type must be one of the shared SourceType values.") from exc
+    if source_type not in {SourceType.LEASE, SourceType.LISTING, SourceType.ADDENDUM}:
+        raise DocumentParseError(f"{name}: only lease, listing, or addendum uploads are supported.")
     return DocumentFile(name, item.content, source_type)
 
 
@@ -149,7 +148,7 @@ def _txt_lines(item: DocumentFile) -> list[tuple[int, str]]:
     return [(number, line.strip()) for number, line in enumerate(text.splitlines(), 1) if line.strip()]
 
 
-def parse_documents(files: Iterable[DocumentFile | Path | BinaryIO]) -> list[DocumentEvidence]:
+def parse_documents(files: Iterable[DocumentFile | Path | BinaryIO]) -> list[Evidence]:
     """Return source-located text; no model, network, or disk write is performed.
 
     PDF pages each become one evidence item. Each nonblank TXT line becomes one item
@@ -162,7 +161,7 @@ def parse_documents(files: Iterable[DocumentFile | Path | BinaryIO]) -> list[Doc
     if len(items) > MAX_FILES:
         raise DocumentParseError("At most four documents can be read together.")
 
-    evidence: list[DocumentEvidence] = []
+    evidence: list[Evidence] = []
     for index, value in enumerate(items, 1):
         item = _read_file(value)
         is_pdf = item.name.lower().endswith(".pdf")
@@ -173,11 +172,11 @@ def parse_documents(files: Iterable[DocumentFile | Path | BinaryIO]) -> list[Doc
         for segment_number, text in segments:
             locator = f"page {segment_number}" if is_pdf else f"line {segment_number}"
             segment_id = f"p{segment_number}" if is_pdf else f"l{segment_number}"
-            evidence.append(DocumentEvidence(
+            evidence.append(Evidence.model_validate(DocumentEvidence(
                 id=f"doc{index}-{digest}-{segment_id}",
                 source_type=item.source_type,
                 source_name=item.name,
                 locator=locator,
                 text=text,
-            ))
+            ).as_dict()))
     return evidence

@@ -4,7 +4,8 @@ from decimal import Decimal
 import json
 import unittest
 
-from rentguard.costs import CostInputError, CostLine, CostProfile, calculate_cost
+from rentguard.costs import CostInputError, CostLine, CostProfile, calculate_cost, to_cost_breakdown
+from rentguard.schemas import CostBreakdown
 
 
 def line(label, category, amount, *ids, due=None):
@@ -94,6 +95,27 @@ class CostTests(unittest.TestCase):
         for item in bad:
             with self.subTest(item=item), self.assertRaises(CostInputError):
                 calculate_cost(CostProfile(12, (item,)))
+
+    def test_shared_breakdown_preserves_known_values_and_unresolved_fee(self):
+        calculated = calculate_cost(CostProfile(12, (
+            line("Base rent", "rent", "2800", "rent", due=True),
+            line("Facility fee", "recurring_fee", "75", "facility", due=True),
+            line("Utilities", "utility", None, "utilities"),
+        ), fixed_monthly_throughout_term=True))
+        report = to_cost_breakdown(calculated)
+        self.assertIsInstance(report, CostBreakdown)
+        self.assertEqual(report.known_monthly_total, Decimal("2875.00"))
+        self.assertEqual(report.known_move_in_cash, Decimal("2875.00"))
+        self.assertFalse(report.complete)
+        self.assertEqual(report.unknown_fees[0].name, "Utilities")
+        self.assertEqual(set(report.evidence_ids), {"rent", "facility", "utilities"})
+
+    def test_shared_breakdown_refuses_to_invent_unknown_totals(self):
+        calculated = calculate_cost(CostProfile(12, (
+            line("Base rent", "rent", "2800", "rent"),
+        )))
+        with self.assertRaisesRegex(CostInputError, "cannot represent an unknown"):
+            to_cost_breakdown(calculated)
 
 
 if __name__ == "__main__":

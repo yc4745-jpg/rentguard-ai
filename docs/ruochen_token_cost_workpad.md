@@ -53,8 +53,11 @@ Ruochen's 80–100-word `Token cost` section should identify the calls actually
 observed, state the formula and rate source, give one measured task's USD total,
 and say whether policy embeddings were precomputed or charged during that run.
 If no real run has occurred, use `TBD` rather than presenting planned values as
-results. Andrew's future `Usage` schema needs to retain per-call model IDs,
-billable token counts, stage names, and run ID for this to be auditable.
+results. The `Usage` schema merged in PR #3 has one `model` field and aggregate
+token totals. That is insufficient to price a task accurately if extraction,
+Investigator, Critic, and embeddings use different models or rates. Andrew's
+provider adapter should retain per-call model IDs, billable token classes, stage
+names, and a run ID in an additional trace or a compatible schema extension.
 
 Optional `Design` facts to verify: the local parser extracts text from PDF pages or
 TXT lines and preserves document/page locators; `calculate_cost` uses `Decimal`

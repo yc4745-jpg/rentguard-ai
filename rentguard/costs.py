@@ -1,9 +1,8 @@
-"""Auditable, model-free lease cost arithmetic.
+"""Auditable, model-free lease cost arithmetic and shared-output adaptation.
 
-``CostProfile`` is an interim input boundary until Andrew's shared ``LeaseProfile``
-schema lands. The final adapter should map extracted fields to ``CostLine`` objects;
-it must not let an LLM supply computed totals. All amounts are exact ``Decimal``
-values, and unresolved amounts or contradictory evidence remain explicit.
+The extraction adapter still needs source-level payment timing and a verified fixed
+schedule. The current shared LeaseProfile does not carry those facts; never infer
+them from a fee name or a model-generated total.
 """
 
 from __future__ import annotations
@@ -12,6 +11,8 @@ from dataclasses import asdict, dataclass
 from decimal import Decimal
 import re
 from typing import Literal
+
+from .schemas import CostBreakdown, FeeCategory, FeeItem
 
 
 Category = Literal["rent", "recurring_fee", "utility", "one_time_fee", "refundable_charge"]
@@ -190,4 +191,63 @@ def calculate_cost(profile: CostProfile) -> CalculatedCosts:
         term_total_unavailable_reason=term_reason,
         counted_lines=tuple(counted),
         unresolved_lines=tuple(unresolved),
+    )
+
+
+def to_cost_breakdown(result: CalculatedCosts) -> CostBreakdown:
+    """Validate a calculated result against the frozen report contract.
+
+    That contract requires numeric monthly and move-in values. Refuse conversion
+    when either is unknown; substituting zero would mislead the renter.
+    """
+    if result.known_monthly_cost is None or result.known_move_in_cash is None:
+        raise CostInputError(
+            "Shared CostBreakdown cannot represent an unknown monthly or move-in total."
+        )
+
+    recurring: list[FeeItem] = []
+    one_time: list[FeeItem] = []
+    refundable: list[FeeItem] = []
+    evidence_ids: list[str] = []
+    for line in result.counted_lines:
+        evidence_ids.extend(line.evidence_ids)
+        if line.category == "rent":
+            continue
+        category = (FeeCategory.MONTHLY if line.category in MONTHLY else
+                    FeeCategory.ONE_TIME if line.category == "one_time_fee" else
+                    FeeCategory.REFUNDABLE)
+        item = FeeItem(name=line.label, amount=line.amount,
+                       category=category, evidence_ids=list(line.evidence_ids))
+        if category == FeeCategory.MONTHLY:
+            recurring.append(item)
+        elif category == FeeCategory.ONE_TIME:
+            one_time.append(item)
+        else:
+            refundable.append(item)
+
+    unknown: list[FeeItem] = []
+    assumptions: list[str] = []
+    for line in result.unresolved_lines:
+        evidence_ids.extend(line.evidence_ids)
+        unknown.append(FeeItem(name=line.label, amount=None,
+                               category=FeeCategory.UNKNOWN,
+                               evidence_ids=list(line.evidence_ids)))
+        assumptions.append(f"Unresolved {line.label}: {line.reason}.")
+    if result.term_total_unavailable_reason:
+        assumptions.append(f"Term total unavailable: {result.term_total_unavailable_reason}.")
+    if result.monthly_is_partial or result.term_is_partial or result.move_in_is_partial:
+        assumptions.append("Displayed amounts are known subtotals, not complete obligations.")
+    assumptions.append("Move-in cash includes only charges explicitly due at move-in.")
+
+    return CostBreakdown(
+        known_monthly_total=result.known_monthly_cost,
+        known_term_total=result.known_nonrefundable_term_cost,
+        known_move_in_cash=result.known_move_in_cash,
+        recurring_fees=recurring,
+        one_time_fees=one_time,
+        refundable_fees=refundable,
+        unknown_fees=unknown,
+        complete=not (result.monthly_is_partial or result.term_is_partial or result.move_in_is_partial),
+        assumptions=assumptions,
+        evidence_ids=list(dict.fromkeys(evidence_ids)),
     )

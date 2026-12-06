@@ -10,6 +10,7 @@ from rentguard.documents import (
     MAX_FILE_BYTES,
     parse_documents,
 )
+from rentguard.schemas import Evidence, SourceType
 
 
 SAMPLES = Path(__file__).resolve().parents[1] / "data" / "samples"
@@ -47,14 +48,16 @@ def make_text_pdf(pages: list[str]) -> bytes:
 class DocumentTests(unittest.TestCase):
     def test_txt_keeps_source_and_line_locator(self):
         evidence = parse_documents([SAMPLES / "hidden_fees_lease.txt"])
+        self.assertTrue(all(isinstance(item, Evidence) for item in evidence))
         self.assertGreater(len(evidence), 5)
         self.assertEqual(evidence[0].source_name, "hidden_fees_lease.txt")
         self.assertEqual(evidence[0].locator, "line 1")
         rent = next(item for item in evidence if "Base rent" in item.text)
         self.assertEqual(rent.locator, "line 5")
         self.assertIn("$2,800", rent.text)
-        self.assertEqual(set(evidence[0].as_dict()),
+        self.assertEqual(set(evidence[0].model_dump(mode="json")),
                          {"id", "source_type", "source_name", "locator", "text", "url", "as_of"})
+        self.assertEqual(evidence[0].source_type, SourceType.LEASE)
 
     def test_two_page_pdf_keeps_actual_page_number(self):
         evidence = parse_documents([DocumentFile("lease.pdf", make_text_pdf(["Lease term is 12 months", "Rent is $2800"]))])
@@ -68,6 +71,18 @@ class DocumentTests(unittest.TestCase):
             DocumentFile("lease.txt", b"Rent is $3000"),
         ])
         self.assertNotEqual(evidence[0].id, evidence[1].id)
+
+    def test_listing_and_addendum_source_types_are_preserved(self):
+        evidence = parse_documents([
+            DocumentFile("listing.txt", b"No extra fee", SourceType.LISTING),
+            DocumentFile("fees.txt", b"Monthly fee: $75", SourceType.ADDENDUM),
+        ])
+        self.assertEqual([item.source_type for item in evidence],
+                         [SourceType.LISTING, SourceType.ADDENDUM])
+
+    def test_rejects_non_document_source_type(self):
+        with self.assertRaisesRegex(DocumentParseError, "only lease, listing, or addendum"):
+            parse_documents([DocumentFile("policy.txt", b"Policy text", SourceType.POLICY)])
 
     def test_streamlit_style_getvalue_and_unsafe_name(self):
         class Upload:

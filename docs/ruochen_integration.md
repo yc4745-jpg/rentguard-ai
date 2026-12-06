@@ -17,18 +17,28 @@ must be written by the team without AI assistance.
 
 ## Shared-contract adapter still needed
 
-Andrew owns `rentguard/schemas.py` and its frozen JSON fixtures. That file was not
-present on `main` when this branch began. `DocumentEvidence.as_dict()` uses the seven
-`Evidence` fields listed in the team plan (`id`, `source_type`, `source_name`, `locator`,
-`text`, `url`, `as_of`). Once the schema lands, validate each dictionary with
-`Evidence.model_validate(...)` and align any differing field names in a small adapter.
+Andrew merged `rentguard/schemas.py` and its frozen JSON fixtures in PR #3.
+`parse_documents()` now returns validated shared `Evidence` objects with the seven
+contract fields (`id`, `source_type`, `source_name`, `locator`, `text`, `url`,
+`as_of`). Uploaded private files are explicitly typed as lease, listing, or
+addendum; other source types are rejected.
 
 The extraction adapter should convert the shared `LeaseProfile` into `CostProfile`
 and `CostLine` values. The model must provide source evidence IDs for every charge;
-the cost module calculates totals itself. The output adapter should map
-`CalculatedCosts.as_dict()` to the shared `CostBreakdown` without dropping the partial
-flags or unresolved lines. The unified eval runner can import `run_case()` from
-`evals/ruochen_costs.py`.
+the cost module calculates totals itself. `to_cost_breakdown()` now maps a
+calculated result into the shared `CostBreakdown` when its required numeric totals
+are known. It refuses to turn unknown monthly or move-in values into zero. The
+unified eval runner can import `run_case()` from `evals/ruochen_costs.py`.
+
+**Contract blocker after PR #3:** `LeaseProfile` and `FeeItem` do not carry
+`due_at_move_in`, source IDs for rent/deposit as distinct charges, or a verified
+`fixed_monthly_throughout_term` flag. The application therefore cannot safely
+construct `CostProfile` from model extraction yet. `CostBreakdown` also requires
+non-null numeric monthly and move-in totals and has no per-total partial flags.
+The converter works for supported known-subtotal cases but raises when the
+contract cannot represent an unknown figure. Andrew should add backward-compatible
+extraction fields and agree how the report/UI will represent unavailable totals
+before the vertical slice is called complete.
 
 ## Decision record (2026-12-05)
 
@@ -54,11 +64,11 @@ dependencies:
 
 | Owner to confirm | Exact question | Current proposal |
 | --- | --- | --- |
-| Andrew — shared schema | What are the final fields and validators for `Evidence`, `LeaseProfile`, and `CostBreakdown`? | Validate parsed items through `Evidence.model_validate`; convert extracted charges to `CostProfile`; preserve partial flags and unresolved lines in the report. |
+| Andrew — shared schema | How should `LeaseProfile` carry due-at-move-in timing, charge-specific source IDs, and verified fixed monthly schedule? How should `CostBreakdown` represent unknown monthly or move-in totals and partial flags? | Add compatible fields and avoid replacing unknown with zero; current converter refuses unrepresentable cases. |
 | Andrew — extraction | How are fee cadence, refundability, evidence IDs, and whether a charge is due at move-in represented? | Make move-in timing `true` / `false` / unknown rather than guessing. Unsupported or conflicting extraction stays unresolved. |
 | Andrew — extraction | How will concessions, free months, stepped rent, and net-effective advertisements be detected? | Set `fixed_monthly_throughout_term=true` only when the complete lease evidence supports a fixed schedule; otherwise leave the term total unavailable. `data/samples/concession_lease.txt` is a regression example. |
 | Andrew — product wording | How should the three totals be labeled? | Call the move-in figure a **known minimum** when any charge or timing is unknown; never present a partial total as the entire lease cost. |
-| Andrew — dependencies | Which PDF library and Python version are locked for deployment? | Add `pypdf` to `pyproject.toml` and `uv.lock`; this branch was exercised with pypdf 7.2.0. |
+| Andrew — dependencies | Confirm the updated lockfile for deployment. | This branch now adds `pypdf` to `pyproject.toml` and `uv.lock`; the previously tested public PDF used pypdf 7.2.0. |
 | Andrew — evaluation | What case schema does the unified runner require? | Import `evals.ruochen_costs.run_case` or convert its two frozen cases without changing their expected amounts. |
 | Wenyu — guardrails | How will the publication gate verify cost claims? | Check displayed numbers against `CalculatedCosts`, retain supporting IDs, and suppress totals that are `null` or unresolved. |
 
@@ -72,11 +82,12 @@ be claimed until Andrew's model adapters expose usage for a live run.
 
 | README acceptance item | Status |
 | --- | --- |
-| Independent parser and cost modules, without model/HPD/Streamlit | Complete; 15 model-free unit tests pass. |
+| Independent parser and cost modules, without model/HPD/Streamlit | Complete; shared Evidence output and CostBreakdown conversion now tested. |
 | Synthetic demo documents and two cost eval cases | Complete; both standalone cases pass. |
 | Source-located PDF/TXT evidence and exact-cost conflict handling | Complete in local interfaces. |
-| Shared-schema-valid JSON and full Example 1 integration | Pending Andrew's frozen schema and extraction adapter. |
-| Runtime dependency in the deployable app | Pending Andrew's `pyproject.toml` and lockfile. |
+| Shared-schema-valid outputs | Evidence works; CostBreakdown works when the contract can represent the result. |
+| Full Example 1 integration | Pending extraction mapping, payment timing, fixed-schedule evidence, and app adapter. |
+| Runtime dependency in the deployable app | `pypdf` added to the manifest and lockfile on this branch; deployment unverified. |
 | Course `DESIGN.md` contribution | Pending human authorship; this handoff must not be copied into it. |
 
 ## Cost formulas and limits to confirm with Andrew
@@ -94,7 +105,7 @@ be claimed until Andrew's model adapters expose usage for a live run.
 4. The parser caps each file at 20 MB and each PDF at 50 pages, with up to four
    files in one call for built-in multi-document examples. The public upload UI
    can still limit a user to one file as the MVP requires.
-5. Add `pypdf` to the runtime dependencies in Andrew's `pyproject.toml` and lockfile.
+5. Keep `pypdf` in the runtime dependencies and lockfile after merging this branch.
 
 ## Real-world source checks for the team's policy and housing work
 
