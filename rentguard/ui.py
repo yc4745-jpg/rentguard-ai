@@ -25,7 +25,7 @@ STAGE_LABELS = {
     "fallback": "Full extraction is slow — switching to quick cost extraction...",
     "calculate": "Calculating supported costs...",
     "index": "Indexing lease evidence...",
-    "review": "Running Investigator and Critic review...",
+    "review": "Reviewing clauses and evidence (may take up to 60 seconds)...",
     "complete": "Investigation complete",
     "partial": "Partial report ready — review the warnings",
 }
@@ -37,6 +37,14 @@ def money(value: Decimal | None) -> str:
 
 def render_report(report: FinalReport) -> None:
     st.success(f"Investigation status: {report.status.value}")
+    if any(
+        event.tool == "investigate_core" and event.status == "timeout"
+        for event in report.audit_events
+    ):
+        st.warning(
+            "The independent review reached its time limit. Verified structured results "
+            "and deterministic follow-up questions are shown below."
+        )
     st.download_button(
         "Download report JSON",
         data=report.model_dump_json(indent=2),

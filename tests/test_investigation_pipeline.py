@@ -97,6 +97,23 @@ class SlowInvestigator:
         return {"findings": []}
 
 
+class UncertainExtraction:
+    async def extract(self, evidence):
+        source_id = evidence[0].id
+        return LeaseProfile(
+            term_months=12,
+            fixed_monthly_throughout_term=False,
+            fees=[FeeItem(
+                name="Utilities",
+                amount=None,
+                category=FeeCategory.UNKNOWN,
+                evidence_ids=[source_id],
+            )],
+            unknown_fields=["rent", "deposit", "rent_due_at_move_in"],
+            evidence_ids=[item.id for item in evidence],
+        )
+
+
 def test_unified_pipeline_runs_rag_cost_housing_critic_and_guardrails():
     deps = InvestigationDependencies(
         extraction_provider=EvidenceAwareExtraction(),
@@ -261,6 +278,27 @@ def test_agent_timeout_publishes_only_authoritative_fallback():
         "housing_open_violation_count",
         "housing_open_class_c_count",
     }
-    assert any("Critic-reviewed" in question for question in report.questions)
+    assert any("renewal, termination" in question for question in report.questions)
     assert any(event.tool == "investigate_core" and event.status == "timeout"
                for event in report.audit_events)
+
+
+def test_agent_timeout_generates_specific_unknown_field_questions():
+    deps = InvestigationDependencies(
+        extraction_provider=UncertainExtraction(),
+        embedding_provider=HashEmbeddingProvider(),
+        investigator_model=SlowInvestigator(),
+        critic_model=PassingCritic(),
+        agent_timeout_seconds=0.01,
+    )
+    report = asyncio.run(run_investigation(
+        InvestigationRequest(),
+        [DocumentFile("lease.txt", b"Official form with blank cost fields.")],
+        dependencies=deps,
+    ))
+
+    assert any("exact monthly rent" in question for question in report.questions)
+    assert any("security deposit amount" in question for question in report.questions)
+    assert any("Utilities" in question for question in report.questions)
+    assert sum("rent" in question.lower() for question in report.questions) == 1
+    assert not any("Critic-reviewed narrative" in question for question in report.questions)
