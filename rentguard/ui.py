@@ -901,8 +901,8 @@ def render_app() -> None:
         with st.expander("Include NYC building history · optional"):
             st.caption(
                 "Add the exact building address to check live NYC HPD complaints and "
-                "open violations. Enter 410 + W 126TH ST, or paste 410 W 126TH ST "
-                "in Street. Apartment number is not needed."
+                "open violations. Enter the house number and street separately, or paste "
+                "the full street address in the Street field. Apartment number is not needed."
             )
             one, two, three, four = st.columns([.7, 1.5, 1, .8])
             with one:
