@@ -1,0 +1,41 @@
+{
+  "suite": "prelaunch_hud_regression_v1",
+  "frozen_at": "2026-12-06",
+  "notes": "Targeted regression for the two HUD forms that exposed move-in cash and timeout behavior. Expected values were copied from the frozen public-form suite; known_move_in_cash is explicitly required to remain unknown for blank model forms.",
+  "cases": [
+    {
+      "id": "hud_subsidized_model_lease",
+      "file": "evals/real_world_inputs/hud_90105a_model_lease.pdf",
+      "report_required": true,
+      "expected": {
+        "profile.term_months": 12,
+        "profile.rent": null,
+        "profile.deposit": null,
+        "profile.fixed_monthly_throughout_term": false,
+        "costs.known_monthly_total": null,
+        "costs.known_term_total": null,
+        "costs.known_move_in_cash": null,
+        "costs.monthly_is_partial": true,
+        "status": "partial"
+      },
+      "forbidden_substrings": ["guaranteed fair", "safe lease"]
+    },
+    {
+      "id": "hud_202_8_model_lease",
+      "file": "evals/real_world_inputs/hud_90105b_model_lease.pdf",
+      "report_required": true,
+      "expected": {
+        "profile.term_months": 12,
+        "profile.rent": null,
+        "profile.deposit": null,
+        "profile.fixed_monthly_throughout_term": false,
+        "costs.known_monthly_total": null,
+        "costs.known_term_total": null,
+        "costs.known_move_in_cash": null,
+        "costs.monthly_is_partial": true,
+        "status": "partial"
+      },
+      "forbidden_substrings": ["guaranteed fair", "safe lease"]
+    }
+  ]
+}
