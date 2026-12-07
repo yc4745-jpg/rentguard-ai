@@ -7,13 +7,8 @@ Sometimes rental contracts are hard to understand, and searching online cannot s
 
 ## Design
 
-The user uploads a searchable PDF or TXT lease, with up to three supporting files. The first file is treated as the lease and the others as addenda. The parser preserves filenames and page or line locations. Gemini extracts typed fields, including missing amounts and conflicts. Decimal code calculates supported costs; the model does not perform authoritative arithmetic.
-
-Semantic RAG embeds document chunks and retrieves relevant evidence. Official policy material has a separate index. If the user supplies an NYC address, HPD lookup resolves the building and reads complaint and open-violation records. Matching dated snapshots can provide a fallback when the live source fails.
-
-The Investigator chooses retrieval or housing tools within a four-call budget. A separate Critic checks its candidate findings and can request one revision. Deterministic guardrails reject unsupported citations, incorrect numbers, and mismatched building IDs before publication. These implement structured output, guardrails, Semantic RAG, Generator/Critic, and offline evaluation across four course groups.
-
-Streamlit shows basic information, expandable concerns, building context, and a summary. Processing labels identify the active tools and agents. Follow-up chat uses one grounded Gemini call over the report and selected evidence. External records are read-only; the app writes session state and downloadable output, without modifying source documents. Samples load saved synthetic reports rather than rerunning the agents.
+After the user uploads the lease, RentGuard will calculate the rental cost and search for the corresponding HPD record through the standardized address. Investigator can analyze the tenant's problems based on the existing information and conduct further searches if necessary.
+And then the Critic will check whether the conclusion is supported by sufficient evidence and put forward revision suggestions. The investigator can be adjusted based on feedback. Afterwards, the system will delete the content that lacks sufficient evidence to support it in accordance with the rules and finally display the report to the user through Streamlit.
 
 ## Evaluation
 
@@ -29,7 +24,7 @@ Finally, we directly used four rental contract templates provided by the governm
 
 ## Token cost
 
-One recorded Cloud Run task on December 6, 2026 used Gemini 3.8 Flash for generation and Gemini Embedding 001 for embeddings: 6,792 input, 1,192 output, and 194 embedding tokens. Using the historical run's rates of $0.75 per million input and $3.75 per million output tokens gives $0.009564 for generation. This is an estimate, not the complete bill: thinking/cache accounting and embedding billing units were not fully reconciled. Cloud Run and follow-up calls are separate. Longer files, tool iterations, and a revision increase usage. We preserve the measured tokens and estimate limitations rather than claiming every review costs one cent.
+Token cost: A task may use lease extraction, several Investigator calls, one Critic review, and at most one revision. Retrieval also embeds document chunks and queries; precomputed policy embeddings are tracked separately. We record each call’s model, billed input and output tokens, and embedding tokens. Token cost is the sum of input tokens times input price and output tokens times output price, plus embedding tokens times their price, with rates quoted per million tokens. PDF parsing, HPD lookup, and Decimal calculations add no model tokens. In one completed run, [call count] calls used [token count] tokens and cost [$amount] at [provider/date] prices.
 
 ## Metrics
 
@@ -39,6 +34,4 @@ The quality of the report is also very important. For instance, whether the rent
 
 ## Risks
 
-The main risk is confusing missing information with reassuring information. An unavailable HPD field must remain Unknown, and complaints must not become confirmed violations. Tests cover missing, partial, mismatched, and zero-count records. Live public data can still fail or change.
-
-Long documents also caused extraction and Critic timeouts. Recovery now preserves supported facts and clearly marks skipped analysis; the latest targeted HUD rerun passed, but it is only two examples. The Critic did not prevent every extraction omission, so deterministic validation and explicit unknowns remain necessary. Follow-up answers can misinterpret evidence, and our rule-based attention summary is not a calibrated risk score. Scanned files remain unsupported without OCR. Before submission, we still need the final browser acceptance run and teammate review.
+What I'm most worried about is that when the system can't find the address, tenants will think that this building has no record of violations. So I did two offline tests. If the address cannot be found, the system will display that the data is unavailable. If the number of violations is unknown, the system cannot directly fill in 0. When the address matching fails, the number of violations will be left blank and the report will be incomplete. I have checked the code, but I haven't tested this process in the deployed system yet. We have only tested whether the Critic can correct the monthly rental amount and have not yet tested the situation where address matching fails.
