@@ -97,6 +97,9 @@ p, label, [data-testid="stCaptionContainer"] { line-height: 1.55; }
 .stSelectbox > div > div, .stNumberInput > div > div, .stTextInput > div > div { border-radius: 12px !important; }
 div[data-baseweb="select"] > div, div[data-baseweb="input"], [data-testid="stNumberInputContainer"] { background: #fffdf8 !important; color: var(--rg-ink) !important; border-color: #c8ccc7 !important; }
 div[data-baseweb="select"] *, div[data-baseweb="input"] *, [data-testid="stNumberInputContainer"] * { color: var(--rg-ink) !important; }
+[data-testid="stTextInputRootElement"], [data-testid="stSelectbox"] .react-aria-ComboBox > div { background: #fffdf8 !important; color: var(--rg-ink) !important; border-color: #c8ccc7 !important; }
+[data-testid="stTextInputRootElement"] input, [data-testid="stSelectbox"] input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) !important; }
+[data-testid="stTextInputRootElement"] input::placeholder, [data-testid="stSelectbox"] input::placeholder { color: #7b867f !important; opacity: 1 !important; -webkit-text-fill-color: #7b867f !important; }
 input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) !important; }
 [data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label, .st-key-rg-input-card label { color: #34423a !important; opacity: 1 !important; }
 [data-testid="stExpander"] { border: 1px solid var(--rg-line) !important; border-radius: 14px !important; background: rgba(255,255,255,.38); }

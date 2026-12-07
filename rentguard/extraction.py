@@ -111,9 +111,13 @@ class GeminiExtractionProvider:
         if isinstance(response.parsed, LeaseProfile):
             profile = response.parsed
         elif response.parsed is not None:
-            profile = LeaseProfile.model_validate(response.parsed)
+            profile = LeaseProfile.model_validate(
+                _normalize_profile_payload(response.parsed)
+            )
         elif response.text:
-            profile = LeaseProfile.model_validate_json(response.text)
+            profile = LeaseProfile.model_validate(
+                _normalize_profile_payload(json.loads(response.text))
+            )
         else:
             raise RuntimeError("structured extraction returned no parsed output")
         _validate_profile_evidence(profile, evidence)
@@ -165,9 +169,13 @@ class GeminiQuickExtractionProvider:
         if isinstance(response.parsed, QuickLeaseProfile):
             quick = response.parsed
         elif response.parsed is not None:
-            quick = QuickLeaseProfile.model_validate(response.parsed)
+            quick = QuickLeaseProfile.model_validate(
+                _normalize_profile_payload(response.parsed)
+            )
         elif response.text:
-            quick = QuickLeaseProfile.model_validate_json(response.text)
+            quick = QuickLeaseProfile.model_validate(
+                _normalize_profile_payload(json.loads(response.text))
+            )
         else:
             raise RuntimeError("quick extraction returned no parsed output")
         profile = quick.to_lease_profile()
@@ -210,6 +218,69 @@ _NUMBER_WORDS = {
     "nine": 9,
     "ten": 10,
 }
+
+_PLAIN_MONEY = re.compile(r"^\s*\$?\s*\d+(?:,\d{3})*(?:\.\d+)?\s*$")
+
+
+def _plain_money_or_none(value: Any) -> Any:
+    """Keep scalar money values; turn formulas/ranges into explicit unknowns."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float, Decimal)):
+        try:
+            amount = Decimal(str(value))
+        except Exception:
+            return None
+        return value if amount.is_finite() and amount >= 0 else None
+    if isinstance(value, str) and _PLAIN_MONEY.fullmatch(value):
+        return value.replace("$", "").replace(",", "").strip()
+    return None
+
+
+def _normalize_profile_payload(payload: Any) -> Any:
+    """Recover schema-valid unknowns when Gemini returns a fee formula as money.
+
+    A value such as ``lesser of $50 or 5%`` is a real obligation but not a single
+    deterministic amount. It must stay out of Decimal arithmetic without causing
+    the rest of the lease extraction to fail.
+    """
+    if not isinstance(payload, dict):
+        return payload
+    result = dict(payload)
+    unknown = list(result.get("unknown_fields") or [])
+    for field in ("rent", "deposit"):
+        if result.get(field) is None:
+            continue
+        normalized = _plain_money_or_none(result[field])
+        if normalized is None:
+            result[field] = None
+            unknown.append(field)
+        else:
+            result[field] = normalized
+
+    fees = result.get("fees")
+    if isinstance(fees, list):
+        normalized_fees = []
+        for raw_fee in fees:
+            if not isinstance(raw_fee, dict):
+                normalized_fees.append(raw_fee)
+                continue
+            fee = dict(raw_fee)
+            raw_amount = fee.get("amount")
+            if raw_amount is not None:
+                amount = _plain_money_or_none(raw_amount)
+                if amount is None:
+                    fee["amount"] = None
+                    name = fee.get("name") or "fee"
+                    unknown.append(f"{name} amount")
+                else:
+                    fee["amount"] = amount
+            normalized_fees.append(fee)
+        result["fees"] = normalized_fees
+    result["unknown_fields"] = list(dict.fromkeys(unknown))
+    return result
 _INITIAL_TERM = re.compile(
     r"(?is)\blength\s+of\s+time\s*\(term\).{0,240}?"
     r"\bfor\s+a\s+term\s+of\s+"
