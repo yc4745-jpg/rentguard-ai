@@ -12,7 +12,13 @@ import streamlit as st
 from .documents import DocumentFile, DocumentParseError
 from .fixtures import run_investigation as run_fixture_investigation
 from .investigation import run_investigation as run_live_investigation
-from .schemas import AddressInput, FinalReport, InvestigationRequest, MatchStatus
+from .schemas import (
+    AddressInput,
+    FinalReport,
+    InvestigationRequest,
+    LeaseClause,
+    MatchStatus,
+)
 
 
 PRESETS = {
@@ -119,6 +125,11 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
 [class*="st-key-rg-finding-"] { background: var(--rg-card); border: 1px solid var(--rg-line); border-radius: 17px; padding: 1rem 1.1rem; margin-bottom: .7rem; }
 .rg-finding-meta { color: var(--rg-forest); text-transform: uppercase; letter-spacing: .09em; font-size: .7rem; font-weight: 800; }
 .rg-evidence-ref { color: var(--rg-muted); font-size: .76rem; }
+.rg-cost-only { margin: .8rem 0 1.2rem; padding: 1rem 1.05rem; border-radius: 15px; background: var(--rg-clay-soft); border: 1px solid #e3c2b2; color: #70412f; }
+.rg-cost-only strong { display: block; color: #633825 !important; margin-bottom: .2rem; }
+[class*="st-key-rg-clause-"] { background: var(--rg-card); border: 1px solid var(--rg-line); border-radius: 17px; padding: 1rem 1.1rem; margin-bottom: .7rem; box-shadow: 0 6px 18px rgba(32, 47, 39, .035); }
+.rg-clause-meta { color: var(--rg-clay); text-transform: uppercase; letter-spacing: .09em; font-size: .68rem; font-weight: 800; }
+.rg-clause-title { color: var(--rg-ink) !important; font-family: Georgia, serif; font-size: 1.25rem; margin: .2rem 0 .35rem; }
 .rg-building-note { padding: .85rem 1rem; background: var(--rg-sage-soft); border-radius: 13px; color: #3f5449; font-size: .86rem; }
 .rg-question { display: grid; grid-template-columns: 30px 1fr; gap: .65rem; align-items: start; padding: .85rem 0; border-bottom: 1px solid var(--rg-line); }
 .rg-question:last-child { border-bottom: 0; }
@@ -155,6 +166,41 @@ def review_error_message(error: Exception) -> str:
     return (
         "We couldn't complete the review just now. Try again shortly, or open "
         "one of the sample reviews while the model service recovers."
+    )
+
+
+_FOCUS_KEYWORDS = {
+    "Hidden fees": ("fee", "charge", "payment", "rent", "utility", "deposit", "late", "penalty"),
+    "Heating and repairs": ("heat", "repair", "maintenance", "damage", "utility", "habitability"),
+    "Lease terms": ("term", "renew", "terminat", "notice", "sublet", "assign", "access", "rule"),
+}
+
+
+def rank_clauses(clauses: list[LeaseClause], focus: str | None) -> list[LeaseClause]:
+    """Put clauses related to the renter's selected focus first, preserving ties."""
+    keywords = _FOCUS_KEYWORDS.get(focus or "", ())
+    if not keywords:
+        return list(clauses)
+    indexed = list(enumerate(clauses))
+    return [
+        clause
+        for _, clause in sorted(
+            indexed,
+            key=lambda item: (
+                -sum(
+                    keyword in f"{item[1].name} {item[1].summary}".casefold()
+                    for keyword in keywords
+                ),
+                item[0],
+            ),
+        )
+    ]
+
+
+def clause_review_unavailable(report: FinalReport) -> bool:
+    return any(
+        event.tool == "semantic_index" and event.status == "skipped"
+        for event in report.audit_events
     )
 
 
@@ -205,7 +251,7 @@ def _render_status(report: FinalReport) -> None:
     )
 
 
-def render_report(report: FinalReport) -> None:
+def render_report(report: FinalReport, focus: str | None = None) -> None:
     st.markdown('<div class="rg-divider"></div>', unsafe_allow_html=True)
     st.markdown('<div class="rg-report-kicker">Your lease review</div>', unsafe_allow_html=True)
     st.markdown('<div class="rg-report-title">What deserves your attention</div>', unsafe_allow_html=True)
@@ -214,6 +260,18 @@ def render_report(report: FinalReport) -> None:
         unsafe_allow_html=True,
     )
     _render_status(report)
+
+    if clause_review_unavailable(report):
+        st.markdown(
+            """
+            <div class="rg-cost-only">
+              <strong>This is a cost-only partial result.</strong>
+              RentGuard recovered high-confidence amounts, but the deeper clause review did not
+              finish. Retry this lease to run Semantic RAG, the Investigator, and the Critic.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     if any(
         event.tool == "investigate_core" and event.status == "timeout"
@@ -230,6 +288,42 @@ def render_report(report: FinalReport) -> None:
         file_name="rentguard_report.json",
         mime="application/json",
     )
+
+    if report.profile.clauses:
+        st.subheader("Terms that deserve a closer look")
+        if focus:
+            st.caption(f"Prioritized for your focus: {focus}. These are review points, not legal conclusions.")
+        evidence_by_id = {item.id: item for item in report.evidence}
+        for index, clause in enumerate(rank_clauses(report.profile.clauses, focus)[:6]):
+            with st.container(key=f"rg-clause-{index}"):
+                st.markdown(
+                    '<div class="rg-clause-meta">Clause to review</div>'
+                    f'<div class="rg-clause-title">{escape(clause.name)}</div>',
+                    unsafe_allow_html=True,
+                )
+                st.write(clause.summary)
+                sources = [
+                    f"{evidence_by_id[item_id].source_name} · {evidence_by_id[item_id].locator}"
+                    for item_id in clause.evidence_ids
+                    if item_id in evidence_by_id
+                ]
+                st.markdown(
+                    f'<div class="rg-evidence-ref">Evidence: {escape(", ".join(sources) or "linked in report")}</div>',
+                    unsafe_allow_html=True,
+                )
+    elif not clause_review_unavailable(report):
+        st.info(
+            "No clause concerns were extracted from this document. Review the open questions "
+            "and source evidence below before signing."
+        )
+
+    if report.profile.conflicts:
+        st.subheader("Conflicting terms")
+        for conflict in report.profile.conflicts:
+            st.warning(
+                f"{conflict.field.replace('_', ' ').title()}: "
+                + " versus ".join(conflict.candidates)
+            )
 
     st.subheader("The money at a glance")
     first, second, third = st.columns(3)
@@ -443,6 +537,7 @@ def render_app() -> None:
                     expanded=False,
                 )
             st.session_state["rentguard_report"] = report
+            st.session_state["rentguard_focus"] = concern
         except Exception as exc:
             if not isinstance(exc, DocumentParseError):
                 logger.exception("Lease review failed with %s", type(exc).__name__)
@@ -450,4 +545,4 @@ def render_app() -> None:
 
     saved_report = st.session_state.get("rentguard_report")
     if saved_report is not None:
-        render_report(saved_report)
+        render_report(saved_report, st.session_state.get("rentguard_focus"))
