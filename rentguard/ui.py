@@ -157,11 +157,20 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
 .rg-question:last-child { border-bottom: 0; }
 .rg-question-num { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 9px; background: var(--rg-sage); color: var(--rg-forest-dark); font-size: .75rem; font-weight: 800; }
 .rg-footnote { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rg-line); color: var(--rg-muted); font-size: .75rem; }
-.rg-chat-intro { margin: 2rem 0 .7rem; padding: 1.05rem 1.15rem; border: 1px solid var(--rg-line); border-radius: 17px; background: var(--rg-card); }
-.rg-chat-intro strong { display: block; color: var(--rg-ink) !important; font-family: Georgia, serif; font-size: 1.25rem; margin-bottom: .2rem; }
-.rg-chat-intro span { color: var(--rg-muted); font-size: .86rem; }
 [data-testid="stChatMessage"] { background: rgba(255,253,248,.72); border: 1px solid var(--rg-line); border-radius: 16px; padding: .5rem .7rem; }
-[data-testid="stChatInput"] { border-color: #bdc9c1 !important; background: var(--rg-card) !important; }
+.st-key-rg-result-toolbar { margin: 1rem 0 1.6rem; padding: .85rem 1rem; border: 1px solid var(--rg-line); border-radius: 16px; background: rgba(255,253,248,.82); box-shadow: 0 7px 22px rgba(41,53,47,.05); }
+.rg-result-state { color: var(--rg-forest); font-size: .7rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.rg-result-file { color: var(--rg-ink) !important; font-weight: 700; margin-top: .12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-key-rg-result-toolbar .stButton > button { border-radius: 999px !important; border-color: #b8c2bc !important; background: var(--rg-card) !important; color: var(--rg-forest-dark) !important; font-weight: 700 !important; }
+.st-key-rg-result-toolbar .stButton > button p { color: var(--rg-forest-dark) !important; }
+.st-key-rg-chat-launcher { position: fixed; right: 1.7rem; bottom: 1.4rem; z-index: 1000; width: 178px; }
+.st-key-rg-chat-launcher [data-testid="stPopover"] > button { width: 100%; min-height: 3.2rem; border: 0 !important; border-radius: 999px !important; background: var(--rg-forest) !important; color: white !important; font-weight: 800 !important; box-shadow: 0 12px 32px rgba(24,61,50,.28); }
+.st-key-rg-chat-launcher [data-testid="stPopover"] > button p, .st-key-rg-chat-launcher [data-testid="stPopover"] > button span { color: white !important; }
+[data-testid="stPopoverBody"] { width: min(410px, calc(100vw - 2rem)) !important; max-height: min(650px, calc(100vh - 5rem)); overflow-y: auto; }
+.rg-chat-welcome { padding: .2rem .1rem .7rem; }
+.rg-chat-welcome strong { color: var(--rg-ink) !important; font-family: Georgia, serif; font-size: 1.2rem; display: block; margin-bottom: .2rem; }
+.rg-chat-welcome span { color: var(--rg-muted); font-size: .84rem; line-height: 1.45; }
+.st-key-rg-followup-form .stButton > button { width: 100%; border-radius: 999px !important; background: var(--rg-forest) !important; color: white !important; border-color: var(--rg-forest) !important; }
 .rg-explainer { margin-top: 4.4rem; padding: 3rem 0 1rem; border-top: 1px solid var(--rg-line); }
 .rg-explainer h2 { max-width: 700px; margin: 0 0 .75rem !important; }
 .rg-explainer-lead { max-width: 720px; color: var(--rg-muted); margin-bottom: 1.4rem; }
@@ -181,6 +190,7 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
   .rg-fee-row { grid-template-columns: 1fr auto; }
   .rg-fee-meta { grid-column: 1 / -1; }
   .rg-explainer-grid { grid-template-columns: 1fr; }
+  .st-key-rg-chat-launcher { right: 1rem; bottom: 1rem; width: 160px; }
 }
 </style>
 """
@@ -301,18 +311,21 @@ def _inject_theme() -> None:
     st.markdown(_THEME, unsafe_allow_html=True)
 
 
-def _render_header() -> None:
-    st.markdown(
-        """
-        <div class="rg-nav">
-          <div class="rg-brand"><div class="rg-mark">RG</div><span>RentGuard</span></div>
-          <div class="rg-nav-note">A calmer way to read the fine print</div>
-        </div>
+def _render_header(*, result_mode: bool = False) -> None:
+    hero = "" if result_mode else """
         <section class="rg-hero">
           <div class="rg-eyebrow">Lease review, before you sign</div>
           <h1>Upload your lease. See what deserves attention.</h1>
           <p>RentGuard organizes the costs, important terms, and open questions in one evidence-linked review.</p>
         </section>
+    """
+    st.markdown(
+        f"""
+        <div class="rg-nav">
+          <div class="rg-brand"><div class="rg-mark">RG</div><span>RentGuard</span></div>
+          <div class="rg-nav-note">A calmer way to read the fine print</div>
+        </div>
+        {hero}
         """,
         unsafe_allow_html=True,
     )
@@ -357,7 +370,6 @@ def _render_status(report: FinalReport) -> None:
 
 
 def render_report(report: FinalReport) -> None:
-    st.markdown('<div class="rg-divider"></div>', unsafe_allow_html=True)
     st.markdown('<div class="rg-report-kicker">Your lease review</div>', unsafe_allow_html=True)
     st.markdown('<div class="rg-report-title">Your lease, made clearer</div>', unsafe_allow_html=True)
     st.markdown(
@@ -573,44 +585,55 @@ def render_report(report: FinalReport) -> None:
 
 
 def render_followup_chat(report: FinalReport) -> None:
-    st.markdown(
-        """
-        <div class="rg-chat-intro">
-          <strong>Ask about this lease</strong>
-          <span>Ask a follow-up question about a fee, clause, responsibility, or concern. Answers stay grounded in this review and its source evidence.</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    messages = st.session_state.setdefault("rentguard_chat", [])
-    for message in messages:
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
+    with st.container(key="rg-chat-launcher"):
+        with st.popover("●  Ask RentGuard"):
+            st.markdown(
+                """
+                <div class="rg-chat-welcome">
+                  <strong>Questions about this lease?</strong>
+                  <span>If you have any follow-up questions, ask here. Answers use this review and its linked lease evidence.</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            messages = st.session_state.setdefault("rentguard_chat", [])
+            message_area = st.container()
+            with st.form("rentguard_followup_form", clear_on_submit=True):
+                question = st.text_input(
+                    "Your question",
+                    placeholder="Can this fee increase during the lease?",
+                    label_visibility="collapsed",
+                )
+                submitted = st.form_submit_button("Send", use_container_width=True)
 
-    question = st.chat_input(
-        "For example: Can this fee increase during the lease?",
-        key="rentguard_followup_question",
-    )
-    if question:
-        messages.append({"role": "user", "content": question})
-        with st.chat_message("user"):
-            st.markdown(question)
-        with st.chat_message("assistant"):
-            with st.spinner("Checking the lease evidence..."):
-                try:
-                    answer = asyncio.run(answer_followup(
-                        question,
-                        report,
-                        history=messages[:-1],
-                    ))
-                except Exception:
-                    logger.exception("Lease follow-up failed")
-                    answer = (
-                        "I couldn't answer that question just now. The review above is still "
-                        "available; please try the question again shortly."
-                    )
-            st.markdown(answer)
-        messages.append({"role": "assistant", "content": answer})
+            if submitted and question.strip():
+                history = list(messages)
+                messages.append({"role": "user", "content": question.strip()})
+                with st.spinner("Checking the lease evidence..."):
+                    try:
+                        answer = asyncio.run(answer_followup(
+                            question,
+                            report,
+                            history=history,
+                        ))
+                    except Exception:
+                        logger.exception("Lease follow-up failed")
+                        answer = (
+                            "I couldn't answer that question just now. The review is still "
+                            "available; please try again shortly."
+                        )
+                messages.append({"role": "assistant", "content": answer})
+
+            with message_area:
+                if not messages:
+                    with st.chat_message("assistant"):
+                        st.markdown(
+                            "Hi — I can explain a fee, clause, responsibility, or concern "
+                            "from this lease."
+                        )
+                for message in messages:
+                    with st.chat_message(message["role"]):
+                        st.markdown(message["content"])
 
 
 def _build_request(preset_label: str) -> InvestigationRequest:
@@ -618,6 +641,29 @@ def _build_request(preset_label: str) -> InvestigationRequest:
         preset=PRESETS[preset_label],
         preferences=["Review the full lease for costs, unclear obligations, and material terms."],
     )
+
+
+def _render_result_toolbar() -> None:
+    source_name = st.session_state.get("rentguard_source_name", "Reviewed lease")
+    with st.container(key="rg-result-toolbar"):
+        info, action = st.columns([4, 1.25], vertical_alignment="center")
+        with info:
+            st.markdown(
+                '<div class="rg-result-state">Analysis complete</div>'
+                f'<div class="rg-result-file">{escape(source_name)}</div>',
+                unsafe_allow_html=True,
+            )
+        with action:
+            if st.button("Review another lease", use_container_width=True):
+                for key in (
+                    "rentguard_report",
+                    "rentguard_chat",
+                    "rentguard_source_name",
+                    "lease_uploader",
+                    "lease_sample",
+                ):
+                    st.session_state.pop(key, None)
+                st.rerun()
 
 
 def render_app() -> None:
@@ -628,7 +674,15 @@ def render_app() -> None:
         initial_sidebar_state="collapsed",
     )
     _inject_theme()
-    _render_header()
+    saved_report = st.session_state.get("rentguard_report")
+    _render_header(result_mode=saved_report is not None)
+
+    if saved_report is not None:
+        _render_result_toolbar()
+        render_report(saved_report)
+        render_followup_chat(saved_report)
+        _render_explainer()
+        return
 
     with st.container(key="rg-input-card"):
         st.markdown(
@@ -646,6 +700,7 @@ def render_app() -> None:
                 "Lease document",
                 type=["pdf", "txt"],
                 help="Text-based PDF or TXT, up to 20 MB.",
+                key="lease_uploader",
             )
             if uploaded is not None:
                 st.caption(f"Ready to review: {uploaded.name} · processed in memory")
@@ -655,6 +710,7 @@ def render_app() -> None:
                 list(PRESETS),
                 help="Samples are synthetic fixtures for the class demo.",
                 disabled=uploaded is not None,
+                key="lease_sample",
             )
             if uploaded is not None:
                 st.caption("Your uploaded lease will be reviewed; the sample is not used.")
@@ -681,6 +737,7 @@ def render_app() -> None:
                     report = asyncio.run(run_fixture_investigation(request))
                 progress.write("✓ Validating evidence links and calculated totals")
                 progress.update(label="Sample lease review ready", state="complete", expanded=True)
+                source_name = f"{preset_label} · sample review"
             else:
                 progress = st.status("Starting the lease review", expanded=True)
                 current_stage: str | None = None
@@ -722,15 +779,13 @@ def render_app() -> None:
                     state="complete",
                     expanded=True,
                 )
+                source_name = uploaded.name
             st.session_state["rentguard_report"] = report
+            st.session_state["rentguard_source_name"] = source_name
+            st.rerun()
         except Exception as exc:
             if not isinstance(exc, DocumentParseError):
                 logger.exception("Lease review failed with %s", type(exc).__name__)
             st.error(review_error_message(exc))
-
-    saved_report = st.session_state.get("rentguard_report")
-    if saved_report is not None:
-        render_report(saved_report)
-        render_followup_chat(saved_report)
 
     _render_explainer()
