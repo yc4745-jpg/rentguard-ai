@@ -378,13 +378,15 @@ def render_report(report: FinalReport) -> None:
             unsafe_allow_html=True,
         )
 
-    if any(
-        event.tool == "investigate_core" and event.status == "timeout"
-        for event in report.audit_events
-    ):
+    degraded_review = next((
+        event for event in report.audit_events
+        if event.tool == "investigate_core" and event.status in {"timeout", "fallback"}
+    ), None)
+    if degraded_review is not None:
         st.warning(
-            "The independent review reached its time limit. Verified structured results "
-            "and deterministic follow-up questions are shown below."
+            "The independent agent review did not finish, but your extracted lease facts, "
+            "material clauses, supported totals, and deterministic follow-up questions are "
+            "still shown below. You can retry later for the full Investigator and Critic pass."
         )
 
     st.download_button(
@@ -649,13 +651,17 @@ def render_app() -> None:
                 st.caption(f"Ready to review: {uploaded.name} · processed in memory")
         with right:
             preset_label = st.selectbox(
-                "Or explore a sample",
+                "Or use a sample",
                 list(PRESETS),
                 help="Samples are synthetic fixtures for the class demo.",
+                disabled=uploaded is not None,
             )
-            st.caption(
-                "Samples demonstrate hidden fees, building history, or conflicting lease evidence."
-            )
+            if uploaded is not None:
+                st.caption("Your uploaded lease will be reviewed; the sample is not used.")
+            else:
+                st.caption(
+                    "Samples demonstrate hidden fees, building history, or conflicting lease evidence."
+                )
 
         run_clicked = st.button("Start lease review", type="primary")
         st.markdown(

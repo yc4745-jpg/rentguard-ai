@@ -41,26 +41,27 @@ class GeminiJsonModel:
         self.output_tokens = 0
 
     async def __call__(self, instructions: str, context: str) -> str:
-        response = await self.client.aio.models.generate_content(
-            model=self.model,
-            contents=context,
-            config=types.GenerateContentConfig(
-                system_instruction=instructions,
-                response_mime_type="application/json",
-                thinking_config=types.ThinkingConfig(
-                    thinking_level=self.thinking_level,
+        for _attempt in range(2):
+            response = await self.client.aio.models.generate_content(
+                model=self.model,
+                contents=context,
+                config=types.GenerateContentConfig(
+                    system_instruction=instructions,
+                    response_mime_type="application/json",
+                    thinking_config=types.ThinkingConfig(
+                        thinking_level=self.thinking_level,
+                    ),
                 ),
-            ),
-        )
-        usage = getattr(response, "usage_metadata", None)
-        if usage is not None:
-            self.input_tokens += int(getattr(usage, "prompt_token_count", 0) or 0)
-            self.cached_input_tokens += int(
-                getattr(usage, "cached_content_token_count", 0) or 0
             )
-            self.output_tokens += int(
-                getattr(usage, "candidates_token_count", 0) or 0
-            )
-        if not response.text:
-            raise RuntimeError(f"{self.role} returned no JSON text")
-        return response.text
+            usage = getattr(response, "usage_metadata", None)
+            if usage is not None:
+                self.input_tokens += int(getattr(usage, "prompt_token_count", 0) or 0)
+                self.cached_input_tokens += int(
+                    getattr(usage, "cached_content_token_count", 0) or 0
+                )
+                self.output_tokens += int(
+                    getattr(usage, "candidates_token_count", 0) or 0
+                )
+            if response.text:
+                return response.text
+        raise RuntimeError(f"{self.role} returned no JSON text after retry")

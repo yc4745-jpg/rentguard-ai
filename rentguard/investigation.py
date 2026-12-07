@@ -257,6 +257,7 @@ async def run_investigation(
 
     started = perf_counter()
     agent_timed_out = False
+    agent_review_degraded = False
     try:
         agent_result = await asyncio.wait_for(
             investigate_core(
@@ -281,6 +282,7 @@ async def run_investigation(
         ))
     except TimeoutError:
         agent_timed_out = True
+        agent_review_degraded = True
         agent_result = {
             "findings": _authoritative_fallback_findings(
                 bindings,
@@ -296,17 +298,36 @@ async def run_investigation(
             f"timed out after {deps.agent_timeout_seconds:g} seconds",
             status="timeout",
         ))
+    except Exception as exc:
+        agent_review_degraded = True
+        agent_result = {
+            "findings": _authoritative_fallback_findings(
+                bindings,
+                authoritative_costs,
+                authoritative_housing,
+            ),
+            "audit": [
+                "Model review was unavailable; deterministic authoritative fallback used"
+            ],
+            "tool_calls": 0,
+        }
+        audit.append(_event(
+            "investigate_core",
+            started,
+            f"{type(exc).__name__}; deterministic fallback published",
+            status="fallback",
+        ))
     for detail in agent_result["audit"]:
         audit.append(AuditEvent(tool="publication_gate", status="recorded", duration_ms=0, detail=detail))
 
     _stage(stage_callback, "finalize")
     findings, questions = _published_output(agent_result["findings"])
-    if agent_timed_out:
+    if agent_review_degraded:
         questions.extend(_fallback_questions(profile, costs, building))
     usage = _usage(deps, index)
     status = (
         ReportStatus.COMPLETE
-        if costs.complete and building.data_complete and not agent_timed_out
+        if costs.complete and building.data_complete and not agent_review_degraded
         else ReportStatus.PARTIAL
     )
     report = FinalReport(
