@@ -11,6 +11,7 @@ COPY rentguard ./rentguard
 RUN pip install --no-cache-dir .
 
 COPY app.py ./
+COPY .streamlit ./.streamlit
 COPY tests/fixtures/contracts ./tests/fixtures/contracts
 COPY data/snapshots ./data/snapshots
 
