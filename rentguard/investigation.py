@@ -22,6 +22,7 @@ from .extraction import (
     ExtractionProvider,
     GeminiExtractionProvider,
     GeminiQuickExtractionProvider,
+    extract_deterministic_minimum,
     extract_lease,
 )
 from .housing import ROOT as HPD_ROOT
@@ -99,7 +100,8 @@ async def run_investigation(
 
     _stage(stage_callback, "extract")
     started = perf_counter()
-    used_quick_fallback = False
+    used_extraction_fallback = False
+    fallback_label = "quick extraction fallback"
     try:
         profile = await asyncio.wait_for(
             extract_lease(document_evidence, deps.extraction_provider),
@@ -113,38 +115,52 @@ async def run_investigation(
             status="timeout",
         ))
         if deps.fallback_extraction_provider is None:
-            report = _extraction_timeout_report(request, document_evidence, deps, audit)
-            _stage(stage_callback, "partial")
-            return report
-        _stage(stage_callback, "fallback")
-        fallback_started = perf_counter()
-        try:
-            profile = await asyncio.wait_for(
-                extract_lease(document_evidence, deps.fallback_extraction_provider),
-                timeout=deps.fallback_extraction_timeout_seconds,
-            )
-        except TimeoutError:
+            _stage(stage_callback, "fallback")
+            profile = extract_deterministic_minimum(document_evidence)
+            fallback_label = "deterministic local extraction"
             audit.append(_event(
-                "extract_lease_fallback",
-                fallback_started,
-                f"timed out after {deps.fallback_extraction_timeout_seconds:g} seconds",
-                status="timeout",
+                "extract_lease_deterministic",
+                perf_counter(),
+                "model fallback unavailable; high-confidence local facts recovered",
+                status="fallback",
             ))
-            report = _extraction_timeout_report(request, document_evidence, deps, audit)
-            _stage(stage_callback, "partial")
-            return report
-        used_quick_fallback = True
+        else:
+            _stage(stage_callback, "fallback")
+            fallback_started = perf_counter()
+            try:
+                profile = await asyncio.wait_for(
+                    extract_lease(document_evidence, deps.fallback_extraction_provider),
+                    timeout=deps.fallback_extraction_timeout_seconds,
+                )
+            except TimeoutError:
+                audit.append(_event(
+                    "extract_lease_fallback",
+                    fallback_started,
+                    f"timed out after {deps.fallback_extraction_timeout_seconds:g} seconds",
+                    status="timeout",
+                ))
+                deterministic_started = perf_counter()
+                profile = extract_deterministic_minimum(document_evidence)
+                fallback_label = "deterministic local extraction"
+                audit.append(_event(
+                    "extract_lease_deterministic",
+                    deterministic_started,
+                    "both model extractors timed out; high-confidence local facts recovered",
+                    status="fallback",
+                ))
+            else:
+                audit.append(_event(
+                    "extract_lease_fallback",
+                    fallback_started,
+                    "minimal cost profile validated",
+                    status="fallback",
+                ))
+        used_extraction_fallback = True
         profile.unknown_fields = list(dict.fromkeys([
             *profile.unknown_fields,
             "Deep lease extraction timed out; clauses and conflicts may be incomplete.",
         ]))
-        audit.append(_event(
-            "extract_lease_fallback",
-            fallback_started,
-            "minimal cost profile validated",
-            status="fallback",
-        ))
-    if not used_quick_fallback:
+    if not used_extraction_fallback:
         audit.append(_event("extract_lease", started, "structured LeaseProfile validated"))
 
     _stage(stage_callback, "calculate")
@@ -162,7 +178,7 @@ async def run_investigation(
         detail=building.snapshot_id,
     ))
 
-    if used_quick_fallback:
+    if used_extraction_fallback:
         final_evidence = list(document_evidence) + list(building_evidence)
         bindings = _claim_bindings(calculated, costs, building)
         raw_findings = _authoritative_fallback_findings(
@@ -171,22 +187,30 @@ async def run_investigation(
             building.model_dump(mode="json"),
         )
         findings, questions = _published_output(raw_findings)
-        questions.append(
-            "Only a quick cost extraction completed; retry for clauses, conflicts, "
-            "Semantic RAG, and Critic review."
-        )
+        questions.extend(_fallback_questions(profile, costs, building))
+        if fallback_label == "deterministic local extraction":
+            questions.append(
+                "Model extraction timed out; high-confidence local fields are shown. "
+                "Retry for clauses, conflicts, Semantic RAG, and Critic review."
+            )
+        else:
+            questions.append(
+                "Only a quick cost extraction completed; retry for clauses, conflicts, "
+                "Semantic RAG, and Critic review."
+            )
+        questions = list(dict.fromkeys(questions))
         audit.extend([
             AuditEvent(
                 tool="semantic_index",
                 status="skipped",
                 duration_ms=0,
-                detail="quick extraction fallback",
+                detail=fallback_label,
             ),
             AuditEvent(
                 tool="investigate_core",
                 status="skipped",
                 duration_ms=0,
-                detail="quick extraction fallback; deterministic findings only",
+                detail=f"{fallback_label}; deterministic findings only",
             ),
         ])
         report = FinalReport(
@@ -319,44 +343,6 @@ def _building_for_request(
             data_complete=False,
         ), []
     return load_building_report(summary.building_id, root)
-
-
-def _extraction_timeout_report(
-    request: InvestigationRequest,
-    document_evidence: list[Evidence],
-    deps: InvestigationDependencies,
-    audit: list[AuditEvent],
-) -> FinalReport:
-    building, building_evidence = _building_for_request(request, deps.snapshot_root)
-    audit.append(AuditEvent(
-        tool="load_building_snapshot",
-        status="matched" if building.status == MatchStatus.MATCHED else "unavailable",
-        duration_ms=0,
-        detail=building.snapshot_id,
-    ))
-    return FinalReport(
-        profile=LeaseProfile(
-            unknown_fields=["Lease extraction timed out."],
-            evidence_ids=[item.id for item in document_evidence],
-        ),
-        costs=CostBreakdown(
-            complete=False,
-            monthly_is_partial=True,
-            term_is_partial=True,
-            move_in_is_partial=True,
-            assumptions=[
-                "Lease extraction timed out; no lease amount should be treated as complete."
-            ],
-        ),
-        building=building,
-        questions=[
-            "Lease extraction timed out. Retry before relying on the lease-cost section."
-        ],
-        evidence=[*document_evidence, *building_evidence],
-        audit_events=audit,
-        usage=_usage(deps),
-        status=ReportStatus.PARTIAL,
-    )
 
 
 def _authoritative_fallback_findings(
