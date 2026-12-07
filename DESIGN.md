@@ -24,7 +24,7 @@ A separate frozen live Gemini holdout used four new synthetic leases with the Cr
 
 After fixing that omission and adding bounded latency fallbacks, we reran the same four cases as regression tests, not as a new holdout. All 4 cases and 33/33 checks passed; p95 recorded latency fell from 128.337 to 42.067 seconds in this small, uncontrolled comparison.
 
-We also ran four unmodified government lease templates as a separate public-form evaluation. All 40 frozen checks passed, with p95 latency of 59.143 seconds, but two Critic calls timed out and used the deterministic fallback. One unscored `$0.00` move-in subtotal could be misread despite explicit partial-data warnings, so it remains a documented UI issue.
+We also ran four unmodified government lease templates as a separate public-form evaluation. All 40 frozen checks passed, with p95 latency of 59.143 seconds, but two Critic calls timed out and used the deterministic fallback. One unscored `$0.00` move-in subtotal could be misread despite explicit partial-data warnings; we fixed the calculator to show `Unknown` when unresolved move-in obligations remain.
 
 ## Token cost
 

@@ -30,6 +30,10 @@ so no cost was treated as complete. Still, `$0.00` can be read by a user as “n
 due.” This field was not one of the frozen checks, so the recorded score remains 40/40;
 we report it separately instead of changing the labels after seeing the output.
 
+Follow-up: the cost calculator now suppresses a zero move-in subtotal when unresolved
+move-in obligations remain and no charge is explicitly due. Recomputing this saved HUD
+profile now returns `Unknown`; the original report remains unchanged as an audit record.
+
 The two Critic timeouts did not prevent a report: the deterministic fallback preserved
 authoritative costs and unknowns. However, their reports contained only a timeout
 question rather than the richer follow-up questions produced in the two completed
