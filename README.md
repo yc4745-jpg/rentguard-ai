@@ -252,6 +252,22 @@ uv run python -m evals.live_runner \
 This post-fix run passed 4/4 cases and 33/33 checks. The original holdout artifacts
 remain unchanged for an honest before/after comparison.
 
+### Public-form evaluation set
+
+`evals/real_world_cases.json` adds five unmodified government-published lease forms:
+three HUD model leases, the NYCHA PACT sample lease, and an Arizona housing lease.
+Four exercise long text PDFs. The Arizona file is a scanned-PDF case that must fail
+explicitly until OCR is implemented. Every case records its source URL, revision,
+retrieval date, SHA-256 hash, parser expectation, and human labels.
+
+```sh
+uv run python -m evals.validate_real_world
+```
+
+These are authentic public templates with no private tenant data, not executed leases;
+we report them as public-form evaluation rather than claiming representative real-user
+accuracy.
+
 ## Delivery timeline
 
 | Date | Shared milestone | Ruochen | Wenyu | Andrew |

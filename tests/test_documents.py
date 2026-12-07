@@ -4,6 +4,8 @@ from io import BytesIO
 from pathlib import Path
 import unittest
 
+from pypdf import PdfReader, PdfWriter
+
 from rentguard.documents import (
     DocumentFile,
     DocumentParseError,
@@ -43,6 +45,17 @@ def make_text_pdf(pages: list[str]) -> bytes:
     result.extend((f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\n"
                    f"startxref\n{xref}\n%%EOF\n").encode())
     return bytes(result)
+
+
+def encrypt_pdf(content: bytes, password: str) -> bytes:
+    reader = PdfReader(BytesIO(content))
+    writer = PdfWriter()
+    for page in reader.pages:
+        writer.add_page(page)
+    writer.encrypt(password)
+    output = BytesIO()
+    writer.write(output)
+    return output.getvalue()
 
 
 class DocumentTests(unittest.TestCase):
@@ -101,6 +114,18 @@ class DocumentTests(unittest.TestCase):
             parse_documents([DocumentFile("partly-scanned.pdf", make_text_pdf(["Lease text", ""]))])
         with self.assertRaisesRegex(DocumentParseError, "could not be read"):
             parse_documents([DocumentFile("bad.pdf", b"not a pdf")])
+
+    def test_accepts_empty_password_pdf_but_rejects_real_password(self):
+        text_pdf = make_text_pdf(["Lease term is 12 months"])
+        evidence = parse_documents([
+            DocumentFile("agency.pdf", encrypt_pdf(text_pdf, "")),
+        ])
+        self.assertIn("12 months", evidence[0].text)
+
+        with self.assertRaisesRegex(DocumentParseError, "password-protected"):
+            parse_documents([
+                DocumentFile("private.pdf", encrypt_pdf(text_pdf, "secret")),
+            ])
 
     def test_rejects_invalid_or_oversized_input(self):
         invalid = [

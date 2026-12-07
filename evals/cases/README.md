@@ -29,3 +29,12 @@ uv run python -m evals.runner --split holdout --critic on
 The current Critic comparison is a deterministic orchestration check. A live Gemini
 quality comparison must be reported separately and must not be confused with this
 offline pattern test.
+
+The separate `real_world_cases.json` suite contains five unmodified public-agency
+lease forms. Validate their frozen hashes and parser behavior with:
+
+```sh
+uv run python -m evals.validate_real_world
+```
+
+It is a public-form robustness suite, not a representative sample of executed leases.

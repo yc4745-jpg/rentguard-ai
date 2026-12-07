@@ -117,7 +117,15 @@ def _pdf_pages(item: DocumentFile) -> list[tuple[int, str]]:
     try:
         reader = PdfReader(BytesIO(item.content), strict=False)
         if reader.is_encrypted:
-            raise DocumentParseError(f"{item.name}: password-protected PDFs are unsupported.")
+            # Some public agencies mark PDFs as encrypted while allowing ordinary
+            # readers to open them without a password. Accept those files, but do
+            # not attempt to bypass a real password.
+            try:
+                unlocked = reader.decrypt("")
+            except Exception:
+                unlocked = 0
+            if not unlocked:
+                raise DocumentParseError(f"{item.name}: password-protected PDFs are unsupported.")
         if len(reader.pages) > MAX_PDF_PAGES:
             raise DocumentParseError(f"{item.name}: PDF exceeds the 50-page limit.")
         pages = [(number, _clean_text(page.extract_text() or "").strip())
