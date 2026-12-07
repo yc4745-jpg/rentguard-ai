@@ -1,6 +1,7 @@
 from decimal import Decimal
 
-from rentguard.ui import _build_request, money
+from rentguard.documents import DocumentParseError
+from rentguard.ui import _build_request, money, review_error_message
 
 
 def test_money_formatting() -> None:
@@ -34,4 +35,20 @@ def test_build_request_with_budget_and_address() -> None:
     assert request.budget == Decimal("3000")
     assert request.address is not None
     assert request.address.zip_code == "11103"
+
+
+def test_review_error_message_explains_scanned_pdf_recovery() -> None:
+    message = review_error_message(
+        DocumentParseError("lease.pdf: no extractable text found; scanned PDFs need OCR.")
+    )
+
+    assert "searchable PDF with selectable text" in message
+    assert "Run OCR" in message
+
+
+def test_review_error_message_hides_unexpected_service_details() -> None:
+    message = review_error_message(RuntimeError("secret provider detail"))
+
+    assert "secret provider detail" not in message
+    assert "model service recovers" in message
 

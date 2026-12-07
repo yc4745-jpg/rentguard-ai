@@ -5,10 +5,11 @@ from __future__ import annotations
 import asyncio
 from decimal import Decimal
 from html import escape
+import logging
 
 import streamlit as st
 
-from .documents import DocumentFile
+from .documents import DocumentFile, DocumentParseError
 from .fixtures import run_investigation as run_fixture_investigation
 from .investigation import run_investigation as run_live_investigation
 from .schemas import AddressInput, FinalReport, InvestigationRequest, MatchStatus
@@ -30,6 +31,8 @@ STAGE_LABELS = {
     "complete": "Your review is ready",
     "partial": "Your review is ready with a few open items",
 }
+
+logger = logging.getLogger(__name__)
 
 _THEME = """
 <style>
@@ -136,6 +139,23 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
 
 def money(value: Decimal | None) -> str:
     return "Unknown" if value is None else f"${value:,.2f}"
+
+
+def review_error_message(error: Exception) -> str:
+    """Return actionable copy without exposing unexpected service details."""
+    if isinstance(error, DocumentParseError):
+        detail = str(error)
+        if "no extractable text" in detail or "has no extractable text" in detail:
+            return (
+                f"We couldn't read this document. {detail} "
+                "RentGuard currently needs a searchable PDF with selectable text. "
+                "Run OCR or export the lease as a searchable PDF or UTF-8 TXT, then try again."
+            )
+        return f"We couldn't read this document. {detail}"
+    return (
+        "We couldn't complete the review just now. Try again shortly, or open "
+        "one of the sample reviews while the model service recovers."
+    )
 
 
 def _inject_theme() -> None:
@@ -409,6 +429,9 @@ def render_app() -> None:
                         [DocumentFile(uploaded.name, uploaded.getvalue())],
                         stage_callback=update_stage,
                     ))
+                except DocumentParseError:
+                    progress.update(label="This document couldn't be read", state="error")
+                    raise
                 except Exception:
                     progress.update(label="We couldn't finish this review", state="error")
                     raise
@@ -420,11 +443,10 @@ def render_app() -> None:
                     expanded=False,
                 )
             st.session_state["rentguard_report"] = report
-        except Exception:
-            st.error(
-                "We couldn't complete the review just now. Try again shortly, or open "
-                "one of the sample reviews while the model service recovers."
-            )
+        except Exception as exc:
+            if not isinstance(exc, DocumentParseError):
+                logger.exception("Lease review failed with %s", type(exc).__name__)
+            st.error(review_error_message(exc))
 
     saved_report = st.session_state.get("rentguard_report")
     if saved_report is not None:
