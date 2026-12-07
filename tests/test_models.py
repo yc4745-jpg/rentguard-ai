@@ -27,6 +27,19 @@ class FakeClient:
         self.aio = SimpleNamespace(models=FakeModels())
 
 
+class EmptyThenJsonModels(FakeModels):
+    def __init__(self):
+        super().__init__()
+        self.calls = 0
+
+    async def generate_content(self, **kwargs):
+        self.calls += 1
+        response = await super().generate_content(**kwargs)
+        if self.calls == 1:
+            response.text = ""
+        return response
+
+
 def test_investigator_json_adapter_tracks_usage_and_reasoning_level():
     client = FakeClient()
     model = GeminiJsonModel(role="investigator", model="test-model", client=client)
@@ -44,3 +57,15 @@ def test_investigator_json_adapter_tracks_usage_and_reasoning_level():
 def test_json_adapter_rejects_unknown_role():
     with pytest.raises(ValueError, match="role must be"):
         GeminiJsonModel(role="planner", client=FakeClient())
+
+
+def test_json_adapter_retries_one_empty_response() -> None:
+    client = FakeClient()
+    client.aio.models = EmptyThenJsonModels()
+    model = GeminiJsonModel(role="investigator", model="test-model", client=client)
+
+    result = asyncio.run(model("instructions", "context"))
+
+    assert result == '{"findings": []}'
+    assert client.aio.models.calls == 2
+    assert model.input_tokens == 22

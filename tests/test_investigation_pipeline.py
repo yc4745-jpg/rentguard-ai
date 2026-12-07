@@ -97,6 +97,11 @@ class SlowInvestigator:
         return {"findings": []}
 
 
+class FailingInvestigator:
+    async def __call__(self, _instructions, _context):
+        raise RuntimeError("empty model response")
+
+
 class UncertainExtraction:
     async def extract(self, evidence):
         source_id = evidence[0].id
@@ -326,3 +331,27 @@ def test_agent_timeout_generates_specific_unknown_field_questions():
     assert any("Utilities" in question for question in report.questions)
     assert sum("rent" in question.lower() for question in report.questions) == 1
     assert not any("Critic-reviewed narrative" in question for question in report.questions)
+
+
+def test_agent_failure_returns_partial_report_instead_of_losing_extraction() -> None:
+    deps = InvestigationDependencies(
+        extraction_provider=EvidenceAwareExtraction(),
+        embedding_provider=HashEmbeddingProvider(),
+        investigator_model=FailingInvestigator(),
+        critic_model=PassingCritic(),
+    )
+    report = asyncio.run(run_investigation(
+        InvestigationRequest(),
+        [DocumentFile(
+            "lease.txt",
+            b"Base rent is $2,800. Facility fee is $75 per month. The term is 12 months.",
+        )],
+        dependencies=deps,
+    ))
+
+    assert report.status is ReportStatus.PARTIAL
+    assert report.profile.rent == Decimal("2800")
+    assert report.costs.known_monthly_total == Decimal("2875")
+    assert any(event.tool == "investigate_core" and event.status == "fallback"
+               for event in report.audit_events)
+    assert report.questions
