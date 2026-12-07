@@ -12,3 +12,8 @@ These reports demonstrate orchestration and fail-closed behavior. They do not me
 live Gemini quality, statistical significance, or a six-case model comparison. Any
 future live-model report must record the model ID, prompt version, snapshot versions,
 token usage, and run date separately.
+
+`prelaunch_hud_regression_2026-12-06/` is a targeted live regression of two public
+HUD model leases after the move-in cash and Critic-timeout fixes. It intentionally
+preserves a failed extraction case; see `docs/prelaunch_hud_regression_2026-12-06.md`
+for the launch decision.
