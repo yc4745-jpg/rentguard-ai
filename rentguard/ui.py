@@ -20,6 +20,7 @@ from .schemas import (
     InvestigationRequest,
     LeaseClause,
     MatchStatus,
+    SourceType,
 )
 
 
@@ -171,13 +172,14 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
 .rg-result-file { color: var(--rg-ink) !important; font-weight: 700; margin-top: .12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-key-rg-result-toolbar .stButton > button { border-radius: 999px !important; border-color: #b8c2bc !important; background: var(--rg-card) !important; color: var(--rg-forest-dark) !important; font-weight: 700 !important; }
 .st-key-rg-result-toolbar .stButton > button p { color: var(--rg-forest-dark) !important; }
-.st-key-rg-chat-launcher { position: fixed; right: 1.7rem; bottom: 1.4rem; z-index: 1000; width: 178px; }
+.st-key-rg-chat-launcher { position: fixed; right: 1.7rem; bottom: 1.4rem; z-index: 1000; width: 214px; }
 .st-key-rg-chat-launcher [data-testid="stPopover"] > button { width: 100%; min-height: 3.2rem; border: 0 !important; border-radius: 999px !important; background: var(--rg-forest) !important; color: white !important; font-weight: 800 !important; box-shadow: 0 12px 32px rgba(24,61,50,.28); }
 .st-key-rg-chat-launcher [data-testid="stPopover"] > button p, .st-key-rg-chat-launcher [data-testid="stPopover"] > button span { color: white !important; }
-[data-testid="stPopoverBody"] { width: min(410px, calc(100vw - 2rem)) !important; max-height: min(650px, calc(100vh - 5rem)); overflow-y: auto; }
+[data-testid="stPopoverBody"] { width: min(560px, calc(100vw - 2rem)) !important; min-height: 390px; max-height: min(720px, calc(100vh - 4rem)); overflow-y: auto; border-radius: 20px !important; border: 1px solid var(--rg-line) !important; box-shadow: 0 22px 60px rgba(24,61,50,.22) !important; }
 .rg-chat-welcome { padding: .2rem .1rem .7rem; }
-.rg-chat-welcome strong { color: var(--rg-ink) !important; font-family: Georgia, serif; font-size: 1.2rem; display: block; margin-bottom: .2rem; }
+.rg-chat-welcome strong { color: var(--rg-ink) !important; font-family: Georgia, serif; font-size: 1.4rem; display: block; margin-bottom: .25rem; }
 .rg-chat-welcome span { color: var(--rg-muted); font-size: .84rem; line-height: 1.45; }
+.st-key-rg-followup-form textarea { min-height: 96px !important; border-radius: 14px !important; background: var(--rg-card) !important; color: var(--rg-ink) !important; }
 .st-key-rg-followup-form .stButton > button { width: 100%; border-radius: 999px !important; background: var(--rg-forest) !important; color: white !important; border-color: var(--rg-forest) !important; }
 .rg-explainer { margin-top: 4.4rem; padding: 3rem 0 1rem; border-top: 1px solid var(--rg-line); }
 .rg-explainer h2 { max-width: 700px; margin: 0 0 .75rem !important; }
@@ -198,7 +200,7 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
   .rg-fee-row { grid-template-columns: 1fr auto; }
   .rg-fee-meta { grid-column: 1 / -1; }
   .rg-explainer-grid { grid-template-columns: 1fr; }
-  .st-key-rg-chat-launcher { right: 1rem; bottom: 1rem; width: 160px; }
+  .st-key-rg-chat-launcher { right: 1rem; bottom: 1rem; width: 190px; }
 }
 </style>
 """
@@ -265,13 +267,25 @@ def fee_rows(report: FinalReport) -> list[dict[str, str]]:
     return rows
 
 
+def uploaded_document_files(uploads: list[object]) -> list[DocumentFile]:
+    """Map the first upload to the lease and later files to supporting addenda."""
+    return [
+        DocumentFile(
+            upload.name,
+            upload.getvalue(),
+            SourceType.LEASE if index == 0 else SourceType.ADDENDUM,
+        )
+        for index, upload in enumerate(uploads)
+    ]
+
+
 def clause_review_reason(clause: LeaseClause) -> tuple[str, str]:
     text = f"{clause.name} {clause.summary}".casefold()
     if any(word in text for word in ("waiver", "indemn", "liability", "not liable")):
         return "review closely", "May shift responsibility or limit remedies available to the tenant."
     if any(word in text for word in ("automatic renewal", "auto-renew", "termination", "terminate")):
         return "review closely", "May affect how the lease renews or how the renter can leave."
-    if any(word in text for word in ("late fee", "penalty", "charge", "additional fee")):
+    if re.search(r"\bfees?\b", text) or any(word in text for word in ("penalty", "charge")):
         return "cost concern", "May create an additional or variable cost beyond the headline rent."
     if any(word in text for word in ("entry", "access", "inspection")):
         return "review closely", "May affect notice and privacy expectations during the tenancy."
@@ -306,7 +320,7 @@ def review_assessment(report: FinalReport) -> dict[str, str]:
     else:
         level, tone = "Lower review attention", "lower"
 
-    parts = [f"RentGuard identified {len(report.profile.clauses)} material lease term(s)"]
+    parts = [f"This review found {len(report.profile.clauses)} material lease term(s)"]
     if unknown_count:
         parts.append(f"{unknown_count} charge(s) with an unresolved amount")
     if conflict_count:
@@ -491,10 +505,14 @@ def render_report(report: FinalReport) -> None:
         evidence_by_id = {item.id: item for item in report.evidence}
         for index, clause in enumerate(report.profile.clauses[:8]):
             tag, reason = clause_review_reason(clause)
-            with st.container(key=f"rg-clause-{index}"):
+            sources = [
+                f"{evidence_by_id[item_id].source_name} · {evidence_by_id[item_id].locator}"
+                for item_id in clause.evidence_ids
+                if item_id in evidence_by_id
+            ]
+            with st.expander(f"{tag.title()} · {clause.name}"):
                 st.markdown(
-                    f'<div class="rg-clause-meta">{escape(tag)}</div>'
-                    f'<div class="rg-clause-title">{escape(clause.name)}</div>',
+                    f'<div class="rg-clause-meta">{escape(tag)}</div>',
                     unsafe_allow_html=True,
                 )
                 st.write(clause.summary)
@@ -502,11 +520,6 @@ def render_report(report: FinalReport) -> None:
                     f'<div class="rg-concern-reason"><strong>Why review it:</strong> {escape(reason)}</div>',
                     unsafe_allow_html=True,
                 )
-                sources = [
-                    f"{evidence_by_id[item_id].source_name} · {evidence_by_id[item_id].locator}"
-                    for item_id in clause.evidence_ids
-                    if item_id in evidence_by_id
-                ]
                 st.markdown(
                     f'<div class="rg-evidence-ref">Evidence: {escape(", ".join(sources) or "linked in report")}</div>',
                     unsafe_allow_html=True,
@@ -518,17 +531,25 @@ def render_report(report: FinalReport) -> None:
         )
 
     if report.findings:
-        for index, finding in enumerate(report.findings):
-            with st.container(key=f"rg-finding-{index}"):
+        evidence_by_id = {item.id: item for item in report.evidence}
+        for finding in report.findings:
+            kind = finding.kind.replace("_", " ").title()
+            title = finding.claim if len(finding.claim) <= 88 else finding.claim[:85].rstrip() + "…"
+            with st.expander(f"Agent finding · {title}"):
                 st.markdown(
-                    f'<div class="rg-finding-meta">{escape(finding.kind.replace("_", " "))}</div>',
+                    f'<div class="rg-finding-meta">{escape(kind)}</div>',
                     unsafe_allow_html=True,
                 )
                 st.write(finding.claim)
                 certainty = finding.certainty.value.replace("_", " ").title()
+                sources = [
+                    f"{evidence_by_id[item_id].source_name} · {evidence_by_id[item_id].locator}"
+                    for item_id in finding.evidence_ids
+                    if item_id in evidence_by_id
+                ]
                 st.markdown(
-                    f'<div class="rg-evidence-ref">{certainty} certainty · Evidence: '
-                    + escape(", ".join(finding.evidence_ids))
+                    f'<div class="rg-evidence-ref">{escape(certainty)} certainty · Evidence: '
+                    + escape(", ".join(sources) or "linked in report")
                     + "</div>",
                     unsafe_allow_html=True,
                 )
@@ -619,33 +640,29 @@ def render_report(report: FinalReport) -> None:
             f"{report.usage.embedding_tokens:,} embedding tokens"
         )
 
-    st.markdown(
-        '<div class="rg-footnote">RentGuard provides evidence-backed information, not legal advice. Confirm material questions with the landlord, a tenant advocate, or a qualified lawyer before signing.</div>',
-        unsafe_allow_html=True,
-    )
-
-
 def render_followup_chat(report: FinalReport) -> None:
     with st.container(key="rg-chat-launcher"):
-        with st.popover("●  Ask RentGuard"):
+        with st.popover("✦  Ask RentGuard about this lease"):
             st.markdown(
                 """
                 <div class="rg-chat-welcome">
                   <strong>Questions about this lease?</strong>
-                  <span>If you have any follow-up questions, ask here. Answers use this review and its linked lease evidence.</span>
+                  <span>Ask about a fee, clause, responsibility, or anything that still feels unclear. Answers stay grounded in the uploaded documents.</span>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
             messages = st.session_state.setdefault("rentguard_chat", [])
             message_area = st.container()
-            with st.form("rentguard_followup_form", clear_on_submit=True):
-                question = st.text_input(
-                    "Your question",
-                    placeholder="Can this fee increase during the lease?",
-                    label_visibility="collapsed",
-                )
-                submitted = st.form_submit_button("Send", use_container_width=True)
+            with st.container(key="rg-followup-form"):
+                with st.form("rentguard_followup_form", clear_on_submit=True):
+                    question = st.text_area(
+                        "Your question",
+                        placeholder="For example: Can this fee increase during the lease, and where does it say that?",
+                        height=100,
+                        label_visibility="collapsed",
+                    )
+                    submitted = st.form_submit_button("Send", use_container_width=True)
 
             if submitted and question.strip():
                 history = list(messages)
@@ -669,8 +686,8 @@ def render_followup_chat(report: FinalReport) -> None:
                 if not messages:
                     with st.chat_message("assistant"):
                         st.markdown(
-                            "Hi — I can explain a fee, clause, responsibility, or concern "
-                            "from this lease."
+                            "Hi — ask me about any part of this review. I’ll answer from "
+                            "the lease and supporting files you uploaded."
                         )
                 for message in messages:
                     with st.chat_message(message["role"]):
@@ -796,7 +813,7 @@ def render_app() -> None:
             """
             <div class="rg-card-heading">
               <h3>Start with the lease</h3>
-              <p>Upload a text-based PDF, or use a sample to see how the review works.</p>
+              <p>Upload the lease and any supporting addenda, or use a sample to see how the review works.</p>
             </div>
             """,
             unsafe_allow_html=True,
@@ -804,23 +821,28 @@ def render_app() -> None:
         left, right = st.columns([1.25, 1], gap="large")
         with left:
             uploaded = st.file_uploader(
-                "Lease document",
+                "Lease and supporting documents",
                 type=["pdf", "txt"],
-                help="Text-based PDF or TXT, up to 20 MB.",
+                accept_multiple_files=True,
+                help="Upload the primary lease first, followed by up to three addenda or supporting files. Text-based PDF or TXT, up to 20 MB each.",
                 key="lease_uploader",
             )
-            if uploaded is not None:
-                st.caption(f"Ready to review: {uploaded.name} · processed in memory")
+            if uploaded:
+                names = ", ".join(item.name for item in uploaded)
+                st.caption(
+                    f"{len(uploaded)} document{'s' if len(uploaded) != 1 else ''} ready: "
+                    f"{names} · first file treated as the primary lease"
+                )
         with right:
             preset_label = st.selectbox(
                 "Or use a sample",
                 list(PRESETS),
                 help="Samples are synthetic fixtures for the class demo.",
-                disabled=uploaded is not None,
+                disabled=bool(uploaded),
                 key="lease_sample",
             )
-            if uploaded is not None:
-                st.caption("Your uploaded lease will be reviewed; the sample is not used.")
+            if uploaded:
+                st.caption("All uploaded documents will be reviewed together; the sample is not used.")
             else:
                 st.caption(
                     "Samples demonstrate hidden fees, building history, or conflicting lease evidence."
@@ -835,22 +857,22 @@ def render_app() -> None:
             one, two, three, four = st.columns([.7, 1.5, 1, .8])
             with one:
                 house_number = st.text_input(
-                    "House number", placeholder="30-70", disabled=uploaded is None
+                    "House number", placeholder="30-70", disabled=not uploaded
                 )
             with two:
                 street = st.text_input(
-                    "Street name or full address", placeholder="34 STREET", disabled=uploaded is None
+                    "Street name or full address", placeholder="34 STREET", disabled=not uploaded
                 )
             with three:
                 borough = st.selectbox(
                     "Borough",
                     ["", "Manhattan", "Bronx", "Brooklyn", "Queens", "Staten Island"],
-                    disabled=uploaded is None,
+                    disabled=not uploaded,
                 )
             with four:
                 zip_code = st.text_input(
                     "ZIP code", placeholder="11103", max_chars=5,
-                    disabled=uploaded is None,
+                    disabled=not uploaded,
                 )
         run_clicked = st.button("Start lease review", type="primary")
         st.markdown(
@@ -869,7 +891,7 @@ def render_app() -> None:
                 borough=borough,
                 zip_code=zip_code,
             )
-            if uploaded is None:
+            if not uploaded:
                 progress = st.status("Opening the sample review", expanded=True)
                 progress.write("✓ Loading the synthetic lease scenario")
                 with st.spinner("Validating the saved report..."):
@@ -900,7 +922,7 @@ def render_app() -> None:
                 try:
                     report = asyncio.run(run_live_investigation(
                         request,
-                        [DocumentFile(uploaded.name, uploaded.getvalue())],
+                        uploaded_document_files(uploaded),
                         stage_callback=update_stage,
                     ))
                 except DocumentParseError:
@@ -918,7 +940,7 @@ def render_app() -> None:
                     state="complete",
                     expanded=True,
                 )
-                source_name = uploaded.name
+                source_name = " · ".join(item.name for item in uploaded)
             st.session_state["rentguard_report"] = report
             st.session_state["rentguard_source_name"] = source_name
             st.rerun()
