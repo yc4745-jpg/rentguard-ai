@@ -161,7 +161,16 @@ def test_unified_pipeline_runs_rag_cost_housing_critic_and_guardrails():
     assert any(event.tool == "semantic_index" for event in report.audit_events)
     assert any("Critic: pass" in (event.detail or "") for event in report.audit_events)
     assert report.usage.embedding_tokens == 0
-    assert stages == ["parse", "extract", "calculate", "index", "review", "complete"]
+    assert stages == [
+        "parse",
+        "extract",
+        "calculate",
+        "index",
+        "investigator",
+        "critic",
+        "finalize",
+        "complete",
+    ]
 
 
 def test_extraction_timeout_returns_safe_partial_report():

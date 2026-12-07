@@ -23,7 +23,8 @@ def parse_response(raw):
     return result
 
 async def investigate_core(model, critic_model, tools, *, evidence, costs, housing,
-                           concern="", use_critic=True, max_tools=4, claim_sources=None):
+                           concern="", use_critic=True, max_tools=4, claim_sources=None,
+                           stage_callback=None):
     if not isinstance(max_tools,int) or not 0 <= max_tools <= 4:
         raise ValueError("Invalid tool budget")
     context = {"evidence":list(evidence),"costs":costs,"housing":housing,"concern":concern}
@@ -31,6 +32,8 @@ async def investigate_core(model, critic_model, tools, *, evidence, costs, housi
     context["claim_sources"] = [{"kind":k[0],"key":k[1],"evidence_ids":list(v)} for k,v in bindings.items()]
     audit, calls = [], 0
     candidate = []
+    if stage_callback is not None:
+        stage_callback("investigator")
     for _ in range(max_tools+1):
         result = parse_response(await model(INSTRUCTIONS,json.dumps(context,default=str)))
         if "tool" not in result:
@@ -61,9 +64,13 @@ async def investigate_core(model, critic_model, tools, *, evidence, costs, housi
                 known.add(e["id"])
     review = None
     if use_critic:
+        if stage_callback is not None:
+            stage_callback("critic")
         review = await review_candidate(critic_model,candidate,context)
         audit.append("Critic: "+review["decision"])
         if review["decision"] == "revise":
+            if stage_callback is not None:
+                stage_callback("revision")
             revised = parse_response(await model(INSTRUCTIONS+" Return findings only; no tools.",
                 json.dumps({"context":context,"candidate":candidate,"review":review},default=str)))
             if "tool" in revised or not isinstance(revised.get("findings"),list):

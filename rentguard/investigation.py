@@ -255,7 +255,6 @@ async def run_investigation(
     authoritative_housing = building.model_dump(mode="json")
     bindings = _claim_bindings(calculated, costs, building)
 
-    _stage(stage_callback, "review")
     started = perf_counter()
     agent_timed_out = False
     try:
@@ -271,6 +270,7 @@ async def run_investigation(
                 use_critic=use_critic,
                 max_tools=max_tools,
                 claim_sources=bindings,
+                stage_callback=stage_callback,
             ),
             timeout=deps.agent_timeout_seconds,
         )
@@ -299,6 +299,7 @@ async def run_investigation(
     for detail in agent_result["audit"]:
         audit.append(AuditEvent(tool="publication_gate", status="recorded", duration_ms=0, detail=detail))
 
+    _stage(stage_callback, "finalize")
     findings, questions = _published_output(agent_result["findings"])
     if agent_timed_out:
         questions.extend(_fallback_questions(profile, costs, building))
