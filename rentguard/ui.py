@@ -6,6 +6,7 @@ import asyncio
 from decimal import Decimal
 from html import escape
 import logging
+import re
 
 import streamlit as st
 
@@ -207,6 +208,10 @@ def money(value: Decimal | None) -> str:
     return "Unknown" if value is None else f"${value:,.2f}"
 
 
+class AddressInputError(ValueError):
+    """Actionable address validation error safe to display to the user."""
+
+
 def review_error_message(error: Exception) -> str:
     """Return actionable copy without exposing unexpected service details."""
     if isinstance(error, DocumentParseError):
@@ -218,6 +223,8 @@ def review_error_message(error: Exception) -> str:
                 "Run OCR or export the lease as a searchable PDF or UTF-8 TXT, then try again."
             )
         return f"We couldn't read this document. {detail}"
+    if isinstance(error, AddressInputError):
+        return str(error)
     return (
         "We couldn't complete the review just now. Try again shortly, or open "
         "one of the sample reviews while the model service recovers."
@@ -682,13 +689,37 @@ def _build_request_with_address(
     borough: str = "",
     zip_code: str = "",
 ) -> InvestigationRequest:
-    parts = [house_number.strip(), street.strip(), borough.strip(), zip_code.strip()]
+    house_number = house_number.strip()
+    street = street.strip()
+    borough = borough.strip()
+    zip_code = zip_code.strip()
+    parsed_full_address = _split_full_street_address(street)
+    if parsed_full_address is not None:
+        parsed_house, parsed_street = parsed_full_address
+        if house_number and house_number.upper() != parsed_house.upper():
+            raise AddressInputError(
+                "The house number conflicts with the full address entered in Street. "
+                "Use 410 + W 126TH ST, or leave House number blank and enter "
+                "410 W 126TH ST in Street."
+            )
+        house_number = house_number or parsed_house
+        street = parsed_street
+    parts = [house_number, street, borough, zip_code]
     address = None
     if any(parts):
         if not all(parts):
-            raise ValueError(
-                "Enter the house number, street, borough, and ZIP code to check NYC HPD."
+            missing = [
+                label for label, value in zip(
+                    ["house number", "street", "borough", "ZIP code"], parts
+                ) if not value
+            ]
+            raise AddressInputError(
+                "Complete the NYC address before starting: missing "
+                + ", ".join(missing)
+                + ". You can also leave all address fields blank to review only the lease."
             )
+        if not re.fullmatch(r"\d{5}", zip_code):
+            raise AddressInputError("Enter a five-digit NYC ZIP code.")
         address = AddressInput(
             house_number=parts[0],
             street=parts[1],
@@ -701,6 +732,22 @@ def _build_request_with_address(
         address=address,
         mode="live" if address is not None else "snapshot",
     )
+
+
+def _split_full_street_address(value: str) -> tuple[str, str] | None:
+    """Split a pasted street address without misreading names like `34 STREET`."""
+    match = re.fullmatch(r"(\d+[A-Z]?(?:-\d+[A-Z]?)?)\s+(.+)", value.strip(), re.I)
+    if match is None:
+        return None
+    remainder = match.group(2).strip()
+    bare_suffixes = {
+        "ST", "STREET", "AVE", "AVENUE", "RD", "ROAD", "BLVD", "BOULEVARD",
+        "DR", "DRIVE", "LN", "LANE", "PL", "PLACE", "CT", "COURT", "PKWY",
+        "PARKWAY", "TER", "TERRACE", "WAY",
+    }
+    if remainder.upper() in bare_suffixes:
+        return None
+    return match.group(1), remainder
 
 
 def _render_result_toolbar() -> None:
@@ -782,7 +829,8 @@ def render_app() -> None:
         with st.expander("Include NYC building history · optional"):
             st.caption(
                 "Add the exact building address to check live NYC HPD complaints and "
-                "open violations. Apartment number is not needed."
+                "open violations. Enter 410 + W 126TH ST, or paste 410 W 126TH ST "
+                "in Street. Apartment number is not needed."
             )
             one, two, three, four = st.columns([.7, 1.5, 1, .8])
             with one:
@@ -791,7 +839,7 @@ def render_app() -> None:
                 )
             with two:
                 street = st.text_input(
-                    "Street", placeholder="34 STREET", disabled=uploaded is None
+                    "Street name or full address", placeholder="34 STREET", disabled=uploaded is None
                 )
             with three:
                 borough = st.selectbox(
