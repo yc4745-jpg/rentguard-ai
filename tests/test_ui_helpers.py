@@ -14,6 +14,7 @@ from rentguard.schemas import (
 )
 from rentguard.ui import (
     _build_request,
+    _build_request_with_address,
     clause_review_reason,
     clause_review_unavailable,
     fee_rows,
@@ -21,6 +22,7 @@ from rentguard.ui import (
     review_assessment,
     review_error_message,
 )
+import pytest
 
 
 def test_money_formatting() -> None:
@@ -43,6 +45,29 @@ def test_build_request_maps_sample_without_extra_user_filters() -> None:
     assert request.preset == "building-check"
     assert request.budget is None
     assert request.address is None
+
+
+def test_build_request_enables_live_hpd_for_complete_address() -> None:
+    request = _build_request_with_address(
+        "Hidden fees",
+        house_number="30-70",
+        street="34 STREET",
+        borough="Queens",
+        zip_code="11103",
+    )
+
+    assert request.mode == "live"
+    assert request.address is not None
+    assert request.address.borough == "Queens"
+
+
+def test_build_request_rejects_partial_hpd_address() -> None:
+    with pytest.raises(ValueError, match="house number, street, borough, and ZIP"):
+        _build_request_with_address(
+            "Hidden fees",
+            house_number="30-70",
+            street="34 STREET",
+        )
 
 
 def test_review_error_message_explains_scanned_pdf_recovery() -> None:

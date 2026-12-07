@@ -26,7 +26,11 @@ from .extraction import (
     extract_lease,
 )
 from .housing import ROOT as HPD_ROOT
-from .housing import load_building_report, resolve_preset_address
+from .housing import (
+    load_building_report,
+    load_live_building_report,
+    resolve_preset_address,
+)
 from .models import GeminiJsonModel
 from .retrieval import (
     EmbeddingProvider,
@@ -36,6 +40,7 @@ from .retrieval import (
     retrieve,
 )
 from .schemas import (
+    AddressInput,
     AuditEvent,
     BuildingReport,
     Certainty,
@@ -62,6 +67,8 @@ class InvestigationDependencies:
     extraction_timeout_seconds: float = 35.0
     fallback_extraction_timeout_seconds: float = 15.0
     agent_timeout_seconds: float = 60.0
+    live_hpd_lookup: Callable[[AddressInput], tuple[BuildingReport, list[Evidence]]] | None = None
+    hpd_timeout_seconds: float = 65.0
 
 
 def production_dependencies() -> InvestigationDependencies:
@@ -75,6 +82,7 @@ def production_dependencies() -> InvestigationDependencies:
         extraction_timeout_seconds=settings.extraction_timeout_seconds,
         fallback_extraction_timeout_seconds=settings.fallback_extraction_timeout_seconds,
         agent_timeout_seconds=settings.agent_timeout_seconds,
+        live_hpd_lookup=load_live_building_report,
     )
 
 
@@ -88,8 +96,6 @@ async def run_investigation(
     stage_callback: Callable[[str], None] | None = None,
 ) -> FinalReport:
     """Run parsing, extraction, arithmetic, retrieval, HPD, review, and gating."""
-    if request.mode != "snapshot":
-        raise ValueError("the MVP supports snapshot mode only")
     deps = dependencies or production_dependencies()
     audit: list[AuditEvent] = []
 
@@ -170,12 +176,17 @@ async def run_investigation(
     costs = to_cost_breakdown(calculated, extra_unknown)
     audit.append(_event("calculate_cost", started, "Decimal arithmetic completed"))
 
-    building, building_evidence = _building_for_request(request, deps.snapshot_root)
+    if request.address is not None:
+        _stage(stage_callback, "housing")
+    building, building_evidence, building_source = await _building_for_request(
+        request,
+        deps,
+    )
     audit.append(AuditEvent(
         tool="load_building_snapshot",
         status="matched" if building.status == MatchStatus.MATCHED else "unavailable",
         duration_ms=0,
-        detail=building.snapshot_id,
+        detail=building_source,
     ))
 
     if used_extraction_fallback:
@@ -345,26 +356,52 @@ async def run_investigation(
     return report
 
 
-def _building_for_request(
+async def _building_for_request(
     request: InvestigationRequest,
-    root: Path,
-) -> tuple[BuildingReport, list[Evidence]]:
+    deps: InvestigationDependencies,
+) -> tuple[BuildingReport, list[Evidence], str]:
     if request.address is None:
-        return BuildingReport(status=MatchStatus.UNAVAILABLE, data_complete=False), []
+        return (
+            BuildingReport(status=MatchStatus.UNAVAILABLE, data_complete=False),
+            [],
+            "address unavailable; contract-only mode",
+        )
+    live_error: Exception | None = None
+    if request.mode == "live" and deps.live_hpd_lookup is not None:
+        try:
+            building, evidence = await asyncio.wait_for(
+                asyncio.to_thread(deps.live_hpd_lookup, request.address),
+                timeout=deps.hpd_timeout_seconds,
+            )
+            return building, evidence, "live NYC HPD Open Data query"
+        except Exception as exc:
+            live_error = exc
     address = " ".join(filter(None, (
         request.address.house_number,
         request.address.street,
         request.address.borough,
         request.address.zip_code,
     )))
-    summary = resolve_preset_address(address, root)
+    summary = resolve_preset_address(address, deps.snapshot_root)
     if summary.building_id is None:
+        status = MatchStatus.UNAVAILABLE if live_error is not None else MatchStatus.NOT_FOUND
+        detail = (
+            f"live HPD unavailable ({type(live_error).__name__}); no snapshot fallback"
+            if live_error is not None
+            else "no exact verified snapshot match"
+        )
         return BuildingReport(
-            status=MatchStatus.NOT_FOUND,
+            status=status,
             address=request.address,
             data_complete=False,
-        ), []
-    return load_building_report(summary.building_id, root)
+        ), [], detail
+    report, evidence = load_building_report(summary.building_id, deps.snapshot_root)
+    detail = (
+        f"live HPD unavailable ({type(live_error).__name__}); frozen snapshot fallback"
+        if live_error is not None
+        else f"frozen snapshot {summary.building_id}"
+    )
+    return report, evidence, detail
 
 
 def _authoritative_fallback_findings(

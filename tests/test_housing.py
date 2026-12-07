@@ -1,14 +1,19 @@
 import json
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 from rentguard.housing import (
+    BUILDINGS_DATASET,
+    COMPLAINTS_DATASET,
+    VIOLATIONS_DATASET,
     aggregate_snapshot,
     load_building_report,
     load_building_snapshot,
+    load_live_building_report,
     resolve_preset_address,
 )
-from rentguard.schemas import MatchStatus, SourceType
+from rentguard.schemas import AddressInput, MatchStatus, SourceType
 
 
 def fixture():
@@ -108,5 +113,106 @@ class FrozenPublicSnapshotTests(unittest.TestCase):
         self.assertFalse(report.data_complete)
         self.assertIsNone(report.complaint_count)
         self.assertEqual(evidence, [])
+
+
+class LiveHPDAdapterTests(unittest.TestCase):
+    def transport(self, dataset, params):
+        if dataset == BUILDINGS_DATASET:
+            return [{
+                'buildingid': '421713',
+                'boro': 'QUEENS',
+                'housenumber': '30-70',
+                'streetname': '34 STREET',
+                'zip': '11103',
+            }]
+        if dataset == COMPLAINTS_DATASET and '$group' not in params:
+            return [{'complaint_count': '12'}]
+        if dataset == COMPLAINTS_DATASET:
+            return [
+                {'major_category': 'HEAT/HOT WATER', 'complaint_count': '3'},
+                {'major_category': 'PLUMBING', 'complaint_count': '4'},
+            ]
+        if dataset == VIOLATIONS_DATASET:
+            return [
+                {'violationid': '1', 'class': 'B'},
+                {'violationid': '2', 'class': 'C'},
+                {'violationid': '2', 'class': 'C'},
+            ]
+        raise AssertionError(dataset)
+
+    def test_live_address_lookup_builds_cited_report(self):
+        report, evidence = load_live_building_report(
+            AddressInput(
+                house_number='30-70',
+                street='34 Street',
+                borough='Queens',
+                zip_code='11103',
+            ),
+            transport=self.transport,
+            as_of=date(2026, 12, 7),
+        )
+
+        self.assertEqual(report.status, MatchStatus.MATCHED)
+        self.assertEqual(report.building_id, '421713')
+        self.assertEqual(report.complaint_count, 12)
+        self.assertEqual(report.category_counts['heating_complaints'], 3)
+        self.assertEqual(report.open_violation_count, 2)
+        self.assertEqual(report.open_class_c_count, 1)
+        self.assertTrue(report.data_complete)
+        self.assertEqual(len(evidence), 3)
+        self.assertTrue(all(item.url is not None for item in evidence))
+        self.assertIn('do not by themselves prove', evidence[1].text)
+
+    def test_live_lookup_fails_closed_when_address_is_not_found(self):
+        report, evidence = load_live_building_report(
+            AddressInput(
+                house_number='1',
+                street='UNKNOWN STREET',
+                borough='Queens',
+                zip_code='11103',
+            ),
+            transport=lambda _dataset, _params: [],
+            as_of=date(2026, 12, 7),
+        )
+
+        self.assertEqual(report.status, MatchStatus.NOT_FOUND)
+        self.assertFalse(report.data_complete)
+        self.assertEqual(evidence, [])
+
+    def test_complaint_outage_preserves_live_violation_result(self):
+        def partial_transport(dataset, _params):
+            if dataset == BUILDINGS_DATASET:
+                return [{
+                    'buildingid': '421713',
+                    'boro': 'QUEENS',
+                    'housenumber': '30-70',
+                    'streetname': '34 STREET',
+                    'zip': '11103',
+                }]
+            if dataset == COMPLAINTS_DATASET:
+                raise TimeoutError('temporary Socrata outage')
+            if dataset == VIOLATIONS_DATASET:
+                return [
+                    {'violationid': '1', 'class': 'C'},
+                    {'violationid': '2', 'class': 'B'},
+                ]
+            raise AssertionError(dataset)
+
+        report, evidence = load_live_building_report(
+            AddressInput(
+                house_number='30-70', street='34 Street',
+                borough='Queens', zip_code='11103',
+            ),
+            transport=partial_transport,
+            as_of=date(2026, 12, 7),
+        )
+
+        self.assertEqual(report.status, MatchStatus.MATCHED)
+        self.assertIsNone(report.complaint_count)
+        self.assertEqual(report.open_violation_count, 2)
+        self.assertEqual(report.open_class_c_count, 1)
+        self.assertFalse(report.data_complete)
+        self.assertEqual(len(evidence), 2)
+        self.assertFalse(any('Complaints live API' in item.source_name for item in evidence))
 
 if __name__ == '__main__': unittest.main()
