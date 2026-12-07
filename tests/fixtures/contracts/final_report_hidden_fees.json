@@ -11,7 +11,9 @@
       {"name": "Utilities", "amount": null, "category": "unknown", "evidence_ids": ["lease-utilities"]}
     ],
     "clauses": [
-      {"name": "Monthly rent", "summary": "Base rent is due monthly.", "evidence_ids": ["lease-rent"]}
+      {"name": "Facility and pet fees", "summary": "The addendum adds a $75 facility fee and a $50 pet fee every month beyond the advertised base rent.", "evidence_ids": ["addendum-facility", "addendum-pet"]},
+      {"name": "Move-in fee", "summary": "A separate non-refundable $300 move-in fee is due at move-in.", "evidence_ids": ["addendum-move-in"]},
+      {"name": "Tenant-paid utilities", "summary": "The renter is responsible for utilities, but the lease does not state the amount or recent monthly cost.", "evidence_ids": ["lease-utilities"]}
     ],
     "unknown_fields": ["utilities_amount"],
     "conflicts": [],

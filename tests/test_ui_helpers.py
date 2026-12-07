@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from rentguard.documents import DocumentParseError
+from rentguard.fixtures import load_final_report
 from rentguard.schemas import (
     AuditEvent,
     BuildingReport,
@@ -13,9 +14,11 @@ from rentguard.schemas import (
 )
 from rentguard.ui import (
     _build_request,
+    clause_review_reason,
     clause_review_unavailable,
+    fee_rows,
     money,
-    rank_clauses,
+    review_assessment,
     review_error_message,
 )
 
@@ -26,31 +29,20 @@ def test_money_formatting() -> None:
 
 
 def test_build_request_without_optional_context() -> None:
-    request = _build_request(
-        "Hidden fees", "Hidden fees", 0, "", "", "", ""
-    )
+    request = _build_request("Hidden fees")
 
     assert request.preset == "hidden-fees"
-    assert request.preferences == ["Hidden fees"]
+    assert "full lease" in request.preferences[0].lower()
     assert request.budget is None
     assert request.address is None
 
 
-def test_build_request_with_budget_and_address() -> None:
-    request = _build_request(
-        "Building history",
-        "Heating and repairs",
-        3000,
-        "30-70",
-        "34 Street",
-        "Queens",
-        "11103",
-    )
+def test_build_request_maps_sample_without_extra_user_filters() -> None:
+    request = _build_request("Building history")
 
     assert request.preset == "building-check"
-    assert request.budget == Decimal("3000")
-    assert request.address is not None
-    assert request.address.zip_code == "11103"
+    assert request.budget is None
+    assert request.address is None
 
 
 def test_review_error_message_explains_scanned_pdf_recovery() -> None:
@@ -69,16 +61,29 @@ def test_review_error_message_hides_unexpected_service_details() -> None:
     assert "model service recovers" in message
 
 
-def test_rank_clauses_prioritizes_selected_concern() -> None:
-    clauses = [
-        LeaseClause(name="Renewal", summary="Renews monthly", evidence_ids=["lease-1"]),
-        LeaseClause(name="Late charge", summary="Adds a payment fee", evidence_ids=["lease-2"]),
-    ]
+def test_basic_fee_rows_preserve_unknown_amounts() -> None:
+    rows = fee_rows(load_final_report("hidden-fees"))
 
-    ranked = rank_clauses(clauses, "Hidden fees")
+    assert any(row["name"] == "Facility fee" and row["amount"] == "$75.00" for row in rows)
+    assert any(row["name"] == "Utilities" and row["amount"] == "Unknown" for row in rows)
 
-    assert ranked[0].name == "Late charge"
-    assert ranked[1].name == "Renewal"
+
+def test_clause_review_reason_explains_variable_cost() -> None:
+    tag, reason = clause_review_reason(LeaseClause(
+        name="Late fee",
+        summary="The tenant may be charged the lesser of $50 or 5%.",
+        evidence_ids=["lease-1"],
+    ))
+
+    assert tag == "cost concern"
+    assert "additional or variable cost" in reason
+
+
+def test_review_assessment_is_explainable_not_a_fairness_verdict() -> None:
+    assessment = review_assessment(load_final_report("hidden-fees"))
+
+    assert assessment["level"] == "Moderate review attention"
+    assert "unresolved amount" in assessment["summary"]
 
 
 def test_clause_review_unavailable_detects_cost_only_fallback() -> None:

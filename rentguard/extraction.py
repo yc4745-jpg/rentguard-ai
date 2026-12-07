@@ -30,6 +30,10 @@ gas, water, heat, internet, or utilities generally) but the amount is not stated
 create a fee with amount null, category monthly, and the supporting evidence ID.
 Never omit an obligation merely because its amount is unknown.
 Preserve conflicting candidates instead of choosing one without support.
+Extract up to eight material clauses a renter should review, especially variable
+or formula-based fees, utilities, renewal, termination, landlord access, repairs,
+penalties, waivers, liability shifts, amenity rules, and other obligations that are
+easy to miss. Summarize each neutrally and link the exact supporting evidence IDs.
 Do not make legal judgments or infer whether a lease is fair.
 """
 

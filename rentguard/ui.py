@@ -12,13 +12,7 @@ import streamlit as st
 from .documents import DocumentFile, DocumentParseError
 from .fixtures import run_investigation as run_fixture_investigation
 from .investigation import run_investigation as run_live_investigation
-from .schemas import (
-    AddressInput,
-    FinalReport,
-    InvestigationRequest,
-    LeaseClause,
-    MatchStatus,
-)
+from .schemas import FinalReport, InvestigationRequest, LeaseClause, MatchStatus
 
 
 PRESETS = {
@@ -28,14 +22,17 @@ PRESETS = {
 }
 
 STAGE_LABELS = {
-    "parse": "Reading your lease",
-    "extract": "Organizing rent, fees, and obligations",
-    "fallback": "The full review is taking longer — recovering the essentials",
-    "calculate": "Checking the supported costs",
-    "index": "Preparing clause-level evidence",
-    "review": "Investigator and Critic are reviewing the evidence (up to 60 seconds)",
-    "complete": "Your review is ready",
-    "partial": "Your review is ready with a few open items",
+    "parse": "Reading the lease document",
+    "extract": "Extracting rent, fees, utilities, and obligations",
+    "fallback": "Recovering essential facts from a slower document",
+    "calculate": "Calculating supported costs",
+    "index": "Retrieving relevant clauses and evidence",
+    "investigator": "Investigator is identifying concerns and hidden rules",
+    "critic": "Critic is checking every claim against the evidence",
+    "revision": "Revising an unsupported or unclear finding",
+    "finalize": "Preparing your renter-friendly report",
+    "complete": "Lease review complete",
+    "partial": "Lease review complete with open items",
 }
 
 logger = logging.getLogger(__name__)
@@ -103,7 +100,8 @@ div[data-baseweb="select"] *, div[data-baseweb="input"] *, [data-testid="stNumbe
 input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) !important; }
 [data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label, .st-key-rg-input-card label { color: #34423a !important; opacity: 1 !important; }
 [data-testid="stExpander"] { border: 1px solid var(--rg-line) !important; border-radius: 14px !important; background: rgba(255,255,255,.38); }
-[data-testid="stExpander"] summary, [data-testid="stExpander"] p { color: #34423a !important; }
+[data-testid="stExpander"] summary { background: #fffdf8 !important; }
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary *, [data-testid="stExpander"] p { color: #34423a !important; }
 .stButton > button[kind="primary"] { width: 100%; min-height: 3.2rem; border-radius: 999px !important; background: var(--rg-forest) !important; border-color: var(--rg-forest) !important; color: white !important; font-weight: 750 !important; box-shadow: 0 8px 20px rgba(40, 87, 71, .18); transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
 .stButton > button[kind="primary"] p, [data-testid="stFileUploaderDropzone"] button p, [data-testid="stFileUploaderDropzone"] button span { color: #fff !important; }
 .stButton > button[kind="primary"]:hover { transform: translateY(-1px); background: var(--rg-forest-dark) !important; box-shadow: 0 11px 25px rgba(40, 87, 71, .24); }
@@ -125,6 +123,17 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
 [data-testid="stMetricLabel"] { color: var(--rg-muted); }
 [data-testid="stMetricValue"] { color: var(--rg-ink); font-family: Georgia, serif; letter-spacing: -.035em; }
 .rg-unknowns { margin-top: .8rem; padding: .9rem 1rem; border-radius: 14px; background: var(--rg-clay-soft); color: #70412f; border-left: 3px solid var(--rg-clay); font-size: .88rem; }
+.rg-section-intro { max-width: 760px; color: var(--rg-muted); margin: -.2rem 0 1rem; }
+.rg-fact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: .9rem 0 1rem; }
+.rg-fact { background: var(--rg-card); border: 1px solid var(--rg-line); border-radius: 16px; padding: .95rem 1rem; }
+.rg-fact-label { color: var(--rg-muted); font-size: .72rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+.rg-fact-value { color: var(--rg-ink) !important; font-family: Georgia, serif; font-size: 1.45rem; margin-top: .18rem; }
+.rg-fee-list { border: 1px solid var(--rg-line); border-radius: 16px; overflow: hidden; background: var(--rg-card); }
+.rg-fee-row { display: grid; grid-template-columns: 1.5fr .8fr .8fr; gap: 1rem; padding: .8rem 1rem; border-bottom: 1px solid var(--rg-line); align-items: center; }
+.rg-fee-row:last-child { border-bottom: 0; }
+.rg-fee-name { color: var(--rg-ink) !important; font-weight: 700; }
+.rg-fee-meta { color: var(--rg-muted); font-size: .8rem; }
+.rg-fee-amount { color: var(--rg-ink) !important; font-weight: 750; text-align: right; }
 [class*="st-key-rg-finding-"] { background: var(--rg-card); border: 1px solid var(--rg-line); border-radius: 17px; padding: 1rem 1.1rem; margin-bottom: .7rem; }
 .rg-finding-meta { color: var(--rg-forest); text-transform: uppercase; letter-spacing: .09em; font-size: .7rem; font-weight: 800; }
 .rg-evidence-ref { color: var(--rg-muted); font-size: .76rem; }
@@ -133,6 +142,15 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
 [class*="st-key-rg-clause-"] { background: var(--rg-card); border: 1px solid var(--rg-line); border-radius: 17px; padding: 1rem 1.1rem; margin-bottom: .7rem; box-shadow: 0 6px 18px rgba(32, 47, 39, .035); }
 .rg-clause-meta { color: var(--rg-clay); text-transform: uppercase; letter-spacing: .09em; font-size: .68rem; font-weight: 800; }
 .rg-clause-title { color: var(--rg-ink) !important; font-family: Georgia, serif; font-size: 1.25rem; margin: .2rem 0 .35rem; }
+.rg-concern-reason { margin: .65rem 0; padding: .65rem .75rem; border-radius: 10px; background: var(--rg-clay-soft); color: #70412f; font-size: .84rem; }
+.rg-summary { border-radius: 20px; padding: 1.25rem 1.35rem; margin-top: .8rem; border: 1px solid var(--rg-line); background: linear-gradient(135deg, #eef4f0, #fffaf1); }
+.rg-summary-head { display: flex; justify-content: space-between; gap: 1rem; align-items: center; margin-bottom: .65rem; }
+.rg-summary-title { color: var(--rg-ink) !important; font-family: Georgia, serif; font-size: 1.4rem; }
+.rg-level { display: inline-flex; padding: .35rem .65rem; border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .04em; }
+.rg-level.lower { background: var(--rg-sage); color: var(--rg-forest-dark); }
+.rg-level.moderate { background: var(--rg-gold-soft); color: #6e5726; }
+.rg-level.high { background: var(--rg-clay-soft); color: #743d2a; }
+.rg-summary p { color: #435249 !important; margin: 0; }
 .rg-building-note { padding: .85rem 1rem; background: var(--rg-sage-soft); border-radius: 13px; color: #3f5449; font-size: .86rem; }
 .rg-question { display: grid; grid-template-columns: 30px 1fr; gap: .65rem; align-items: start; padding: .85rem 0; border-bottom: 1px solid var(--rg-line); }
 .rg-question:last-child { border-bottom: 0; }
@@ -146,6 +164,9 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
   .rg-hero h1 { font-size: 3.15rem; }
   .st-key-rg-input-card { padding: 1rem; border-radius: 19px; }
   .rg-report-title { font-size: 2.1rem; }
+  .rg-fact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rg-fee-row { grid-template-columns: 1fr auto; }
+  .rg-fee-meta { grid-column: 1 / -1; }
 }
 </style>
 """
@@ -172,39 +193,94 @@ def review_error_message(error: Exception) -> str:
     )
 
 
-_FOCUS_KEYWORDS = {
-    "Hidden fees": ("fee", "charge", "payment", "rent", "utility", "deposit", "late", "penalty"),
-    "Heating and repairs": ("heat", "repair", "maintenance", "damage", "utility", "habitability"),
-    "Lease terms": ("term", "renew", "terminat", "notice", "sublet", "assign", "access", "rule"),
-}
-
-
-def rank_clauses(clauses: list[LeaseClause], focus: str | None) -> list[LeaseClause]:
-    """Put clauses related to the renter's selected focus first, preserving ties."""
-    keywords = _FOCUS_KEYWORDS.get(focus or "", ())
-    if not keywords:
-        return list(clauses)
-    indexed = list(enumerate(clauses))
-    return [
-        clause
-        for _, clause in sorted(
-            indexed,
-            key=lambda item: (
-                -sum(
-                    keyword in f"{item[1].name} {item[1].summary}".casefold()
-                    for keyword in keywords
-                ),
-                item[0],
-            ),
-        )
-    ]
-
-
 def clause_review_unavailable(report: FinalReport) -> bool:
     return any(
         event.tool == "semantic_index" and event.status == "skipped"
         for event in report.audit_events
     )
+
+
+def lease_term(value: int | None) -> str:
+    if value is None:
+        return "Unknown"
+    return f"{value} month{'s' if value != 1 else ''}"
+
+
+def fee_rows(report: FinalReport) -> list[dict[str, str]]:
+    """Return display rows without converting unknown amounts into zero."""
+    rows: list[dict[str, str]] = []
+    for fee in report.profile.fees:
+        if (
+            fee.name.casefold() in {"rent", "base rent", "monthly rent"}
+            and fee.amount == report.profile.rent
+        ):
+            continue
+        timing = fee.category.value.replace("_", " ").title()
+        if fee.due_at_move_in is True:
+            timing += " · due at move-in"
+        rows.append({
+            "name": fee.name,
+            "amount": money(fee.amount),
+            "timing": timing,
+            "status": "Known" if fee.amount is not None else "Amount unclear",
+        })
+    return rows
+
+
+def clause_review_reason(clause: LeaseClause) -> tuple[str, str]:
+    text = f"{clause.name} {clause.summary}".casefold()
+    if any(word in text for word in ("waiver", "indemn", "liability", "not liable")):
+        return "review closely", "May shift responsibility or limit remedies available to the tenant."
+    if any(word in text for word in ("automatic renewal", "auto-renew", "termination", "terminate")):
+        return "review closely", "May affect how the lease renews or how the renter can leave."
+    if any(word in text for word in ("late fee", "penalty", "charge", "additional fee")):
+        return "cost concern", "May create an additional or variable cost beyond the headline rent."
+    if any(word in text for word in ("entry", "access", "inspection")):
+        return "review closely", "May affect notice and privacy expectations during the tenancy."
+    if any(word in text for word in ("repair", "maintenance", "damage", "habitability", "heat")):
+        return "responsibility", "May affect who must arrange or pay for repairs and essential services."
+    if any(word in text for word in ("utility", "electric", "gas", "water", "amenity")):
+        return "cost concern", "May add a cost whose amount or billing method needs confirmation."
+    return "important term", "Material lease language worth confirming before signing."
+
+
+def review_assessment(report: FinalReport) -> dict[str, str]:
+    """Produce a transparent attention level, not a legal fairness verdict."""
+    unknown_count = len(report.costs.unknown_fees)
+    conflict_count = len(report.profile.conflicts)
+    close_review_count = sum(
+        clause_review_reason(clause)[0] in {"review closely", "cost concern"}
+        for clause in report.profile.clauses
+    )
+    cost_only = clause_review_unavailable(report)
+    score = (
+        (3 if cost_only else 0)
+        + (2 if unknown_count else 0)
+        + (1 if unknown_count > 1 else 0)
+        + min(2, conflict_count * 2)
+    )
+    if close_review_count >= 2:
+        score += 1
+    if score >= 4:
+        level, tone = "High review attention", "high"
+    elif score >= 2:
+        level, tone = "Moderate review attention", "moderate"
+    else:
+        level, tone = "Lower review attention", "lower"
+
+    parts = [f"RentGuard identified {len(report.profile.clauses)} material lease term(s)"]
+    if unknown_count:
+        parts.append(f"{unknown_count} charge(s) with an unresolved amount")
+    if conflict_count:
+        parts.append(f"{conflict_count} conflicting field(s)")
+    summary = ", ".join(parts) + "."
+    if cost_only:
+        summary += " The deeper clause review did not finish, so this assessment is incomplete."
+    elif unknown_count or conflict_count or close_review_count:
+        summary += " Clarify the highlighted items with the landlord before signing."
+    else:
+        summary += " No major unresolved cost or conflict signal was found in the extracted fields."
+    return {"level": level, "tone": tone, "summary": summary}
 
 
 def _inject_theme() -> None:
@@ -239,7 +315,7 @@ def _render_status(report: FinalReport) -> None:
     tone = "complete" if complete else "partial"
     title = "Review complete" if complete else "Review complete, with open items"
     detail = (
-        "All supported cost and building fields were available in this review."
+        "All supported fields needed for this review were available."
         if complete
         else "Unknown means the lease did not provide enough evidence—not that the amount is zero."
     )
@@ -254,12 +330,12 @@ def _render_status(report: FinalReport) -> None:
     )
 
 
-def render_report(report: FinalReport, focus: str | None = None) -> None:
+def render_report(report: FinalReport) -> None:
     st.markdown('<div class="rg-divider"></div>', unsafe_allow_html=True)
     st.markdown('<div class="rg-report-kicker">Your lease review</div>', unsafe_allow_html=True)
-    st.markdown('<div class="rg-report-title">What deserves your attention</div>', unsafe_allow_html=True)
+    st.markdown('<div class="rg-report-title">Your lease, made clearer</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="rg-report-subtitle">Start with the money, then work through the open questions and supporting evidence.</div>',
+        '<div class="rg-report-subtitle">Start with the facts, review the terms that deserve attention, then use the overall assessment to plan your next questions.</div>',
         unsafe_allow_html=True,
     )
     _render_status(report)
@@ -292,19 +368,86 @@ def render_report(report: FinalReport, focus: str | None = None) -> None:
         mime="application/json",
     )
 
+    st.subheader("1 · Basic lease information")
+    st.markdown(
+        '<div class="rg-section-intro">The supported amounts and terms extracted directly from the lease. Unknown does not mean zero.</div>',
+        unsafe_allow_html=True,
+    )
+    facts = [
+        ("Monthly rent", money(report.profile.rent)),
+        ("Lease term", lease_term(report.profile.term_months)),
+        ("Security deposit", money(report.profile.deposit)),
+        ("Known monthly subtotal", money(report.costs.known_monthly_total)),
+        ("Known over lease", money(report.costs.known_term_total)),
+        ("Known at move-in", money(report.costs.known_move_in_cash)),
+    ]
+    st.markdown(
+        '<div class="rg-fact-grid">'
+        + "".join(
+            '<div class="rg-fact">'
+            f'<div class="rg-fact-label">{escape(label)}</div>'
+            f'<div class="rg-fact-value">{escape(value)}</div>'
+            '</div>'
+            for label, value in facts
+        )
+        + '</div>',
+        unsafe_allow_html=True,
+    )
+
+    rows = fee_rows(report)
+    if rows:
+        st.markdown("#### Fees, utilities, and amenities")
+        st.markdown(
+            '<div class="rg-fee-list">'
+            + "".join(
+                '<div class="rg-fee-row">'
+                f'<div><div class="rg-fee-name">{escape(row["name"])}</div>'
+                f'<div class="rg-fee-meta">{escape(row["timing"])} · {escape(row["status"])}</div></div>'
+                f'<div class="rg-fee-amount">{escape(row["amount"])}</div>'
+                '</div>'
+                for row in rows
+            )
+            + '</div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        st.caption("No additional fee, utility, or amenity amount was extracted.")
+
+    st.subheader("2 · Concerns and hidden rules")
+    st.markdown(
+        '<div class="rg-section-intro">Terms that may be costly, one-sided, unclear, or easy to miss. These are review signals—not legal conclusions.</div>',
+        unsafe_allow_html=True,
+    )
+
+    if report.costs.unknown_fees:
+        unknown_names = escape(", ".join(fee.name for fee in report.costs.unknown_fees))
+        st.markdown(
+            f'<div class="rg-unknowns"><strong>Amounts still unclear:</strong> {unknown_names}</div>',
+            unsafe_allow_html=True,
+        )
+
+    if report.profile.conflicts:
+        for conflict in report.profile.conflicts:
+            st.warning(
+                f"Conflicting {conflict.field.replace('_', ' ')}: "
+                + " versus ".join(conflict.candidates)
+            )
+
     if report.profile.clauses:
-        st.subheader("Terms that deserve a closer look")
-        if focus:
-            st.caption(f"Prioritized for your focus: {focus}. These are review points, not legal conclusions.")
         evidence_by_id = {item.id: item for item in report.evidence}
-        for index, clause in enumerate(rank_clauses(report.profile.clauses, focus)[:6]):
+        for index, clause in enumerate(report.profile.clauses[:8]):
+            tag, reason = clause_review_reason(clause)
             with st.container(key=f"rg-clause-{index}"):
                 st.markdown(
-                    '<div class="rg-clause-meta">Clause to review</div>'
+                    f'<div class="rg-clause-meta">{escape(tag)}</div>'
                     f'<div class="rg-clause-title">{escape(clause.name)}</div>',
                     unsafe_allow_html=True,
                 )
                 st.write(clause.summary)
+                st.markdown(
+                    f'<div class="rg-concern-reason"><strong>Why review it:</strong> {escape(reason)}</div>',
+                    unsafe_allow_html=True,
+                )
                 sources = [
                     f"{evidence_by_id[item_id].source_name} · {evidence_by_id[item_id].locator}"
                     for item_id in clause.evidence_ids
@@ -320,28 +463,7 @@ def render_report(report: FinalReport, focus: str | None = None) -> None:
             "and source evidence below before signing."
         )
 
-    if report.profile.conflicts:
-        st.subheader("Conflicting terms")
-        for conflict in report.profile.conflicts:
-            st.warning(
-                f"{conflict.field.replace('_', ' ').title()}: "
-                + " versus ".join(conflict.candidates)
-            )
-
-    st.subheader("The money at a glance")
-    first, second, third = st.columns(3)
-    first.metric("Known monthly", money(report.costs.known_monthly_total))
-    second.metric("Known over lease", money(report.costs.known_term_total))
-    third.metric("Known at move-in", money(report.costs.known_move_in_cash))
-    if report.costs.unknown_fees:
-        unknown_names = escape(", ".join(fee.name for fee in report.costs.unknown_fees))
-        st.markdown(
-            f'<div class="rg-unknowns"><strong>Still unclear:</strong> {unknown_names}</div>',
-            unsafe_allow_html=True,
-        )
-
     if report.findings:
-        st.subheader("What we found")
         for index, finding in enumerate(report.findings):
             with st.container(key=f"rg-finding-{index}"):
                 st.markdown(
@@ -357,26 +479,7 @@ def render_report(report: FinalReport, focus: str | None = None) -> None:
                     unsafe_allow_html=True,
                 )
 
-    if report.building is not None:
-        st.subheader("Building context")
-        building = report.building
-        if building.status == MatchStatus.UNAVAILABLE:
-            st.markdown(
-                '<div class="rg-building-note">Add a complete NYC address on your next run to check the saved HPD building snapshot.</div>',
-                unsafe_allow_html=True,
-            )
-        else:
-            one, two, three = st.columns(3)
-            one.metric("Complaints", building.complaint_count if building.complaint_count is not None else "Unknown")
-            two.metric("Open violations", building.open_violation_count if building.open_violation_count is not None else "Unknown")
-            three.metric("Class C open", building.open_class_c_count if building.open_class_c_count is not None else "Unknown")
-            snapshot = building.as_of.isoformat() if building.as_of else "date unavailable"
-            st.caption(
-                f"Building ID {building.building_id or 'unmatched'} · Snapshot as of {snapshot} · "
-                f"Match status: {building.status.value.replace('_', ' ')}"
-            )
-
-    st.subheader("Questions worth asking")
+    st.markdown("#### Questions worth asking")
     if report.questions:
         for index, question in enumerate(report.questions, start=1):
             st.markdown(
@@ -387,7 +490,36 @@ def render_report(report: FinalReport, focus: str | None = None) -> None:
     else:
         st.caption("No additional questions were generated for this review.")
 
-    st.subheader("Sources and review details")
+    if report.building is not None and report.building.status != MatchStatus.UNAVAILABLE:
+        st.markdown("#### Building context")
+        building = report.building
+        one, two, three = st.columns(3)
+        one.metric("Complaints", building.complaint_count if building.complaint_count is not None else "Unknown")
+        two.metric("Open violations", building.open_violation_count if building.open_violation_count is not None else "Unknown")
+        three.metric("Class C open", building.open_class_c_count if building.open_class_c_count is not None else "Unknown")
+        snapshot = building.as_of.isoformat() if building.as_of else "date unavailable"
+        st.caption(
+            f"Building ID {building.building_id or 'unmatched'} · Snapshot as of {snapshot} · "
+            f"Match status: {building.status.value.replace('_', ' ')}"
+        )
+
+    st.subheader("3 · Overall summary")
+    assessment = review_assessment(report)
+    st.markdown(
+        '<div class="rg-summary">'
+        '<div class="rg-summary-head">'
+        '<div class="rg-summary-title">Overall lease assessment</div>'
+        f'<div class="rg-level {escape(assessment["tone"])}">{escape(assessment["level"])}</div>'
+        '</div>'
+        f'<p>{escape(assessment["summary"])}</p>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+    st.caption(
+        "This attention level is an evidence-based review aid, not a legal opinion or a definitive fairness score."
+    )
+
+    st.subheader("Review details")
     with st.expander("Lease evidence"):
         for evidence in report.evidence:
             st.markdown(f"**{evidence.source_name} · {evidence.locator}**")
@@ -412,28 +544,10 @@ def render_report(report: FinalReport, focus: str | None = None) -> None:
     )
 
 
-def _build_request(
-    preset_label: str,
-    concern: str,
-    budget: int,
-    house_number: str,
-    street: str,
-    borough: str,
-    zip_code: str,
-) -> InvestigationRequest:
-    address = None
-    if house_number.strip() and street.strip() and borough.strip():
-        address = AddressInput(
-            house_number=house_number,
-            street=street,
-            borough=borough,
-            zip_code=zip_code or None,
-        )
+def _build_request(preset_label: str) -> InvestigationRequest:
     return InvestigationRequest(
         preset=PRESETS[preset_label],
-        address=address,
-        preferences=[concern],
-        budget=Decimal(budget) if budget else None,
+        preferences=["Review the full lease for costs, unclear obligations, and material terms."],
     )
 
 
@@ -462,63 +576,56 @@ def render_app() -> None:
             uploaded = st.file_uploader(
                 "Lease document",
                 type=["pdf", "txt"],
-                help="Text-based PDF or TXT, up to 200 MB.",
+                help="Text-based PDF or TXT, up to 20 MB.",
             )
             if uploaded is not None:
                 st.caption(f"Ready to review: {uploaded.name} · processed in memory")
         with right:
             preset_label = st.selectbox(
-                "Or try a sample",
+                "Or explore a sample",
                 list(PRESETS),
                 help="Samples are synthetic fixtures for the class demo.",
             )
-            concern = st.selectbox(
-                "What matters most?",
-                ["Hidden fees", "Heating and repairs", "Lease terms"],
-            )
-            budget = st.number_input(
-                "Monthly budget · optional",
-                min_value=0,
-                value=0,
-                step=100,
-                help="Used as context only; it does not change extracted lease facts.",
+            st.caption(
+                "Samples demonstrate hidden fees, building history, or conflicting lease evidence."
             )
 
-        with st.expander("Add an NYC building address · optional"):
-            first, second = st.columns(2)
-            house_number = first.text_input("House number", placeholder="30-70")
-            street = second.text_input("Street", placeholder="34 Street")
-            third, fourth = st.columns(2)
-            borough = third.text_input("Borough", placeholder="Queens")
-            zip_code = fourth.text_input("ZIP code", placeholder="11103")
-            st.caption("A complete address lets RentGuard match a saved HPD snapshot by building ID.")
-
-        run_clicked = st.button("Review this lease", type="primary")
+        run_clicked = st.button("Start lease review", type="primary")
         st.markdown(
             '<div class="rg-privacy">Your upload is processed for this review. Avoid uploading documents with unnecessary personal information. RentGuard is not legal advice.</div>',
             unsafe_allow_html=True,
         )
 
     if run_clicked:
-        request = _build_request(
-            preset_label,
-            concern,
-            budget,
-            house_number,
-            street,
-            borough,
-            zip_code,
-        )
+        request = _build_request(preset_label)
         st.session_state.pop("rentguard_report", None)
         try:
             if uploaded is None:
-                with st.spinner("Opening the sample review..."):
+                progress = st.status("Opening the sample review", expanded=True)
+                progress.write("✓ Loading the synthetic lease scenario")
+                with st.spinner("Validating the saved report..."):
                     report = asyncio.run(run_fixture_investigation(request))
+                progress.write("✓ Validating evidence links and calculated totals")
+                progress.update(label="Sample lease review ready", state="complete", expanded=True)
             else:
-                progress = st.status(STAGE_LABELS["parse"], expanded=True)
+                progress = st.status("Starting the lease review", expanded=True)
+                current_stage: str | None = None
+                step_number = 0
 
                 def update_stage(stage: str) -> None:
-                    progress.update(label=STAGE_LABELS.get(stage, stage), state="running")
+                    nonlocal current_stage, step_number
+                    if stage in {"complete", "partial"}:
+                        return
+                    if current_stage is not None and current_stage != stage:
+                        progress.write(f"✓ {STAGE_LABELS.get(current_stage, current_stage)}")
+                    if current_stage != stage:
+                        step_number += 1
+                        current_stage = stage
+                    progress.update(
+                        label=f"Step {step_number} · {STAGE_LABELS.get(stage, stage)}",
+                        state="running",
+                        expanded=True,
+                    )
 
                 try:
                     report = asyncio.run(run_live_investigation(
@@ -532,15 +639,16 @@ def render_app() -> None:
                 except Exception:
                     progress.update(label="We couldn't finish this review", state="error")
                     raise
+                if current_stage is not None:
+                    progress.write(f"✓ {STAGE_LABELS.get(current_stage, current_stage)}")
                 progress.update(
                     label=STAGE_LABELS[
                         "complete" if report.status.value == "complete" else "partial"
                     ],
                     state="complete",
-                    expanded=False,
+                    expanded=True,
                 )
             st.session_state["rentguard_report"] = report
-            st.session_state["rentguard_focus"] = concern
         except Exception as exc:
             if not isinstance(exc, DocumentParseError):
                 logger.exception("Lease review failed with %s", type(exc).__name__)
@@ -548,4 +656,4 @@ def render_app() -> None:
 
     saved_report = st.session_state.get("rentguard_report")
     if saved_report is not None:
-        render_report(saved_report, st.session_state.get("rentguard_focus"))
+        render_report(saved_report)
