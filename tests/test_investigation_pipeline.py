@@ -170,6 +170,7 @@ def test_unified_pipeline_runs_rag_cost_housing_critic_and_guardrails():
         "parse",
         "extract",
         "calculate",
+        "housing",
         "index",
         "investigator",
         "critic",

@@ -9,6 +9,7 @@ description = "Evidence-grounded pre-signing investigation agent for NYC renters
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 dependencies = [
+  "certifi>=2026.11.20",
   "google-genai>=3.7.0",
   "numpy>=1.26,<3",
   "pydantic>=2.10,<3",

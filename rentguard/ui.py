@@ -13,7 +13,13 @@ from .documents import DocumentFile, DocumentParseError
 from .fixtures import run_investigation as run_fixture_investigation
 from .followup import answer_followup
 from .investigation import run_investigation as run_live_investigation
-from .schemas import FinalReport, InvestigationRequest, LeaseClause, MatchStatus
+from .schemas import (
+    AddressInput,
+    FinalReport,
+    InvestigationRequest,
+    LeaseClause,
+    MatchStatus,
+)
 
 
 PRESETS = {
@@ -27,6 +33,7 @@ STAGE_LABELS = {
     "extract": "Extracting rent, fees, utilities, and obligations",
     "fallback": "Recovering essential facts from a slower document",
     "calculate": "Calculating supported costs",
+    "housing": "Checking live NYC HPD public records",
     "index": "Retrieving relevant clauses and evidence",
     "investigator": "Investigator is identifying concerns and hidden rules",
     "critic": "Critic is checking every claim against the evidence",
@@ -533,15 +540,42 @@ def render_report(report: FinalReport) -> None:
     if report.building is not None and report.building.status != MatchStatus.UNAVAILABLE:
         st.markdown("#### Building context")
         building = report.building
+        if building.status == MatchStatus.NOT_FOUND:
+            st.info(
+                "NYC HPD did not return an exact building match for this address. "
+                "Check the house number, official street name, borough, and ZIP code."
+            )
+        elif building.status == MatchStatus.AMBIGUOUS:
+            st.info(
+                "NYC HPD returned more than one building match. Refine the address before "
+                "using building-history counts."
+            )
         one, two, three = st.columns(3)
         one.metric("Complaints", building.complaint_count if building.complaint_count is not None else "Unknown")
         two.metric("Open violations", building.open_violation_count if building.open_violation_count is not None else "Unknown")
         three.metric("Class C open", building.open_class_c_count if building.open_class_c_count is not None else "Unknown")
         snapshot = building.as_of.isoformat() if building.as_of else "date unavailable"
-        st.caption(
-            f"Building ID {building.building_id or 'unmatched'} · Snapshot as of {snapshot} · "
-            f"Match status: {building.status.value.replace('_', ' ')}"
+        source = (
+            "Live NYC Open Data"
+            if (building.snapshot_id or "").startswith("live-hpd-")
+            else "Verified frozen HPD snapshot"
         )
+        date_label = "Checked" if source == "Live NYC Open Data" else "Snapshot as of"
+        st.caption(
+            f"Building ID {building.building_id or 'unmatched'} · {date_label} {snapshot} · "
+            f"Match status: {building.status.value.replace('_', ' ')} · {source}"
+        )
+        if building.status == MatchStatus.MATCHED:
+            st.caption(
+                "Complaints are public reports and do not by themselves prove a violation. "
+                "Open violations reflect HPD records at query time and are not a legal or "
+                "safety conclusion."
+            )
+            if source == "Live NYC Open Data" and not building.data_complete:
+                st.info(
+                    "Some NYC Open Data fields were temporarily unavailable. Available live "
+                    "values are shown above; unavailable values remain Unknown rather than 0."
+                )
 
     st.subheader("3 · Overall summary")
     assessment = review_assessment(report)
@@ -637,9 +671,35 @@ def render_followup_chat(report: FinalReport) -> None:
 
 
 def _build_request(preset_label: str) -> InvestigationRequest:
+    return _build_request_with_address(preset_label)
+
+
+def _build_request_with_address(
+    preset_label: str,
+    *,
+    house_number: str = "",
+    street: str = "",
+    borough: str = "",
+    zip_code: str = "",
+) -> InvestigationRequest:
+    parts = [house_number.strip(), street.strip(), borough.strip(), zip_code.strip()]
+    address = None
+    if any(parts):
+        if not all(parts):
+            raise ValueError(
+                "Enter the house number, street, borough, and ZIP code to check NYC HPD."
+            )
+        address = AddressInput(
+            house_number=parts[0],
+            street=parts[1],
+            borough=parts[2],
+            zip_code=parts[3],
+        )
     return InvestigationRequest(
         preset=PRESETS[preset_label],
         preferences=["Review the full lease for costs, unclear obligations, and material terms."],
+        address=address,
+        mode="live" if address is not None else "snapshot",
     )
 
 
@@ -719,6 +779,31 @@ def render_app() -> None:
                     "Samples demonstrate hidden fees, building history, or conflicting lease evidence."
                 )
 
+        with st.expander("Include NYC building history · optional"):
+            st.caption(
+                "Add the exact building address to check live NYC HPD complaints and "
+                "open violations. Apartment number is not needed."
+            )
+            one, two, three, four = st.columns([.7, 1.5, 1, .8])
+            with one:
+                house_number = st.text_input(
+                    "House number", placeholder="30-70", disabled=uploaded is None
+                )
+            with two:
+                street = st.text_input(
+                    "Street", placeholder="34 STREET", disabled=uploaded is None
+                )
+            with three:
+                borough = st.selectbox(
+                    "Borough",
+                    ["", "Manhattan", "Bronx", "Brooklyn", "Queens", "Staten Island"],
+                    disabled=uploaded is None,
+                )
+            with four:
+                zip_code = st.text_input(
+                    "ZIP code", placeholder="11103", max_chars=5,
+                    disabled=uploaded is None,
+                )
         run_clicked = st.button("Start lease review", type="primary")
         st.markdown(
             '<div class="rg-privacy">Your upload is processed for this review. Avoid uploading documents with unnecessary personal information. RentGuard is not legal advice.</div>',
@@ -726,10 +811,16 @@ def render_app() -> None:
         )
 
     if run_clicked:
-        request = _build_request(preset_label)
         st.session_state.pop("rentguard_report", None)
         st.session_state.pop("rentguard_chat", None)
         try:
+            request = _build_request_with_address(
+                preset_label,
+                house_number=house_number,
+                street=street,
+                borough=borough,
+                zip_code=zip_code,
+            )
             if uploaded is None:
                 progress = st.status("Opening the sample review", expanded=True)
                 progress.write("✓ Loading the synthetic lease scenario")

@@ -1,11 +1,11 @@
 # RentGuard AI
 
-RentGuard AI is a pre-signing evidence investigation agent for New York City renters. It extracts lease costs, checks a verified NYC HPD building snapshot, identifies conflicts across documents, and produces a cited report reviewed by an independent critic.
+RentGuard AI is a pre-signing evidence investigation agent for New York City renters. It extracts lease costs, checks live NYC HPD building records with a dated-snapshot fallback, identifies conflicts across documents, and produces a cited report reviewed by an independent critic.
 
 > Status: The app is deployed to Cloud Run with continuous deployment from `main`.
 > Built-in presets remain clearly labeled fixtures; a lease upload now enters the
-> unified parser -> Gemini extraction -> Semantic RAG -> deterministic cost -> HPD
-> snapshot -> Investigator -> Critic -> guardrail pipeline. Verified HPD snapshots,
+> unified parser -> Gemini extraction -> Semantic RAG -> deterministic cost -> live HPD
+> lookup -> Investigator -> Critic -> guardrail pipeline. Verified HPD snapshots,
 > shared contracts, provider adapters, CI, and a unified twelve-case offline suite
 > are implemented. A live multi-case Gemini Critic quality comparison remains.
 
@@ -25,14 +25,14 @@ The MVP will:
 - Extract rent, term, deposit, recurring fees, one-time fees, refundable charges, utilities, and relevant clauses into a typed Pydantic model.
 - Calculate known monthly cost, known non-refundable term cost, and known move-in cash with deterministic `Decimal` code.
 - Retrieve relevant lease clauses and a small curated official-policy corpus with semantic embeddings and cosine similarity.
-- Read dated snapshots for three real NYC buildings and keep complaints separate from violations.
+- Resolve an exact NYC address against live HPD Open Data, with dated snapshots for three buildings as a network-failure fallback; keep complaints separate from violations.
 - Let an Investigator agent choose focused retrieval or HPD tools based on the user's concern and conflicts in the evidence.
 - Run one independent Critic review and at most one bounded revision.
 - Apply deterministic guardrails before publishing factual findings.
 - Show evidence, source locators, unknowns, audit events, and follow-up questions in a single-page Streamlit app.
 - Run three grader examples without requiring the grader to provide an API key.
 
-The MVP will not include OCR, arbitrary live-address coverage, user accounts, long-term memory, multiple-building ranking, automatic legal conclusions, more than one Critic revision, or a production vector database. Live HPD access and multi-file upload are bonus features only.
+The MVP will not include OCR, user accounts, long-term memory, multiple-building ranking, automatic legal conclusions, more than one Critic revision, or a production vector database. Multi-file upload remains a bonus feature.
 
 The detailed implementation plan is available at [`output/pdf/RentGuard_AI_MVP_Implementation_Plan.pdf`](output/pdf/RentGuard_AI_MVP_Implementation_Plan.pdf).
 
@@ -43,7 +43,7 @@ PDF/TXT or preset
     -> deterministic document parsing and Evidence chunks
     -> structured lease extraction
     -> Decimal cost calculation
-    -> verified HPD snapshot lookup
+    -> exact-address live HPD lookup (dated snapshot fallback on network failure)
     -> Investigator chooses focused RAG/HPD tools
     -> candidate findings
     -> independent Critic pass/revise
@@ -91,7 +91,7 @@ Branch: `wenyu/housing-agent`
 
 Owns:
 
-- `rentguard/housing.py`: HPD metadata verification, snapshot loader, aggregation, and optional live API path.
+- `rentguard/housing.py`: exact-address HPD lookup, live complaint/violation aggregation, partial-source handling, and verified snapshot fallback.
 - `data/snapshots/`: three dated real-building snapshots plus query manifests.
 - `rentguard/agent.py`: Investigator tools and bounded tool loop.
 - `rentguard/critic.py`: independent evidence review and one bounded revision.
@@ -171,6 +171,7 @@ retrieve(query, corpus, top_k=5) -> list[Evidence]
 
 load_building_snapshot(snapshot_id) -> BuildingReport
 resolve_preset_address(address) -> BuildingReport
+load_live_building_report(address) -> (BuildingReport, list[Evidence])
 run_investigation(request, use_critic=True) -> FinalReport
 
 run_eval(case, agent_adapter) -> EvalResult
