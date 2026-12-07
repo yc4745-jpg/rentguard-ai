@@ -77,7 +77,8 @@ html, body, [class*="css"] {
 h1, h2, h3 { color: var(--rg-ink) !important; letter-spacing: -.025em; }
 h1, h2 { font-family: Georgia, "Times New Roman", serif !important; font-weight: 500 !important; }
 h2 { font-size: 2rem !important; margin-top: 1.1rem !important; }
-h3 { font-size: 1.05rem !important; }
+h3 { font-size: 1.5rem !important; font-weight: 650 !important; margin-top: 2.5rem !important; }
+h4 { font-size: 1.0625rem !important; font-weight: 650 !important; }
 p, label, [data-testid="stCaptionContainer"] { line-height: 1.55; }
 
 .rg-nav { display: flex; align-items: center; justify-content: space-between; padding: .35rem 0 1.4rem; border-bottom: 1px solid rgba(46, 62, 53, .13); }
@@ -139,7 +140,7 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
 .rg-fact-label { color: var(--rg-muted); font-size: .72rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
 .rg-fact-value { color: var(--rg-ink) !important; font-family: Georgia, serif; font-size: 1.45rem; margin-top: .18rem; }
 .rg-fee-list { border: 1px solid var(--rg-line); border-radius: 16px; overflow: hidden; background: var(--rg-card); }
-.rg-fee-row { display: grid; grid-template-columns: 1.5fr .8fr .8fr; gap: 1rem; padding: .8rem 1rem; border-bottom: 1px solid var(--rg-line); align-items: center; }
+.rg-fee-row { display: grid; grid-template-columns: 1fr auto; gap: 1rem; padding: .8rem 1rem; border-bottom: 1px solid var(--rg-line); align-items: center; }
 .rg-fee-row:last-child { border-bottom: 0; }
 .rg-fee-name { color: var(--rg-ink) !important; font-weight: 700; }
 .rg-fee-meta { color: var(--rg-muted); font-size: .8rem; }
@@ -189,14 +190,64 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
 .rg-explainer-card strong { color: var(--rg-ink) !important; display: block; margin-bottom: .35rem; }
 .rg-explainer-card span { color: var(--rg-muted); font-size: .84rem; line-height: 1.5; }
 
+/* One reading system across native Streamlit widgets and custom report HTML. */
+[data-testid="stMain"] { font-size: 16px; }
+[data-testid="stMarkdownContainer"] p, [data-testid="stWidgetLabel"] p,
+[data-testid="stExpander"] summary p { font-size: 1rem !important; line-height: 1.65; }
+[data-testid="stCaptionContainer"] p { font-size: .875rem !important; }
+[data-testid="stAppViewContainer"] { background: var(--rg-paper); }
+.rg-nav { padding-bottom: 1.2rem; }
+.rg-mark { border-radius: 5px; box-shadow: none; }
+.rg-hero { padding: 3rem 0 2.2rem; max-width: 850px; }
+.rg-hero h1 { font-size: clamp(2.5rem, 4.4vw, 3rem) !important; line-height: 1.13; max-width: 700px; }
+.rg-hero p { font-size: 1rem; max-width: 620px; }
+.st-key-rg-input-card { border-radius: 12px; padding: 1.6rem; box-shadow: 0 4px 18px rgba(41,53,47,.035); }
+.rg-card-heading h3 { font-size: 1.25rem !important; margin: 0 0 .4rem !important; }
+.rg-card-heading p { font-size: 1rem; }
+[data-testid="stFileUploaderDropzone"] { min-height: 150px; border-radius: 8px !important; }
+[data-testid="stExpander"] { border-radius: 6px !important; box-shadow: none !important; }
+[data-testid="stExpander"] summary { padding: .75rem 1rem; }
+[data-testid="stExpander"] summary:hover { background: var(--rg-sage-soft) !important; }
+[data-testid="stExpander"] summary p { font-weight: 550; }
+.rg-report-title { font-size: 2rem; line-height: 1.2; }
+.rg-report-subtitle, .rg-section-intro { font-size: 1rem; line-height: 1.65; }
+.rg-fact-grid { gap: 0; border-top: 1px solid var(--rg-line); border-bottom: 1px solid var(--rg-line); margin: 1.2rem 0 1.6rem; }
+.rg-fact { background: transparent; border: 0; border-radius: 0; padding: 1.15rem .9rem; }
+.rg-fact:nth-child(-n+3) { border-bottom: 1px solid var(--rg-line); }
+.rg-fact-label { font-size: .8125rem; letter-spacing: .025em; text-transform: none; font-weight: 500; }
+.rg-fact-value, [data-testid="stMetricValue"] { font-family: inherit; font-size: 1.375rem !important; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.rg-fee-list { border-radius: 6px; }
+.rg-fee-row { padding: 1rem; }
+.rg-fee-name { font-size: 1rem; font-weight: 550; }
+.rg-fee-meta, .rg-evidence-ref { font-size: .875rem; }
+.rg-status { border-radius: 6px; padding: .9rem 1rem; }
+.rg-unknowns { border-radius: 4px; margin-bottom: 1rem; }
+.rg-summary { border-radius: 6px; background: var(--rg-sage-soft); padding: 1.4rem; }
+.rg-summary-title { font-family: inherit; font-size: 1.125rem; font-weight: 600; }
+.rg-summary-head { flex-wrap: wrap; }
+.rg-level { font-size: .8125rem; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.st-key-rg-result-toolbar { border: 0; border-bottom: 1px solid var(--rg-line); border-radius: 0; padding: 1rem 0; box-shadow: none; background: transparent; }
+.rg-explainer { margin-top: 3rem; padding-top: 2rem; }
+.rg-explainer h2 { font-size: 1.75rem !important; }
+.rg-explainer-card { border: 0; border-radius: 0; padding: .5rem 1.5rem .5rem 0; background: transparent; }
+.rg-explainer-card span { font-size: .9375rem; }
+.st-key-rg-chat-launcher { width: 190px; }
+.st-key-rg-chat-launcher [data-testid="stPopover"] button,
+.st-key-rg-chat-launcher [data-testid="stPopoverButton"] { border-radius: 14px !important; background: var(--rg-forest-dark) !important; color: white !important; min-height: 54px; box-shadow: 0 6px 24px rgba(24,61,50,.18); }
+.st-key-rg-chat-launcher button p { color: white !important; }
+.rg-chat-welcome strong { font-family: inherit; font-size: 1.125rem; font-weight: 650; }
+.rg-chat-welcome span { font-size: .9375rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (max-width: 700px) {
   .block-container { padding: .8rem 1rem 3rem; }
   .rg-nav-note { display: none; }
   .rg-hero { padding: 2.7rem 0 1.8rem; }
-  .rg-hero h1 { font-size: 3.15rem; }
+  .rg-hero h1 { font-size: 2.25rem !important; }
   .st-key-rg-input-card { padding: 1rem; border-radius: 19px; }
   .rg-report-title { font-size: 2.1rem; }
   .rg-fact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rg-fact:nth-child(-n+3) { border-bottom: 0; }
+  .rg-fact:nth-child(-n+4) { border-bottom: 1px solid var(--rg-line); }
   .rg-fee-row { grid-template-columns: 1fr auto; }
   .rg-fee-meta { grid-column: 1 / -1; }
   .rg-explainer-grid { grid-template-columns: 1fr; }
@@ -343,15 +394,15 @@ def _render_header(*, result_mode: bool = False) -> None:
     hero = "" if result_mode else """
         <section class="rg-hero">
           <div class="rg-eyebrow">Lease review, before you sign</div>
-          <h1>Upload your lease. See what deserves attention.</h1>
-          <p>RentGuard organizes the costs, important terms, and open questions in one evidence-linked review.</p>
+          <h1>Know what you're signing.</h1>
+          <p>Your rent, the extra costs, and the terms worth a second look. Upload your lease to get started.</p>
         </section>
     """
     st.markdown(
         f"""
         <div class="rg-nav">
           <div class="rg-brand"><div class="rg-mark">RG</div><span>RentGuard</span></div>
-          <div class="rg-nav-note">A calmer way to read the fine print</div>
+          <div class="rg-nav-note">Before you sign.</div>
         </div>
         {hero}
         """,
@@ -363,13 +414,12 @@ def _render_explainer() -> None:
     st.markdown(
         """
         <section class="rg-explainer">
-          <div class="rg-eyebrow">How RentGuard helps</div>
-          <h2>Bring the fine print into focus.</h2>
-          <p class="rg-explainer-lead">A lease can hide meaningful costs and responsibilities in ordinary-looking language. RentGuard turns those pages into a review you can question and verify.</p>
+          <div class="rg-eyebrow">A closer look</div>
+          <h2>The details matter. We'll help you read them.</h2>
           <div class="rg-explainer-grid">
-            <div class="rg-explainer-card"><strong>Start with the facts</strong><span>See supported rent, deposits, recurring charges, utilities, and move-in costs without treating missing amounts as zero.</span></div>
-            <div class="rg-explainer-card"><strong>Notice what is easy to miss</strong><span>Surface unclear obligations, potentially one-sided terms, conflicts, and clauses worth confirming before signing.</span></div>
-            <div class="rg-explainer-card"><strong>Keep asking questions</strong><span>Ask about the reviewed lease and receive a concise answer grounded in the extracted report and source evidence.</span></div>
+            <div class="rg-explainer-card"><strong>01 / The cost of living here</strong><span>Rent is the starting point. See deposits, utilities, and additional charges together.</span></div>
+            <div class="rg-explainer-card"><strong>02 / The small print</strong><span>Take a closer look at renewal terms, responsibilities, and charges that need clarification.</span></div>
+            <div class="rg-explainer-card"><strong>03 / Your next question</strong><span>Ask about a specific term and follow the answer back to the document.</span></div>
           </div>
         </section>
         """,
@@ -399,7 +449,7 @@ def _render_status(report: FinalReport) -> None:
 
 def render_report(report: FinalReport) -> None:
     st.markdown('<div class="rg-report-kicker">Your lease review</div>', unsafe_allow_html=True)
-    st.markdown('<div class="rg-report-title">Your lease, made clearer</div>', unsafe_allow_html=True)
+    st.markdown('<div class="rg-report-title">The details of your lease</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="rg-report-subtitle">Start with the facts, review the terms that deserve attention, then use the overall assessment to plan your next questions.</div>',
         unsafe_allow_html=True,
@@ -535,7 +585,7 @@ def render_report(report: FinalReport) -> None:
         for finding in report.findings:
             kind = finding.kind.replace("_", " ").title()
             title = finding.claim if len(finding.claim) <= 88 else finding.claim[:85].rstrip() + "…"
-            with st.expander(f"Agent finding · {title}"):
+            with st.expander(f"Review note · {title}"):
                 st.markdown(
                     f'<div class="rg-finding-meta">{escape(kind)}</div>',
                     unsafe_allow_html=True,
@@ -642,7 +692,7 @@ def render_report(report: FinalReport) -> None:
 
 def render_followup_chat(report: FinalReport) -> None:
     with st.container(key="rg-chat-launcher"):
-        with st.popover("✦  Ask RentGuard about this lease"):
+        with st.popover("Ask RentGuard", icon=":material/chat_bubble_outline:"):
             st.markdown(
                 """
                 <div class="rg-chat-welcome">
