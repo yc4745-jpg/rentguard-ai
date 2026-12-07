@@ -766,8 +766,8 @@ def _build_request_with_address(
         if house_number and house_number.upper() != parsed_house.upper():
             raise AddressInputError(
                 "The house number conflicts with the full address entered in Street. "
-                "Use 410 + W 126TH ST, or leave House number blank and enter "
-                "410 W 126TH ST in Street."
+                "Enter the house number and street separately, or leave House number "
+                "blank and enter the full street address in Street."
             )
         house_number = house_number or parsed_house
         street = parsed_street
