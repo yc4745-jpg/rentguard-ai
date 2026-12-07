@@ -1,7 +1,6 @@
 # RentGuard UI Direction
 
-This is a design note for the later product-polish phase. It does not authorize UI changes
-before the real investigation workflow is connected and stable.
+This note records the visual system implemented after the investigation workflow became stable.
 
 ## Ownership
 
@@ -30,13 +29,23 @@ pressure. It should make evidence and uncertainty feel more important than the m
 - Maintain accessibility: readable contrast, keyboard navigation, descriptive labels, and a
   responsive layout that still works on a laptop during the class demo.
 
-## Later design process
+## Implemented direction
 
-1. Collect a small reference set from tenant guides, contract-review tools, and editorial reports.
-2. Choose a visual direction as a team before changing Streamlit styles.
-3. Design the result hierarchy around the three grader tasks, starting with Hidden Fees.
-4. Implement one polished vertical slice and review it with real content at normal laptop size.
-5. Apply the approved system to Building Check, Evidence Conflict, loading, partial-data, and
-   error states.
-6. Run a final “generic AI look” review and remove elements that do not serve renter decisions.
+- Warm paper, deep forest, sage, and restrained clay replace Streamlit's default dashboard look.
+- Editorial serif headlines pair with a neutral interface typeface to feel calm and trustworthy.
+- The workflow is one focused surface: upload or sample, optional context, then the report.
+- Results lead with supported costs, clearly separate unknowns from zero, and keep evidence and
+  technical audit details available without making them the first thing a renter must parse.
+- Desktop and 390-pixel mobile layouts were visually checked in both the input and report flows.
+
+## Reference patterns
+
+- StreetEasy and Zumper informed the distinction between headline rent and fees that may not be
+  included in that number.
+- Apartments.com informed the fast scanning of price and property context, without copying its
+  dense marketplace layout.
+- NYC HPD informed the tenant-first language and separation of lease, deposit, repairs, and other
+  rights-oriented concerns.
+- LeaseChat, LeaseCheck, and LeaseLenses informed the upload-to-report flow, plain-English
+  questions, evidence visibility, and clear not-legal-advice boundary.
 
