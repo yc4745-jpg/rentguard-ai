@@ -21,6 +21,7 @@ from rentguard.ui import (
     money,
     review_assessment,
     review_error_message,
+    uploaded_document_files,
 )
 import pytest
 
@@ -28,6 +29,24 @@ import pytest
 def test_money_formatting() -> None:
     assert money(Decimal("2925")) == "$2,925.00"
     assert money(None) == "Unknown"
+
+
+def test_uploaded_documents_treat_first_as_lease_and_rest_as_addenda() -> None:
+    class Upload:
+        def __init__(self, name: str, content: bytes) -> None:
+            self.name = name
+            self._content = content
+
+        def getvalue(self) -> bytes:
+            return self._content
+
+    files = uploaded_document_files([
+        Upload("lease.pdf", b"lease"),
+        Upload("pet-addendum.pdf", b"addendum"),
+    ])
+
+    assert files[0].source_type.value == "lease"
+    assert files[1].source_type.value == "addendum"
 
 
 def test_build_request_without_optional_context() -> None:
@@ -144,6 +163,16 @@ def test_clause_review_reason_explains_variable_cost() -> None:
 
     assert tag == "cost concern"
     assert "additional or variable cost" in reason
+
+
+def test_clause_review_reason_marks_general_fees_as_cost_concern() -> None:
+    tag, _ = clause_review_reason(LeaseClause(
+        name="Facility and pet fees",
+        summary="Both fees recur throughout the lease.",
+        evidence_ids=["lease-1"],
+    ))
+
+    assert tag == "cost concern"
 
 
 def test_review_assessment_is_explainable_not_a_fairness_verdict() -> None:
