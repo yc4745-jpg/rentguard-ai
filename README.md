@@ -369,7 +369,7 @@ export EMBEDDING_LOCATION="us-central1"
 export EMBEDDING_DIMENSIONS="768"
 export EXTRACTION_TIMEOUT_SECONDS="35"
 export FALLBACK_EXTRACTION_TIMEOUT_SECONDS="15"
-export AGENT_TIMEOUT_SECONDS="45"
+export AGENT_TIMEOUT_SECONDS="60"
 ```
 
 `GeminiExtractionProvider` uses Vertex AI Gemini structured output to return a Pydantic
@@ -386,7 +386,9 @@ If it times out, a smaller cost-only extraction gets 15 seconds and can still re
 rent, term, deposit, fees, unknown utilities, Decimal totals, and HPD data as a partial
 report; Semantic RAG and Critic review are skipped in that fallback path. If both
 extractions time out, the report is explicitly incomplete. Investigator/Critic review
-has a separate 45-second limit and falls back to deterministic Decimal/HPD findings.
+has a separate 60-second limit and falls back to deterministic Decimal/HPD findings
+plus field-specific questions generated from unresolved rent, deposit, utilities,
+fees, timing, and conflicts.
 
 The default generation model is the GA `gemini-3.8-flash`. Extraction uses `LOW` thinking,
 the future Investigator uses `MEDIUM`, and the future Critic uses `HIGH`; this gives each call

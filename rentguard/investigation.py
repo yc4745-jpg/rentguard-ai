@@ -60,7 +60,7 @@ class InvestigationDependencies:
     snapshot_root: Path = HPD_ROOT
     extraction_timeout_seconds: float = 35.0
     fallback_extraction_timeout_seconds: float = 15.0
-    agent_timeout_seconds: float = 45.0
+    agent_timeout_seconds: float = 60.0
 
 
 def production_dependencies() -> InvestigationDependencies:
@@ -277,9 +277,7 @@ async def run_investigation(
 
     findings, questions = _published_output(agent_result["findings"])
     if agent_timed_out:
-        questions.append(
-            "The model review timed out; retry if you need a Critic-reviewed narrative."
-        )
+        questions.extend(_fallback_questions(profile, costs, building))
     usage = _usage(deps, index)
     status = (
         ReportStatus.COMPLETE
@@ -382,6 +380,64 @@ def _authoritative_fallback_findings(
             item["building_id"] = housing.get("building_id")
         findings.append(item)
     return findings
+
+
+def _fallback_questions(
+    profile: LeaseProfile,
+    costs: CostBreakdown,
+    building: BuildingReport,
+) -> list[str]:
+    """Create bounded, deterministic questions when the model review times out."""
+    questions: list[str] = []
+    field_questions = {
+        "rent": "What is the exact monthly rent, and when is the first payment due?",
+        "deposit": "What security deposit amount is required, and when must it be paid?",
+        "term_months": "What is the initial lease term and renewal period?",
+        "rent_due_at_move_in": "Is the first month's rent due at signing or at move-in?",
+        "deposit_due_at_move_in": "Is the security deposit due at signing or at move-in?",
+        "fixed_monthly_throughout_term": (
+            "Does the monthly payment stay fixed for the full lease term?"
+        ),
+    }
+    unknown_fields = set(profile.unknown_fields)
+    for field in profile.unknown_fields:
+        if field == "rent_due_at_move_in" and "rent" in unknown_fields:
+            continue
+        if field == "deposit_due_at_move_in" and "deposit" in unknown_fields:
+            continue
+        question = field_questions.get(field)
+        if question:
+            questions.append(question)
+
+    for fee in costs.unknown_fees:
+        if fee.name.casefold() in {"base rent", "rent", "security deposit", "deposit"}:
+            continue
+        questions.append(
+            f"What is the amount and payment timing for {fee.name}?"
+        )
+
+    for conflict in profile.conflicts:
+        questions.append(
+            f"Which stated value controls for {conflict.field}: "
+            + " or ".join(conflict.candidates)
+            + "?"
+        )
+
+    if costs.monthly_is_partial and not questions:
+        questions.append(
+            "Which recurring charges or utilities are missing from the known monthly subtotal?"
+        )
+    if costs.term_is_partial:
+        questions.append("Does the payment schedule change during the lease term?")
+    if costs.move_in_is_partial:
+        questions.append("Which charges are due at signing or move-in?")
+    if not building.data_complete and building.status != MatchStatus.UNAVAILABLE:
+        questions.append("Can the building address be confirmed before relying on its history?")
+    if not questions:
+        questions.append(
+            "Which renewal, termination, and additional-fee clauses should be confirmed before signing?"
+        )
+    return list(dict.fromkeys(questions))[:6]
 
 
 def _stage(callback: Callable[[str], None] | None, stage: str) -> None:
