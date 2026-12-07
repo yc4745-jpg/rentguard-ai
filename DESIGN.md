@@ -6,13 +6,8 @@ As someone looking to rent a room or apartment in New York City, I want to under
 
 ## Design
 
-RentGuard is a single-page Streamlit application on Google Cloud Run. The user uploads one text-based PDF or TXT lease or selects a built-in example, then enters an address and concern. Files are processed in memory and are not stored after the session. The application also reads official tenant resources and dated NYC HPD building snapshots, but does not write to an external system.
-
-The parser turns the lease into evidence chunks with page locations. A structured-output model extracts rent, term, deposit, fees, utilities, and clauses into a Pydantic schema. Missing information stays null, and conflicting values are preserved. A deterministic Decimal tool calculates monthly cost, non-refundable term cost, and move-in cash. Semantic RAG retrieves relevant lease clauses and official tenant guidance.
-
-The system has two logical agents. The Investigator receives the lease profile, costs, building report, user concern, and evidence. It chooses focused lease retrieval, policy retrieval, or HPD tools, then produces findings with evidence IDs and questions needing confirmation. The Critic is a separate model call with different instructions. It checks each finding against the evidence and returns pass or revise, unsupported claims, and follow-up checks. The Investigator may revise once to limit latency and cost.
-
-Before publication, deterministic guardrails confirm that evidence IDs exist, amounts match the cost tool, HPD totals match the snapshot, and tool limits were followed. Unsupported findings are removed or marked uncertain. The report displays costs, building history, conflicts, unknowns, sources, and an audit trail. Logs contain tool names, status, latency, and token usage, but not hidden reasoning or private lease text.
+After the user uploads the lease, RentGuard will calculate the rental cost and search for the corresponding HPD record through the standardized address. Investigator can analyze the tenant's problems based on the existing information and conduct further searches if necessary.
+And then the Critic will check whether the conclusion is supported by sufficient evidence and put forward revision suggestions. The investigator can be adjusted based on feedback. Afterwards, the system will delete the content that lacks sufficient evidence to support it in accordance with the rules and finally display the report to the user through Streamlit.
 
 ## Evaluation
 
@@ -35,3 +30,5 @@ Token cost: In one completed Cloud Run, which includes lease extraction, investi
 If RentGuard were used at scale, we would monitor successful report completion, p50 and p95 latency, model and tool error rates, partial-data responses, and cost per investigation. Quality metrics would include evidence-validation failures, unsupported claims blocked by guardrails, exact amount accuracy, and the percentage of reports revised by the Critic. We would also track which tools fail most often and whether users finish the investigation after receiving a result. Private lease text would not be included in analytics or logs.
 
 ## Risks
+
+What I'm most worried about is that when the system can't find the address, tenants will think that this building has no record of violations. So I did two offline tests. If the address cannot be found, the system will display that the data is unavailable. If the number of violations is unknown, the system cannot directly fill in 0. When the address matching fails, the number of violations will be left blank and the report will be incomplete. I have checked the code, but I haven't tested this process in the deployed system yet. We have only tested whether the Critic can correct the monthly rental amount and have not yet tested the situation where address matching fails.
