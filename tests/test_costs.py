@@ -72,6 +72,26 @@ class CostTests(unittest.TestCase):
         self.assertIsNone(result.known_move_in_cash)
         self.assertTrue(result.move_in_is_partial)
 
+    def test_unknown_move_in_obligation_does_not_render_zero_subtotal(self):
+        result = calculate_cost(CostProfile(12, (
+            line("Late fee", "one_time_fee", "5", "lease", due=False),
+            line("Base rent", "rent", None, "lease"),
+            line("Security deposit", "refundable_charge", None, "lease"),
+        )))
+        self.assertIsNone(result.known_move_in_cash)
+        self.assertTrue(result.move_in_is_partial)
+
+    def test_explicit_zero_or_fully_resolved_not_due_can_render_zero(self):
+        explicit_zero = calculate_cost(CostProfile(12, (
+            line("Move-in fee", "one_time_fee", "0", "lease", due=True),
+        )))
+        self.assertEqual(explicit_zero.known_move_in_cash, Decimal("0.00"))
+
+        nothing_due = calculate_cost(CostProfile(12, (
+            line("Late fee", "one_time_fee", "5", "lease", due=False),
+        )))
+        self.assertEqual(nothing_due.known_move_in_cash, Decimal("0.00"))
+
     def test_unverified_or_variable_monthly_schedule_blocks_term_total(self):
         for fixed in (None, False):
             with self.subTest(fixed=fixed):
@@ -157,6 +177,20 @@ class CostTests(unittest.TestCase):
         self.assertEqual(report.known_monthly_total, Decimal("2875.00"))
         self.assertFalse(report.complete)
         self.assertEqual(report.unknown_fees[0].evidence_ids, ["utilities"])
+
+    def test_unknown_adapter_fee_suppresses_ambiguous_zero_move_in(self):
+        profile = CostProfile(12, (
+            line("Late fee", "one_time_fee", "5", "late", due=False),
+        ))
+        unknown = [FeeItem(
+            name="Security deposit",
+            amount=None,
+            category=FeeCategory.UNKNOWN,
+            evidence_ids=["deposit"],
+        )]
+        report = to_cost_breakdown(calculate_cost(profile), unknown)
+        self.assertIsNone(report.known_move_in_cash)
+        self.assertTrue(report.move_in_is_partial)
 
 
 if __name__ == "__main__":

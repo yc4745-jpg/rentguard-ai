@@ -282,6 +282,8 @@ uv run python -m evals.live_runner \
 They passed 4/4 cases and 40/40 frozen checks. Two Critic calls timed out and used the
 authoritative fallback; the report in `docs/public_form_eval_2026-12-06.md` also records
 a post-run `$0.00` move-in subtotal ambiguity that was not part of the frozen score.
+The calculator now renders that case as `Unknown`, while the saved original remains an
+unchanged audit artifact.
 
 ## Delivery timeline
 

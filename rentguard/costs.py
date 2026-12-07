@@ -176,9 +176,19 @@ def calculate_cost(profile: CostProfile) -> CalculatedCosts:
     )
 
     explicitly_due = [line for line in counted if line.due_at_move_in is True]
-    timing_known = any(line.due_at_move_in is not None for line in counted)
-    move_in_value = (sum((line.amount for line in explicitly_due), Decimal("0.00"))
-                     if timing_known else None)
+    all_move_in_obligations_resolved = (
+        bool(counted)
+        and not unresolved
+        and all(line.due_at_move_in is not None for line in counted)
+    )
+    if explicitly_due:
+        move_in_value = sum((line.amount for line in explicitly_due), Decimal("0.00"))
+    elif all_move_in_obligations_resolved:
+        # Every identified charge is explicitly not due at move-in.
+        move_in_value = Decimal("0.00")
+    else:
+        # A zero lower bound is too easy to misread as "nothing is due."
+        move_in_value = None
     move_in_partial = move_in_value is None or any(line.due_at_move_in is None for line in counted) or bool(unresolved)
 
     return CalculatedCosts(
@@ -300,10 +310,18 @@ def to_cost_breakdown(
         assumptions.append("Displayed amounts are known subtotals, not complete obligations.")
     assumptions.append("Move-in cash includes only charges explicitly due at move-in.")
 
+    move_in_cash = result.known_move_in_cash
+    if (
+        move_in_cash == Decimal("0.00")
+        and has_extra_unknown
+        and not any(line.due_at_move_in is True for line in result.counted_lines)
+    ):
+        move_in_cash = None
+
     return CostBreakdown(
         known_monthly_total=result.known_monthly_cost,
         known_term_total=result.known_nonrefundable_term_cost,
-        known_move_in_cash=result.known_move_in_cash,
+        known_move_in_cash=move_in_cash,
         recurring_fees=recurring,
         one_time_fees=one_time,
         refundable_fees=refundable,
