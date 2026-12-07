@@ -17,3 +17,7 @@ token usage, and run date separately.
 HUD model leases after the move-in cash and Critic-timeout fixes. It intentionally
 preserves a failed extraction case; see `docs/prelaunch_hud_regression_2026-12-06.md`
 for the launch decision.
+
+`post_fallback_regression_2026-12-06/` is the clean live rerun on deployed commit
+`715f6b8`: both HUD cases and all 22 frozen checks passed. See
+`docs/post_fallback_regression_2026-12-06.md` for the final controlled-demo decision.
