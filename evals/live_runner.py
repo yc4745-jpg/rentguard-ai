@@ -139,7 +139,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--run-label")
     parser.add_argument(
         "--evaluation-kind",
-        choices=("holdout", "regression"),
+        choices=("holdout", "regression", "public_form"),
         default="holdout",
     )
     return parser.parse_args()

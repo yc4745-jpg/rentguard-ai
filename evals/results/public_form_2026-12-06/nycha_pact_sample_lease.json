@@ -1,0 +1,460 @@
+{
+  "profile": {
+    "rent": null,
+    "rent_evidence_ids": [
+      "doc1-b5353220a8-p3",
+      "doc1-b5353220a8-p4"
+    ],
+    "rent_due_at_move_in": null,
+    "term_months": 12,
+    "deposit": null,
+    "deposit_evidence_ids": [
+      "doc1-b5353220a8-p8"
+    ],
+    "deposit_due_at_move_in": null,
+    "fixed_monthly_throughout_term": false,
+    "fees": [
+      {
+        "name": "Utilities",
+        "amount": null,
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-b5353220a8-p6",
+          "doc1-b5353220a8-p7"
+        ],
+        "due_at_move_in": null
+      }
+    ],
+    "clauses": [
+      {
+        "name": "MONTHLY RENT TO THE PACT PARTNER",
+        "summary": "Monthly contract rent is set in accordance with HUD PBV/Section 8 requirements, with tenant paying an adjusted gross income-based portion (generally 30%) due on the first day of each month.",
+        "evidence_ids": [
+          "doc1-b5353220a8-p3",
+          "doc1-b5353220a8-p4"
+        ]
+      },
+      {
+        "name": "ADDED CHARGES",
+        "summary": "Tenant may be charged for damages beyond normal wear and tear, extra services for rule violations, appliance permissions, utilities, lost/damaged equipment, and dishonored checks, collectible on the first day of the second month after the charge is made.",
+        "evidence_ids": [
+          "doc1-b5353220a8-p6",
+          "doc1-b5353220a8-p7"
+        ]
+      },
+      {
+        "name": "SECURITY DEPOSIT",
+        "summary": "For existing tenants at conversion, prior deposits transfer with no added security required; for new tenants, security deposit is limited to the lesser of one month of tenant's portion of rent or contract rent, held in an interest-bearing account and returned within 14 days of vacating less allowable deductions.",
+        "evidence_ids": [
+          "doc1-b5353220a8-p8"
+        ]
+      },
+      {
+        "name": "SUBLETTING/ASSIGNMENT",
+        "summary": "Tenant is prohibited from assigning or subletting the premises or allowing unauthorized persons to occupy.",
+        "evidence_ids": [
+          "doc1-b5353220a8-p8"
+        ]
+      },
+      {
+        "name": "ACCESS",
+        "summary": "Landlord/management may enter for inspections, repairs, or showing with at least 2 days' reasonable advance notice, or at any time without notice in emergencies.",
+        "evidence_ids": [
+          "doc1-b5353220a8-p8"
+        ]
+      },
+      {
+        "name": "TERMINATION NOTIFICATION AND GRIEVANCE PROCESS; GOOD CAUSE",
+        "summary": "Provides required termination notice periods (up to 30 days for health/safety/crime, at least 30 days for nonpayment or other cause), informal hearing grievance rights, and limits termination or nonrenewal strictly to good cause.",
+        "evidence_ids": [
+          "doc1-b5353220a8-p9",
+          "doc1-b5353220a8-p10",
+          "doc1-b5353220a8-p11",
+          "doc1-b5353220a8-p12"
+        ]
+      },
+      {
+        "name": "LEGAL FEES",
+        "summary": "Neither party is entitled to repayment of legal fees and/or court costs incurred in enforcing rights under the lease.",
+        "evidence_ids": [
+          "doc1-b5353220a8-p12"
+        ]
+      },
+      {
+        "name": "PETS",
+        "summary": "Permits one dog or cat under 25 pounds (with specific breed restrictions) or reasonable small pets, subject to NYCHA pet fee limits and registration; assistance animals must be registered.",
+        "evidence_ids": [
+          "doc1-b5353220a8-p12",
+          "doc1-b5353220a8-p13"
+        ]
+      },
+      {
+        "name": "AUTOMATIC RENEWAL",
+        "summary": "Lease commences for a 12-month term and automatically renews for successive terms subject to good cause termination rules.",
+        "evidence_ids": [
+          "doc1-b5353220a8-p16"
+        ]
+      },
+      {
+        "name": "SMOKE-FREE POLICY",
+        "summary": "Prohibits smoking tobacco and marijuana in restricted areas, including premises and within 25 feet of development buildings.",
+        "evidence_ids": [
+          "doc1-b5353220a8-p18",
+          "doc1-b5353220a8-p19"
+        ]
+      }
+    ],
+    "unknown_fields": [
+      "rent",
+      "deposit",
+      "rent_due_at_move_in",
+      "deposit_due_at_move_in"
+    ],
+    "conflicts": [],
+    "evidence_ids": [
+      "doc1-b5353220a8-p1",
+      "doc1-b5353220a8-p2",
+      "doc1-b5353220a8-p3",
+      "doc1-b5353220a8-p4",
+      "doc1-b5353220a8-p5",
+      "doc1-b5353220a8-p6",
+      "doc1-b5353220a8-p7",
+      "doc1-b5353220a8-p8",
+      "doc1-b5353220a8-p9",
+      "doc1-b5353220a8-p10",
+      "doc1-b5353220a8-p11",
+      "doc1-b5353220a8-p12",
+      "doc1-b5353220a8-p13",
+      "doc1-b5353220a8-p14",
+      "doc1-b5353220a8-p15",
+      "doc1-b5353220a8-p16",
+      "doc1-b5353220a8-p17",
+      "doc1-b5353220a8-p18",
+      "doc1-b5353220a8-p19",
+      "doc1-b5353220a8-p20",
+      "doc1-b5353220a8-p21"
+    ]
+  },
+  "costs": {
+    "known_monthly_total": null,
+    "known_term_total": null,
+    "known_move_in_cash": null,
+    "recurring_fees": [],
+    "one_time_fees": [],
+    "refundable_fees": [],
+    "unknown_fees": [
+      {
+        "name": "Base rent",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-b5353220a8-p3",
+          "doc1-b5353220a8-p4"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Utilities",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-b5353220a8-p6",
+          "doc1-b5353220a8-p7"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Security deposit",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-b5353220a8-p8"
+        ],
+        "due_at_move_in": null
+      }
+    ],
+    "complete": false,
+    "monthly_is_partial": true,
+    "term_is_partial": true,
+    "move_in_is_partial": true,
+    "assumptions": [
+      "Unresolved Base rent: unknown_amount.",
+      "Unresolved Utilities: unknown_amount.",
+      "Unresolved Security deposit: unknown_amount.",
+      "Term total unavailable: missing_or_conflicting_rent.",
+      "Displayed amounts are known subtotals, not complete obligations.",
+      "Move-in cash includes only charges explicitly due at move-in."
+    ],
+    "evidence_ids": [
+      "doc1-b5353220a8-p3",
+      "doc1-b5353220a8-p4",
+      "doc1-b5353220a8-p6",
+      "doc1-b5353220a8-p7",
+      "doc1-b5353220a8-p8"
+    ]
+  },
+  "building": {
+    "status": "unavailable",
+    "address": null,
+    "building_id": null,
+    "snapshot_id": null,
+    "as_of": null,
+    "window_start": null,
+    "complaint_count": null,
+    "open_violation_count": null,
+    "open_class_c_count": null,
+    "category_counts": {},
+    "data_complete": false,
+    "evidence_ids": []
+  },
+  "findings": [],
+  "questions": [
+    "What added charges and fee amounts are specified in the schedule posted in the Management Office or under the House Rules?",
+    "What are the installation and monthly service charges for appliances under the Appliance Agreement?",
+    "Which utility charges will the tenant be responsible for paying?",
+    "What pet fees are charged under the House Rules?"
+  ],
+  "evidence": [
+    {
+      "id": "doc1-b5353220a8-p1",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 1",
+      "text": "NEW YORK CITY HOUSING AUTHORITY\nPACT LEASE COVER LETTER\nEnclosed is a sample of the PACT lease that NYCHA residents will sign before their development converts to the \nProject-Based Section 8 program through PACT. This is a sample PACT lease; residents should not sign it.  \nThis PACT lease was developed by NYCHA and has been informed by the residents, advocates and other \nstakeholders. It has also been reviewed by Legal Aid Society, an independent legal services organization. The \nLegal Aid Society operates a PACT hotline that residents can call if they have questions about their lease. This \nlease cannot be changed without NYCHA’s approval.  \nIn coordination with NYCHA, PACT partners will reach out to residents to schedule a lease-signing. Per \nfederal regulations, all existing public housing households automatically qualify for Project-Based Section \n8 housing and are offered this lease. Federal regulations also preserve a range of other resident rights and \nprotections. By signing this new lease, residents ensure that their apartment will remain affordable to their \nhousehold; residents will not have to pay any additional fees, charges, or utility expenses that are greater than \nwhat they currently pay; and authorized relatives will have succession rights to the apartment. This lease will \nautomatically renew and cannot be terminated without good cause. To learn more about resident rights and \nprotections under the PACT program, you can visit NYCHA’s PACT website: on.nyc.gov/nycha-pact.\nIn addition to the lease itself, there are riders and notices that all residents will also need to sign. Some of \nthese riders are required by local or state law. Other riders are required by NYCHA or the U.S. Department of \nHousing and Urban Development (HUD), and these can be viewed on NYCHA’s website: on.nyc.gov/nycha-pact.  \nResidents should not wait to ask questions about their new PACT lease and should use the following resources \nto learn more and ask questions:  \n• Residents can attend an upcoming meeting hosted by the PACT partner to explain the lease-signing \nprocess and answer any questions you might have. \n• Residents can call a free legal services hotline provided by the Legal Aid Society. This line is \ndedicated to residents converting through the NYCHA PACT program. \nSAMPLE PACT Resident Lease – Revised June 2025\nPlease call 212-298-3450 to reach the Legal Aid Society.\n  \nREMINDER: This is a sample PACT lease. Please do not sign it.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p2",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 2",
+      "text": "RESIDENTIAL APARTMENT LEASE – [DEVELOPMENT] \nPERMANENT AFFORDABILITY COMMITMENT TOGETHER (PACT) LEASE \n \nPACT Partner and Tenant make this apartment lease agreement (“Lease”) as follows: \nPACT Partner Name:   \nPACT Partner Address for Notices:   \n  \nPACT Property Manager Name:   \nPACT Property Manager’s Address:   \n  \nDevelopment:   \nAddress of “Leased Premises” (including Apt No.):   \n  \nTenant’s Name (person/people signing lease):   \nSection 8 Case Number:   \n“Effective Date” of Lease: ____________, 20__ or the date of the PBV HAP Contract (as defined \nbelow) for the Development, whichever is later.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p3",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 3",
+      "text": "1 \n1. INTRODUCTION: This is the Lease between the PACT Partner and Tenant for the \nLeased Premises that will be effective upon the Effective Date. Riders to the lease and any notices \nwill be provided to the Tenant.  In addition, the PACT Partner will provide Tenant the house rules \nestablished for the Development (“House Rules”). \n2. MONTHLY RENT TO THE PACT PARTNER:   \nThe monthly “Contract Rent” to the PACT Partner is determined by the New York City Housing \nAuthority (“NYCHA”) in accordance with the U.S. Department of Housing and Urban \nDevelopment (“HUD”) requirements for a tenancy under the Section 8 Voucher program.  \nOne of the three options below will be checked by the PACT Partner prior to Tenant signing the \nLease: \n__  (A) Unit on Section 8 Project-Based Housing Assistance Payment (“HAP”) Contract. See \nSubparagraph 2.a. \n__  (B) Unit not on Section 8 Project-Based HAP Contract because Tenant is currently a non-\nSection 8 over-income tenant.  See Subparagraph 2.b. \n__  (C) Unit not on Section 8 Project-Based HAP Contract because Tenant is a Section 8 Tenant-\nBased participant.  See PACT Residential Lease Rider (Tenant-Based Section 8 \nParticipants). \nThe PACT Partner, in consideration of the rent herein paid and Tenant’s undertaking to comply \nwith the Tenant’s obligations in this Lease and with all of the rules and regulations of the PACT \nPartner, hereby leases to the Tenant and the Tenant hereby rents from the PACT Partner the Leased \nPremises for the Term specified above.   \na. ONLY IF 2(A) IS CHECKED: Unit on Project-Based HAP Contract.   \nEach month the PACT Partner and/or the PACT Property Manager will credit a housing \nassistance payment received from NYCHA, if any (the “monthly housing assistance \npayment”), against the monthly Contract Rent.  The amount of the monthly housing \nassistance payment will be determined by NYCHA in accordance with HUD requirements \nfor a tenancy under the Section 8 Project-Based Voucher (“PBV”) program and NYCHA’s \nimplementation of the Rental Assistance Demonstration (“RAD”) program as implemented \nby Notice H 2019-09 PIH 2019-23 (September 5, 2019), as it may be amended from time \nto time (the “RAD Notice”).   \nThe remaining portion of the Contract Rent is the Tenant’s portion of the rent. You as Tenant \nare responsible for paying to the PACT Partner this “Tenant’s portion of the rent” which \nis an amount that is equal to thirty (30%) percent of your adjusted gross income as \ndetermined by NYCHA, exclusive of any allowance for tenant-paid utilities, if applicable \nas further set forth in accordance with HUD PBV requirements. If you were a NYCHA \npublic housing tenant residing at the Development, and if, at the initial conversion of the \nDevelopment to project-based Section 8, your portion of the rent as calculated, represents \nan increase over what you paid for rent as a public housing resident because you were paying",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p4",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 4",
+      "text": "2 \nless than thirty (30%) percent of your adjusted gross income, and such increase is more than \nthe greater of ten (10%) percent of what you were paying or twenty-five ($25.00) dollars, \nas determined by NYCHA, such increase will be phased-in over a 5-year period.  Such \nphased-in increase will be calculated by NYCHA in accordance with the requirements set \nforth in the RAD Notice.   \nThe Contract Rent is the sum of the monthly housing assistance payment plus Tenant’s \nportion of the rent. The Tenant’s portion of the rent is due and payable at the address above \nor at a location designated by the PACT Partner and/or the PACT Property Manager in \nwriting on the first day of each month or at such other day each month as the PACT \nPartner and/or the PACT Property Manager may decide. Notice from the PACT \nPartner and/or the PACT Property Manager to Tenant that rent is due is not required. The \nrent must be paid in full without deductions. The Tenant shall tender Tenant’s portion of \nthe rent by check or money order or as otherwise accepted by the PACT Partner and/or the \nPACT Property Manager (which may include rent paid directly to the PACT Partner on the \nTenant’s behalf by public assistance, and will be accepted in accordance with the public \nassistance payment schedule). \nTENANT’S PORTION OF THE RENT: The initial Tenant’s portion of the rent shall \nbe $___________________. \nMonthly Housing Assistance Payment: The initial monthly housing assistance payment \nshall be $__________________. \nContract Rent for Apartment: The initial contract rent shall be $__________. \nb. ONLY IF 2(B) IS CHECKED: Unit not on Project-Based HAP Contract.   \ni. At Initial Conversion: If at initial conversion, you are a NYCHA non-public \nhousing over-income (“NPHOI”) tenant at the Leased Premises who has signed the \nNYCHA NPHOI lease, then you will continue to be a NPHOI tenant,  you will not convert \nto project-based Section 8, you are not on the project-based Section 8 HAP contract, and \nyou will pay the Contract Rent Amount shown below. \nii. After Initial Conversion – New Admission: If you became a Tenant after \nthe initial conversion and the Leased Premises was terminated from the Project-Based HAP \nbecause your tenant’s portion of the rent exceeds the Contract Rent as determined pursuant \nto the PBV program (the monthly housing assistance payment is equal to $0 for at least \n180 days), then you will pay the Contract Rent Amount shown below. \nThe Contract Rent Amount is due and payable at the address above or at a location \ndesignated by the PACT Partner and/or the PACT Property Manager in writing on the first \nday of each month or at such other day each month as the PACT Partner and/or the \nPACT Property Manager may decide. Notice from the PACT Partner and/or the PACT \nProperty Manager to Tenant that rent is due is not required. The rent must be paid in full \nwithout deductions. The Tenant shall tender Tenant’s portion of the rent by check or money \norder or as otherwise accepted by the PACT Partner and/or the PACT Property Manager \n(which may include rent paid directly to the PACT Partner on the Tenant’s behalf by public",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p5",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 5",
+      "text": "3 \nassistance, and will be accepted in accordance with the public assistance payment \nschedule). \nCONTRACT RENT FOR APARTMENT: The initial contract rent shall be \n$__________. \niii. HUD Zero HAP Rent Cap Policy: HUD requires that, for residents in place \nat the time of conversion, if the Tenant portion of the rent is equal to or above the Gross \nRent (as defined in the RAD Notice) at any time during the tenancy, the Tenant shall pay \nan alternate rent to the PACT Partner as set forth in HUD’s RAD Notice that is the lower \nof (i) the Tenant’s total tenant payment less any applicable utility allowance, or (ii) the zero \nHAP Rent Cap, 110% of the applicable FMR less any applicable utility allowance. HUD \nalso requires that, after the Tenant has paid the Zero-HAP Rent Cap for a period of 180 \ndays, the Tenant shall be removed from the HAP Contract and the Tenant’s participation \nin the PBV program ends. If at any time while the Tenant is still residing at the PACT \ndevelopment and notifies the PACT Partner and/or the PACT Property Manager that they \nbelieve they are eligible for the PBV program, the Tenant agrees to complete all \ndocumentation necessary to apply for assistance under the PBV program. \n3. USE AND OCCUPANCY OF LEASED PREMISES: \na. The Leased Premises shall be the Tenant's only residence and except as otherwise \npermitted herein shall be used solely as a residence for the Tenant and the members of the Tenant's \nhousehold (i.e., those members that were authorized members of the public housing household at \nthe time of conversion or named in the signed application for Section 8 after conversion) who \nremain in continuous occupancy since the inception of the tenancy, since birth or adoption, or \nsince authorization by the PACT Partner and/or the PACT Property Manager and NYCHA. The \nmembers of the Tenant’s household as authorized by the PACT Partner and/or the PACT Property \nManager and NYCHA are listed below. The Tenant shall obtain the prior written consent of the \nPACT Partner or PACT Property Manager, or their designee and NYCHA, before allowing any \nperson to reside in the Leased Premises.  \nThe Tenant and the members of the Tenant’s household listed below shall have the right to \nexclusive use and occupancy of the Leased Premises: \nName: Relation to Tenant: \n  \n  \n  \n  \n  \n \nb. The Tenant shall use the Leased Premises as a residential dwelling for the Tenant \nand the Tenant’s household as identified in sub-paragraph a under this Paragraph 3, or",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p6",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 6",
+      "text": "4 \nsubsequently authorized by the PACT Partner and/or the PACT Property Manager and NYCHA, \nand shall not use the Leased Premises or permit its use for any other purpose, except that the Tenant \nand authorized members of the Tenant’s household may engage in legal profitmaking activities \nincidental to the primary use of the Leased Premises as a residence for Tenant and authorized \nmembers of the Tenant’s household.     \nc. NYCHA’s HCV Administrative Plan, as may be updated from time to time, applies \nwith respect to, among other things, occupancy and succession policies. \n4. ADDED CHARGES: Tenant may be required to pay other charges and fees to the PACT \nPartner under the terms of this Lease and the House Rules. These other charges and fees are called \n“added charges” and are: \na. In the event of damage to the Leased Premises or to fixtures beyond normal wear \nand tear, or in the event misuse of equipment results in additional maintenance costs, the Tenant \nshall pay the cost of labor and material for repair and for additional maintenance as set forth in a \nschedule to be posted by the PACT Partner and/or the PACT Property Manager pursuant to \nParagraph 5 of this Lease. The Tenant shall also pay according to such schedule for damage to the \ncommon areas committed by any member of the Tenant’s household. In the event that the damage \nis incapable of appraisal in advance, the Tenant agrees to pay the cost of labor and material actually \nexpended for such repair. The Tenant may also be charged for consumption of excess utilities, \nconsumed in performance of such repairs. \nb. The Tenant shall pay as damages such reasonable charge or fee as is imposed by \nthe PACT Partner and/or the PACT Property Manager for extra services required by reason of any \nviolation by the Tenant or any member of the Tenant’s household of the House Rules. \nc. The Tenant shall pay reasonable charges for the repair of damages to the PACT \nPartner owned appliances, other than for ordinary wear and tear, or to the Development, including \ndamages to Development buildings, facilities or common areas, caused by the Tenant or the \nTenant’s household or guests. \nd. In addition to the foregoing charges, the Tenant shall pay (i) such charges as may \nbe hereafter imposed for additional services provided by the PACT Partner and/or the PACT \nProperty Manager at the Tenant’s request, (ii) any installation and/or monthly service charge \nestablished by the PACT Partner and/or the PACT Property Manager in order to grant permission \nto the Tenant to install or use appliances enumerated in Paragraph 24 hereof (if applicable; see \nalso Rider l: Appliance Agreement), (iii) charges imposed by the PACT Partner and/or the PACT \nProperty Manager for the provision of utilities , (iv) the cost of replacing equipment lost by the \nTenant or damaged beyond ordinary wear and tear, and (v) such charges as may be hereafter \nimposed by the PACT Partner and/or the PACT Property Manager regarding dishonored checks.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p7",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 7",
+      "text": "5 \ne. The following utilities are the responsibility of the PACT Partner, except as \notherwise noted below (boxes to be checked by the PACT Partner before signing).  \nTenant is responsible for: \n ☐ Heat ☐ Hot water ☐ Gas ☐ Electricity ☐ Other \n \nf. Except in the case of a written agreement between the PACT Partner or the PACT \nProperty Manager and Tenant which may provide otherwise, any charge assessed under the above \nsub-paragraphs under this Paragraph 4 shall become due and collectible on the first day of the \nsecond month following the month in which said charge is made. If not paid, the added charges \nset forth in this Paragraph 4 shall be collectible in any court having jurisdiction thereof. \n5. CHANGES TO LEASE, POLICIES, RULES AND REGULATIONS AND \nPOSTING OF POLICIES, RULES AND REGULATIONS:   \na. The PACT Partner and/or the PACT Property Manager may not modify this Lease \nwithout the prior written consent of NYCHA. The PACT Partner and/or the PACT Property \nManager shall give at least 30 days’ prior written notice to the Tenant of any proposed \nmodification. Such notice shall set forth the proposed modification and the reason therefor, \nindicate that the proposed modification is subject to NYCHA’s prior written consent, and shall \nprovide the Tenant an opportunity to present written comments (which notice and any comments \nshall be provided by the PACT Partner and/or the PACT Property Manager to NYCHA). Such \nnotice shall be provided in the same manner set forth in sub-paragraph b of this paragraph 5. \nb. Schedules of added charges for services, equipment, repairs and utilities, rules and \nregulations, policies, House Rules and all items specifically herein required to be posted shall be \npublicly posted in a conspicuous manner in the Management Office and in a prominent location in \neach building, and shall be furnished to the Tenant on request. The PACT Partner and/or the PACT \nProperty Manager may not modify such schedules, policies, rules and regulations without the prior \nwritten consent of NYCHA. The PACT Partner and/or the PACT Property Manager shall give at \nleast 30 days’ prior written notice to the Tenant of any proposed modification. Such notice shall \nset forth the proposed modification and the reason therefor, indicate that the proposed modification \nis subject to NYCHA’s prior written consent, and shall provide the Tenant an opportunity to \npresent written comments (which notice and any comments shall be provided by the PACT Partner \nand/or the PACT Property Manager to NYCHA). A copy of such notice of any such proposed \nmodification shall be \ni. delivered directly or mailed to the Tenant; or \nii. posted in at least 3 conspicuous places within the building in which the \nLeased Premises are located, as well as in a conspicuous place in the Management Office.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p8",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 8",
+      "text": "6 \n6. SECURITY DEPOSIT: \na. At Initial Conversion: The balance of any security deposit currently held by \nNYCHA for Tenant shall be transferred to the PACT Partner and Tenant will not be required to \npay any additional security, even if Tenant transfers to another unit at this Development.   \nb. After Initial Conversion: If you are a new Tenant, any required security deposit is \nlimited to the lesser of (i) one month of the Tenant’s portion of the rent in the amount of $ \n____________, and (ii) the Contract Rent.  \nc. If required by law, the amount held as the security deposit will be held in an account \nbearing interest at the banking institution’s prevailing rate. An annual payment of accrued interest \nwill be made by the banking institution to the Tenant, less 1% interest of the security on deposit, \nto be tendered by the banking institution to the PACT Partner. The PACT Partner may use or apply \nall or any part of the deposit as may be required to pay for damage to the Leased Premises during \nthe term of this Lease. If Tenant carries out all of Tenant’s obligations under this Lease, and if the \nLeased Premises is returned to the PACT Partner at the expiration of the lease term in the same \ncondition as when rented by Tenant, ordinary wear and tear excepted, Tenant’s security deposit \nwill be returned in full to Tenant, with accrued interest thereon, within fourteen (14) days of Tenant \nvacating. Tenant shall not use the security deposit to pay the last month’s rent of the Lease term. \nThe PACT Partner may use the security deposit in full or in part, if necessary, as may be permitted \nby law. \n7. SUBLETTING/ASSIGNMENT: Tenant shall neither assign the Leased Premises in \nwhole or in part nor sublet the Leased Premises, nor permit anyone not specifically indicated in \nthis Lease to occupy the Leased Premises. A sublet or assignment shall constitute a breach of a \nsubstantial obligation of this Lease. \n8. PACT PARTNER’S INABILITY TO PROVIDE SERVICE: If the PACT Partner is \nunable to provide certain services as a result of circumstances which are not the fault of the PACT \nPartner, Tenant’s obligations under this Lease, including the obligation to pay rent, shall remain \nin effect, except as otherwise permitted by law.  \n9. ACCESS: The PACT Partner and/or the PACT Property Manager, upon reasonable \nadvance notice to the Tenant, shall be permitted to enter the Leased Premises during reasonable \nhours for the purposes of performing routine inspections and maintenance, making improvements \nor repairs, or for showing the Leased Premises for re-leasing or to prospective mortgagees. A \nwritten statement specifying the purpose of the PACT Partner’s or the PACT Property Manager’s \nentry, delivered to Leased Premises at least two (2) days before such entry, shall be considered \nreasonable advance notice.  If the Tenant fails to permit such entry to the Leased Premises after \nsuch notice has been given, the PACT Partner and/or the PACT Property Manager may enter the \nLeased Premises at any time thereafter without further notification.  The PACT Partner and/or the \nPACT Property Manager may enter the Leased Premises at any time without prior notice to Tenant \nwhen there is reasonable cause to believe an emergency exists. Failure by Tenant to provide access \nto the PACT Partner and/or the PACT Property Manager upon reasonable advance notice after a \nreasonable number of attempts (with a minimum of two attempts) is a breach of a substantial \nobligation of this Lease.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p9",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 9",
+      "text": "7 \n10. ALTERNATIVE ACCOMMODATIONS: In the event that the Leased Premises is \ndamaged to the extent that conditions are created which are hazardous to life, health, or safety of \nthe occupants, the PACT Partner shall offer standard alternative accommodations, if available, in \ncircumstances where necessary repairs cannot be made within a reasonable time. \n11. FIRE AND CASUALTY DAMAGE: Tenant is required to advise the PACT Partner \nimmediately in the event of fire or other casualty which renders the Leased Premises partially or \nwholly unfit for occupancy. The PACT Partner shall repair the Leased Premises as soon as possible \nsubject to any delays due to adjustment of insurance claims or any cause not under the PACT \nPartner’s control.  \n12. TENANT DEFAULT: In the event Tenant does not comply with any of the obligations \nof this Lease, creates a nuisance, engages in conduct detrimental to the safety of other tenants, \nintentionally damages the property, or is disturbing to other tenants, the PACT Partner may \nterminate the tenancy and Lease in accordance with the termination and grievance procedures set \nforth in Paragraph 13 herein. Any demand for rent must be made in writing. \n13. TERMINATION NOTIFICATION AND GRIEVANCE PROCESS; GOOD \nCAUSE: \na. Termination Notification. The below provision is excerpted from HUD’s RAD \nNotice (as amended by H-2025-01/PIH-2025-3, Rev 4-C, as may be updated from time to \ntime) and is re-stated here in full to apply these same protections to all PACT residents: HUD is \nincorporating additional termination notification requirements to comply with section 6 of the \nUnited States Housing Act of 1937 (as may be amended, the “Act”) for public housing projects \nthat convert to assistance under RAD and to non-RAD PBV units located at the Development. In \naddition to the regulations at 24 CFR § 983.257, related to the PACT Partner termination of \ntenancy and eviction, the termination procedure for RAD and non-RAD conversions to PBV will \nrequire adequate written notice of termination of the Lease to Tenants which shall be:  \ni. A reasonable period of time, but not to exceed 30 days:  \n(A) If the health or safety of other tenants, the PACT Partner’s employees, \nor persons residing in the immediate vicinity of the Leased Premises is \nthreatened; or \n(B) In the event of any drug-related or violent criminal activity or any felony \nconviction;  \nii. At least 30 days in the case of nonpayment of rent; and  \niii. At least 30 days in any other case, except that if a State or local law provides \nfor a shorter period of time, such shorter period shall apply.  \nb. Grievance Process. The below provision is excerpted from the RAD Notice as both \nmay be amended, where HUD incorporated additional procedural rights to comply with the \nrequirements of section 6 of the Consolidated and Further Continuing Appropriations Act of 2012 \n(Public Law 112-55).",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p10",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 10",
+      "text": "8 \nFor issues related to subsidy assistance and termination of such assistance, PBV program rules \nrequire the public housing agency as contract administrator to provide an opportunity for an \ninformal hearing, as outlined in 24 CFR § 982.555. RAD will specify alternative requirements for \n24 CFR § 982.555(b) in part, which outlines when informal hearings are not required, and require \nthat:  \ni. In addition to reasons that require an opportunity for an informal hearing \ngiven in 24 CFR § 982.555(a)(1)(i)-(v), an opportunity for an informal hearing must be \ngiven to the Tenant for any dispute that the Tenant may have with respect to a PACT \nPartner action in accordance with the Tenant’s Lease or the contract administrator in \naccordance with RAD or Non-RAD PBV requirements that adversely affect the Tenant’s \nrights, obligations, welfare, or status.  \n• For any hearing required under 24 CFR § 982.555(a)(1)(i)-(v) (which relates to \nsubsidy assistance under Section 8), NYCHA, as the contract administrator, will \nperform the hearing, as is the current standard in the program. The hearing officer \nmust be selected in accordance with 24 CFR §982.555(e)(4)(i). \n• For any additional hearings for Tenant to grieve the PACT Partner actions that \nadversely affect Tenant’s rights, obligations, welfare or status under Tenant’s \nLease, the PACT Partner will perform the hearing.  \nii. There is no right to an informal hearing for class grievances or to disputes \nbetween residents not involving the PACT Partner, PACT Property Manager or NYCHA.  \niii. The PACT Partner gives the Tenant notice of Tenant’s ability to request an \ninformal hearing as outlined in 24 CFR § 982.555(c)(1) for informal hearings that will \naddress circumstances that fall outside of the scope of 24 CFR § 982.555(a)(1)(i)-(v).  \niv. The PACT Partner must provide opportunity for an informal hearing before \nan eviction.  \nc. Good Cause.  The below provision is HUD’s “Good Cause Termination” provision \nfrom the Section 8 PBV tenancy addendum and is re-stated here in full to apply these same \nprotections to all PACT residents: \nThe PACT Partner cannot terminate this Lease or refuse to renew this Lease except for good cause: \ni. Good cause grounds for termination or nonrenewal of the lease include: \n(A) Serious or repeated violation of the Lease; \n(B) Violation of Federal, State, or local law that imposes obligations on \nthe Tenant in connection with the occupancy or use of the Leased Premises and the \nDevelopment; \n(C) Criminal activity or alcohol abuse (as provided in sub-paragraph ii \nbelow); or",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p11",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 11",
+      "text": "9 \n(D) Other good cause (as provided in sub-paragraph iii below). \nii. Criminal Activity or Alcohol Abuse: \n(A) The PACT Partner may terminate the tenancy during the term of the \nLease if the Tenant, any member of the household, a guest or another person under \nTenant’s control commits any of the following types of criminal activity: \n(1) Any criminal activity that threatens the health or safety of, \nor the right to peaceful enjoyment of the Development by, other residents \n(including property management staff residing on the premises);  \n(2) Any criminal activity that threatens the health or safety of, \nor the right to peaceful enjoyment of their residences by persons residing in \nthe immediate vicinity of the Development;  \n(3) Any violent criminal activity on or near the Development; or \n(4) Any drug-related criminal activity on or near the \nDevelopment. \n(B) The PACT Partner may terminate the tenancy during the term of the \nLease if any member of the household is: \n(1) Fleeing to avoid prosecution, or custody or confinement \nafter conviction, for a crime, or attempt to commit a crime, that is a felony \nunder the laws of the place from which the individual flees, or that, in the \ncase of the State of New Jersey, is a high misdemeanor; or \n(2) Violating a condition of probation or parole under Federal or \nState law. \n(C) The PACT Partner may terminate the tenancy for criminal activity \nby a household member in accordance with this section if the PACT Partner \ndetermines that the household member has committed the criminal activity, \nregardless of whether the household member has been arrested or convicted for \nsuch activity. \n(D) The PACT Partner may terminate the tenancy during the term of the \nLease if any member of the household has engaged in abuse of alcohol that \nthreatens the health, safety or right to peaceful enjoyment of the Development by \nother residents. \niii.  Other Good Cause for Termination of Tenancy. \n(A) During the initial lease term, other good cause for termination of \ntenancy must be something the family did or failed to do. During the initial lease \nterm or during any extension term, other good cause includes:",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p12",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 12",
+      "text": "10 \n(1) Disturbance of neighbors, \n(2) Destruction of property, or \n(3) Living or housekeeping habits that cause damage to the \nLeased Premises or the Development. \n(B) After the initial Lease term, such good cause includes the Tenant’s \nfailure to accept the PACT Partner’s offer of a new Lease or revision. \n14. LEGAL FEES: In the event either the PACT Partner or Tenant incurs legal fees and/ or \ncourt costs in the enforcement of any of the PACT Partner’s or Tenant’s rights under this Lease or \npursuant to law, neither party shall be entitled to the repayment of such legal fees and/or court \ncosts. \n15. RE-ENTRY: If Tenant is evicted by legal action, the PACT Partner may enter the Leased \nPremises without being liable for re-entry and may re-rent the Leased Premises.  \n16. WINDOW CLEANING: Tenant shall not allow any windows to be cleaned from the \noutside unless such service is provided by the PACT Partner. \n17. COMMON AREAS: Tenant shall not place baby carriages, bicycles or any other property \nin or on fire escapes, roofs, sidewalks, entrances, driveways, elevators, stairways, halls or any other \npublic areas. Public access ways shall be used only for entering and leaving the Leased Premises \nand the building. Only those elevators and passageways designated by the PACT Partner can be \nused for deliveries. \n18. GARBAGE AND REFUSE: Garbage and recyclable items must be brought to the \nbasement or other area designated by the PACT Partner in such a manner that the PACT Partner \nmay direct. Carpets, rugs, or other articles shall not be hung or shaken out of any window or \nbalcony of the building. Tenant shall not sweep or throw or permit to be swept or thrown any dirt, \ngarbage or other substances out of the windows or into any of the halls, elevators, elevator shafts \nor any other public areas. Tenant shall not place any articles of refuse outside the Leased Premises \nor outside the building except in safe containers and only at places designated by the PACT \nPartner.  \n19. PETS: \na. Tenant may register one dog or cat under (25) twenty-five pounds with (either full \nbreed or mixed breed) Doberman Pinscher, Pit Bull and Rottweiler specifically prohibited, and \nreasonable quantities of other pets such as small caged birds (parakeets, canaries), fish and small \ncaged animals (hamsters, gerbils, guinea pigs). PACT Partner may charge pet fees under the House \nRules, provided that they are not in excess of any pet fees charged by NYCHA for its residents.  \nAll pets must be maintained in accordance with the NYC Health Code and the House Rules. The \nPACT Partner does not waive the right to deny or object to any other pet belonging to Tenant or \nany other Tenant.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p13",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 13",
+      "text": "11 \nb. If Tenant has a dog or cat legally registered with NYCHA or reasonable quantities \nof other pets such as small, caged birds (such as parakeets, canaries), fish and small caged animals \n(such as hamsters, gerbils, guinea pigs) as of the date of the conversion of the Development, Tenant \nshall be permitted to keep such dog or cat or other animals on the Leased Premises.   \nc. Assistance Animals: An assistance animal must be registered with the PACT \nProperty Manager before bringing it into the Leased Premises, and documentation setting forth the \nneed for an assistance animal may be required.   \nd. In no event shall any dog, cat or other animal be permitted in any elevator or in any \npublic portion of the building unless carried or on a leash. Failure to comply with this paragraph \nshall be grounds for termination of the tenancy and Lease. \n20. SMOKE AND CARBON MONOXIDE ALARMS: Tenant acknowledges that the \nLeased Premises being rented has smoke and carbon monoxide alarm(s) in proper working order \nas required by law. \n21.  WINDOW GUARDS: Tenant hereby agrees to notify the PACT Partner if any child who \nis ten years of age or under occupies the Leased Premises. Tenant shall not install any gate or guard \non any window without written permission of the PACT Partner or remove any window guard \ninstalled by the PACT Partner. Tenant shall be liable to the PACT Partner for any violations issued \nto PACT Partner as a result of Tenant’s failure to permit PACT Partner to install window guards \nor for installing any gate or guard on any window in violation of law. \n22. PEELING PAINT: Tenant hereby agrees to notify PACT Partner of any paint within the \nLeased Premises that is peeling, cracking, flaking, blistering or loose in any manner so that PACT \nPartner may repair such conditions and to notify PACT Partner if a child under six years of age \noccupies the Leased Premises. \n23. FACILITIES: Storeroom, roof access, laundry facilities in the building or television \nmaster antenna may be provided by the PACT Partner at the option of the PACT Partner. The \nPACT Partner may discontinue any or all of the facilities at any time and shall not be liable for \nany damage, injury or loss from the use or discontinuance of these facilities. \n24. ALTERATIONS/CARPETING/ INSTALLATIONS: Tenant may not paste or nail any \ncarpet, tile or linoleum to the floors. Tenant shall not apply wallpaper or other wall covering to the \nwalls or ceilings. When Tenant vacates the Leased Premises, it shall be left painted in the same \ncolor as when rented. Tenant shall not install a waterbed, washing machine, dryer, dishwasher, air \nconditioner, refrigerator, sink, garbage disposal, kitchen cabinets, stove, other mechanical \nequipment or an external antenna in an apartment or make any other changes, alterations or \nimprovements without the written consent of the PACT Partner. \n25. DEPOSIT OF RENT: If the PACT Partner commences legal proceedings against Tenant, \nTenant may be required to deposit rent into court. Failure to deposit such rent may result in the \nentry of a final judgment against Tenant. \n26. TERRACES AND BALCONIES: The Leased Premises may have a terrace or balcony. \nThe terms of this Lease apply to the terrace or balcony as if the terrace or balcony is part of the",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p14",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 14",
+      "text": "12 \nLeased Premises. The PACT Partner may make special rules for the terrace and balcony. The \nPACT Partner will notify Tenant of such rules. The failure of Tenant to comply with such rules \nshall constitute a breach of a substantial obligation of the Lease. Tenant must keep the terrace or \nbalcony in good repair and clean and free from snow, ice, leaves and garbage. No cooking is \nallowed on the terrace or balcony. Tenant may not keep plants or install a fence or make any \naddition to the terrace or balcony or use such space for storage purposes. If Tenant does so, the \nPACT Partner has the right to remove them and store them at Tenant’s expense. \n27. BATHROOM AND PLUMBING FIXTURES: The bathrooms, toilets, wash closets and \nplumbing fixtures shall be used only for the purposes for which they were designed or built; \nsweepings, rubbish bags, acids or other substances shall not be placed in them, nor shall any \nbathroom ventilation fans be obstructed. \n28. LAUNDRY: Laundry machines, if any, provided by the PACT Partner, shall be used by \nTenant in the manner and at the times that the PACT Partner may designate. Tenant shall not dry \nor air clothes on the roof or any other public area, or on the terrace or balcony, if any. Tenant may \nuse laundry machines, if any, at their own risk. \n29. OBJECTIONABLE CONDUCT: Tenant shall comply with and obey all rules and \nregulations imposed upon tenants by the City of New York and by applicable laws, rules or \nregulations. Tenant shall comply with and obey all rules and regulations prescribed from time to \ntime by the PACT Partner and/or PACT Property Manager concerning the use and care of the \nLeased Premises or any common or community spaces or other places in the Development, \nincluding but not limited to stairs, halls, laundries, community rooms, storage rooms, walks, \ndrives, playgrounds and parking areas. Tenant shall act, and cause other persons who are in the \nLeased Premises to act, in a manner that will not interfere with the rights, comfort or convenience \nof other occupants of the building. Tenant shall refrain from and cause other persons who are in \nthe Leased Premises to refrain from littering and to refrain from destroying, defacing, damaging \nor removing any part of the Leased Premises or the Development. Tenant shall take every \nreasonable precaution to prevent fires. Tenant shall remove any prohibited electrical or other \nappliances or equipment from the Leased Premises whenever required by the Landlord. Tenant \nshall use only in a reasonable manner all electrical, plumbing, sanitary, heating, ventilating, air \nconditioning and other facilities and appurtenances including elevators. Tenant shall keep the \nLeased Premises and other areas assigned to Tenant for Tenant’s exclusive use in a clean, sanitary, \nand safe condition. \n30. NO PROJECTIONS: Tenant may not install or cause to be installed anything on the roof \nor outside wall of the building or any balcony, terrace, or window, or common areas. Satellite \ndishes shall not be installed except in accordance with law and with the PACT Partner’s written \npermission. \n31. MOVING: If the Development has an elevator, Tenant can use the elevator to move \nfurniture and possessions only on designated days and at designated hours. The PACT Partner \nshall not be liable for any costs, expenses or damages incurred by Tenant in moving because of \ndelays caused by unavailability of the elevator. Tenant shall be liable for any damage caused to \nthe building or the Leased Premises during such move.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p15",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 15",
+      "text": "13 \n32. END OF TERM: At the end of the Term, Tenant and all occupants of the Leased Premises \nshall vacate the Leased Premises and shall leave the Leased Premises clean and in good order, \nreasonable wear and tear excepted. Tenant shall remove all of Tenant’s personal possessions from \nthe Leased Premises after Tenant has vacated. If any property remains in the Leased Premises at \nthe expiration of the term, it will be deemed by the PACT Partner to be abandoned property which \nthe PACT Partner may discard or sell. Tenant agrees to pay any expenses incurred by the PACT \nPartner as a result of the PACT Partner ’s disposition of said property. \n33. JURISDICTION: Tenant consents to the jurisdiction of the Housing Court and all other \ncourts in the City and State of New York. Tenant expressly represents that in the event a judgment \nis obtained against Tenant, the PACT Partner may enforce the judgment against any property or \nassets of Tenant, wherever they are located. \n34. MILITARY STATUS: \n☐ Tenant represents that Tenant is in the United States military or is dependent upon a \nmember of the United States military. \n☐ Tenant represents that Tenant is not in the United States military and is not dependent upon \na member of the United States military. Tenant shall notify the PACT Partner within ten \ndays of enlistment in the military. \nThe above response is for informational purposes only and is intended to protect Tenants who are \nin or may enter into military service.  \n35. PARTIES BOUND: This Lease agreement is binding on the PACT Partner and Tenant, \nand on all those who claim a right, or have a right, to succeed to the legal interest of the PACT \nPartner or Tenant.  \n36. FORMS: Tenant agrees to complete any and all forms that may be requested by the PACT \nPartner from time to time as are necessary for the operation of the Development, related subsidy, \nor financing thereof, or as otherwise mandated by the PACT Partner’s lenders, NYCHA, or law. \n37. SUBORDINATION: The rights of Tenant, including all rights granted under the terms of \nthis Lease, are and shall be subject to and subordinate to the terms of any mortgage on the building \nor the land under the building which now exists, or building which may hereafter exist. The \nforegoing shall include but not be limited to any modification, consolidation, or extension \nagreement of any existing mortgage on the land or building. \n38. SINGULAR/PLURAL and JOINT /SEVERAL: The use of the singular shall be deemed \nto include the plural, and vice versa, whenever the context so requires. If more than one person is \nsigning the Lease, their obligations shall be joint and several. \n39. CONDEMNATION/EMINENT DOMAIN: If the building, or any part of the building, \nis taken or condemned by a public authority or government agency, this Lease will end on the date \nof such taking. In such event, Tenant will have no claim for damages against the PACT Partner \nbased upon such taking, and Tenant will be required to surrender the Leased Premises to the PACT \nPartner upon 30 days’ written notice from the PACT Partner to Tenant of such government taking.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p16",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 16",
+      "text": "14 \n40. CONSTRUCTION/CONVENIENCE: Neighboring buildings may be the subject of \nconstruction, renovation, or demolition. The PACT Partner will not be liable to Tenant nor shall \nTenant seek to hold the PACT Partner liable for interference with views, light, air flow, or \nventilation, the covenant of quiet enjoyment, or breach of the warranty of habitability, whether \nsuch interference is temporary or permanent, if such interference results from activities conducted \non adjoining properties.  \n41. NO WAIVER: The failure of the PACT Partner to insist at any time upon strict \nperformance of any clause in this Lease shall not be construed as a waiver of the PACT Partner’s \nrights. No waiver by the PACT Partner of any provision of this Lease can be made unless made in \nwriting by the PACT Partner. Acceptance of rent by the PACT Partner with knowledge of the \nbreach of any condition or term of this Lease is not a waiver of the breach.  \n42.  AUTOMATIC RENEWAL: This Lease shall commence on the Effective Date for a \ntwelve (12) month term and shall automatically renew for successive terms (the “Term”), subject \nto “good cause” termination set forth in Paragraph 13, subparagraph c.  \n43. NOTICES: All notices, which include bills and/or other statements with respect to this \nLease, must be in writing. Notices to Tenant shall be sent to Tenant at the Leased Premises by \nregular mail except that any notice alleging failure to comply with any terms of this Lease shall be \nsent by certified mail. Notices to the PACT Partner shall be sent to the PACT Partner by regular \nmail to the address on this Lease, or to such other address as the PACT Partner shall advise Tenant \nin writing. Notices will be considered to have been received five (5) calendar days subsequent to \nthe date mailed. \n44. THIS LEASED PREMISES IS NOT SUBJECT TO RENT STABILIZATION: It is \nexpressly understood that the Leased Premises which is the subject of this Lease is not subject to \nthe Rent Stabilization Law.  \n45. VIOLENCE AGAINST WOMEN ACT PROVISIONS (“VAWA”): \na. An incident or incidents of actual or threatened domestic violence, dating violence, \nsexual assault, or stalking will not be construed as a serious or repeated violation of the Lease by \nthe victim or threatened victim of that violence, and will not be good cause for terminating the \nassistance, tenancy, or occupancy rights of the victim of such violence. \nb. Criminal activity directly relating to abuse, engaged in by a member of the Tenant’s \nhousehold or any guest or other person under the Tenant’s control, shall not be cause for \ntermination of assistance, tenancy, or occupancy rights if the Tenant or an immediate member of \nthe Tenant’s family is the victim or threatened victim of domestic violence, dating violence, sexual \nassault, or stalking. \nc. Notwithstanding any restrictions on admission, occupancy or terminations of \noccupancy or assistance, or any Federal, State or local law to the contrary, the PACT Partner and/or \nPACT Property Manager may “bifurcate” a lease, or otherwise remove a household member from \na lease, without regard to whether a household member is a signatory to the lease, in order to evict, \nremove, terminate occupancy rights, or terminate assistance to any individual who is the Tenant \nor lawful occupant and who engages in criminal acts of physical violence against family members",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p17",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 17",
+      "text": "15 \nor others.  This action may be taken without evicting, removing, terminating assistance to, or \notherwise penalizing the victim of the violence who is also the Tenant or lawful occupant.  Such \neviction, removal, termination of occupancy rights, or termination of assistance shall be effected \nin accordance with the procedures prescribed by Federal, State, and local law for the termination \nof leases or assistance under the PACT Program. \nd. Nothing in this section may be construed to limit the authority of the PACT Partner \nand/or PACT Property Manager, when notified, to honor court orders addressing rights of access \nor control of the property, including civil protection orders issued to protect the victim and issued \nto address the distribution or possession of property among the household members in cases where \na family breaks up. \ne. Nothing in this section limits any otherwise available authority of the PACT Partner \nor PACT Property Manager to evict the Tenant or terminate assistant to the Tenant for any \nviolation of the Lease not premised on the act or acts of violence in question against the Tenant or \na member of the Tenant’s household, provided that the PACT Partner and/or PACT Property \nManager does not subject an individual who is or has been a victim of domestic violence, dating \nviolence, sexual assault, or stalking to a more demanding standard than other tenants in \ndetermining whether to evict or terminate. \nf. Nothing in this section may be construed to limit the PACT Partner’s and/or PACT \nProperty Manager’s authority to terminate the tenancy of, or terminate assistance to, any Tenant if \nthe PACT Partner and/or PACT Property Manager can demonstrate an actual and imminent threat \nto other tenants, to the PACT Partner’s and/or PACT Property Manager’s employees, or to those \nproviding service to the Leased Premises if the Tenant is not evicted or terminated from assistance. \ng. Nothing in this section shall be construed to supersede any provision of any Federal, \nState, or local law that provides greater protection than this section for victims of domestic \nviolence, dating violence, sexual assault, or stalking. \n46. FALSE INFORMATION; FAILURE TO CERTIFY: In addition to any other rights \navailable to NYCHA, if the Tenant submits false information on any application, certification or \nrequest for interim adjustment or does not report interim changes in family income or composition \nor other factors considered in calculating the Tenant’s Portion of the Rent, and as a result pays a \nTenant’s Portion of the Rent that is less than the amount required by HUD’s or NYCHA’s rent \nformulas, the Tenant agrees to reimburse NYCHA for the difference between the Tenant’s Portion \nof the Rent Tenant should have paid and the portion of the rent Tenant was actually charged. The \nTenant is not required to reimburse NYCHA for undercharges caused solely by NYCHA’s failure \nto follow HUD’s procedures for computing contract rent or monthly housing assistance payments. \n47. ENTIRE AGREEMENT: The PACT Partner and Tenant have read this Lease and agree \nthat it and the Riders set forth in Paragraph 48 contain the entire understanding of the parties \nregarding the rental of the Leased Premises. The Lease can only be changed in writing. The written \nchange to the Lease must be signed by both the PACT Partner and Tenant. \n48. RIDERS: The following Riders are attached to and are part of this Lease: \na. PACT Residential Lease Rider;",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p18",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 18",
+      "text": "16 \nb. PACT Residential Lease Rider for Tenant-Based Section 8 Participants (check here \nif applicable__); \nc. Rider for Tax-Exempt Bond Financing (check here if applicable __); \nd. Tenancy Addendum – Section 8 Project Based Voucher Program HUD-52530-c \n(check here if applicable __); \ne. Tenancy Addendum – Section 8 Tenant Based Voucher Program HUD-52641-a \n(check here if applicable __); \nf. State Good Cause Eviction Rider; \ng. Appliance Agreement (check here if applicable ___) \nh. Window Guard Notice; \ni. Lead-Based Paint Development Disclosure Summary \nj. Lead Paint Hazards in the Home (Sp. and Eng.) \nk. Lease/Commencement Occupancy Notice for Prevention of Lead-Based Paint \nHazards Regarding Child; \nl. Indoor Allergens Hazards Form; and \nm. Other: \nTo the extent any provisions of the Riders conflict with any other provisions in the Lease, the \nprovisions of the Riders shall prevail.  Any other terms in the Lease not in conflict with the \nprovisions of the Riders remain in full force and effect.     \n49. SEVERABILITY: In the event that any provision of this Lease shall violate any \nrequirement of law, then such provision shall be deemed void, the applicable provision of law shall \nbe deemed substituted, and all other provisions of this Lease shall remain in full force and effect. \n50. SPRINKLER SYSTEM: The Leased Premises do not have a maintained and operative \nsprinkler system unless indicated below: \nThe Leased Premises have a maintained and operative sprinkler system. The last date of \nmaintenance and inspection was: ________/_____/_______. \n51. SMOKE-FREE POLICY: The PACT Partner has adopted a Smoke-Free Policy \nprohibiting tobacco and marijuana smoking in restricted areas. Smoking means inhaling, exhaling, \nburning or carrying any lighted or heated cigar, cigarette, little cigar, pipe, water pipe (hookah), or \nany similar form of lighted object or device containing tobacco or marijuana. Restricted areas \ninclude, but are not limited to, the Leased Premises and all interior areas of the Development, or \nto the property boundary where that boundary is less than 25 feet from the property line of a \ndevelopment building. The Tenant, any member of the household, a guest, or another person under",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p19",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 19",
+      "text": "17 \nthe Tenant’s control must comply with the Smoke-Free Policy. The PACT Partner’s adoption of \nthe requirements in this paragraph 51 does not make the PACT Partner a guarantor of the Tenant’s \nor any other resident’s health or of the smoke-free condition of restricted areas. PACT Partner \nspecifically disclaims any implied or express warranties that the Leased Premises will have higher \nor improved air quality or will be free from secondhand smoke. PACT Partner will take reasonable \nsteps to enforce the requirements of this paragraph 51 utilizing a graduated enforcement policy, to \nbe consistent with NYCHA’s Smoke-Free Policy. \n52. FLOOD RELATED DISCLOSURES: \na. The Leased Premises, or the building in which the Leased Premises are located:  \ni. [is / is not] located wholly or partially in a Federal Emergency Management \nAgency (FEMA) designated floodplain;  \nii. [is / is not] located wholly or partially in the Special Flood Hazard Area \n(SFHA; 100-year floodplain) according to FEMA's current Flood Insurance Rate Maps for \nthe area;  \niii. [is / is not] located wholly or partially in a Moderate Risk Flood Hazard \nArea (500-year floodplain) according to FEMA's current Flood Insurance Rates for the \narea;  \niv. [has / has not] experienced prior flooding damage due to a natural flood \nevent, such as heavy rainfall, coastal storm surge, tidal inundation, or river overflow.  \nv. The nature of the prior flood damage is as follows: \n_____________________. \nb. Flood insurance is available to renters through the Federal Emergency Management \nAgency's (FEMA's) National Flood Insurance Program (NFIP) to cover your personal property \nand contents in the event of a flood. A standard renter's insurance policy does not typically cover \nflood damage. Tenant is encouraged to examine Tenant’s policy to determine whether Tenant is \ncovered. \n53. ELECTRONIC SIGNATURE: \na. Any electronic signature shall have the same legal validity and enforceability as a \nmanually executed signature to the fullest extent permitted by applicable law, including the \nFederal Electronic Signatures in Global and National Commerce Act, the New York State \nElectronic Signatures and Records Act, or any similar state law based on the Uniform Electronic \nTransactions Act, and the parties hereby waive any objection to the contrary. \nb. The PACT Partner, PACT Property Manager, and Tenant each acknowledge and \nagree that this Lease may be executed by electronic signature, which shall be considered as an \noriginal signature for all purposes and shall have the same force and effect as an original signature. \nWithout limitation, “electronic signature” shall include faxed versions of an original signature or",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p20",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 20",
+      "text": "18 \nelectronic signature or electronically scanned and transmitted versions (e.g., via pdf) of an original \nsignature or electronic signature.  \n54. HEADINGS: Paragraph headings are only for ready reference to the terms of this Lease. \nIn the event of a conflict between the text and a heading, the text controls.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-b5353220a8-p21",
+      "source_type": "lease",
+      "source_name": "nycha_pact_sample_lease.pdf",
+      "locator": "page 21",
+      "text": "19 \nIf any part of this Lease is determined to be invalid, the remaining provisions of the Lease will \nremain valid and in full force and effect. \n  \nPACT Partner/ \nPACT Property Manager (on behalf of \nPACT Partner)  \n \n  \nDate \n  \nTenant \n \n  \nDate \n   \nTenant \n \n  \nDate \n \n \n \n \nLEASE AND RIDER TRANSLATION \nA translation of this document is available in your management office.1  PACT Partner is providing \nthe translation for your information only.  Please sign the English language version of the lease \nand riders. \n \n \n1 Translations to be made available in Spanish, Russian, simplified Chinese, traditional Chinese, and any other language \nnecessary based on the needs of the development.",
+      "url": null,
+      "as_of": null
+    }
+  ],
+  "audit_events": [
+    {
+      "tool": "parse_documents",
+      "status": "passed",
+      "duration_ms": 830,
+      "detail": "21 evidence items"
+    },
+    {
+      "tool": "extract_lease",
+      "status": "passed",
+      "duration_ms": 11666,
+      "detail": "structured LeaseProfile validated"
+    },
+    {
+      "tool": "calculate_cost",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "Decimal arithmetic completed"
+    },
+    {
+      "tool": "load_building_snapshot",
+      "status": "unavailable",
+      "duration_ms": 0,
+      "detail": null
+    },
+    {
+      "tool": "semantic_index",
+      "status": "passed",
+      "duration_ms": 1038,
+      "detail": "38 chunks indexed"
+    },
+    {
+      "tool": "investigate_core",
+      "status": "passed",
+      "duration_ms": 39961,
+      "detail": "0 tool calls; critic=on"
+    },
+    {
+      "tool": "publication_gate",
+      "status": "recorded",
+      "duration_ms": 0,
+      "detail": "Critic: pass"
+    }
+  ],
+  "usage": {
+    "model": "gemini-3.8-flash",
+    "input_tokens": 46810,
+    "cached_input_tokens": 0,
+    "output_tokens": 2068,
+    "embedding_tokens": 12534
+  },
+  "status": "partial"
+}

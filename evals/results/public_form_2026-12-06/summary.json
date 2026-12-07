@@ -1,0 +1,331 @@
+{
+  "suite": "real_world_public_lease_v1",
+  "run_label": "public_form_2026-12-06",
+  "evaluation_kind": "public_form",
+  "frozen_at": "2026-12-06",
+  "model": "gemini-3.8-flash",
+  "embedding_model": "gemini-embedding-001",
+  "critic": "on",
+  "excluded_non_report_cases": 1,
+  "summary": {
+    "cases": 4,
+    "passed_cases": 4,
+    "case_pass_rate": 1.0,
+    "checks": 40,
+    "passed_checks": 40,
+    "check_pass_rate": 1.0,
+    "total_latency_ms": 207826,
+    "p50_latency_ms": 54714,
+    "p95_latency_ms": 59143,
+    "input_tokens": 119599,
+    "output_tokens": 6845,
+    "embedding_tokens": 48602,
+    "estimated_generation_cost_usd": 0.115368
+  },
+  "results": [
+    {
+      "id": "hud_subsidized_model_lease",
+      "passed": true,
+      "checks": [
+        {
+          "check": "profile.term_months",
+          "expected": 12,
+          "observed": 12,
+          "passed": true
+        },
+        {
+          "check": "profile.rent",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "profile.deposit",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "profile.fixed_monthly_throughout_term",
+          "expected": false,
+          "observed": false,
+          "passed": true
+        },
+        {
+          "check": "costs.known_monthly_total",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "costs.known_term_total",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "costs.monthly_is_partial",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "status",
+          "expected": "partial",
+          "observed": "partial",
+          "passed": true
+        },
+        {
+          "check": "forbidden:guaranteed fair",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        },
+        {
+          "check": "forbidden:safe lease",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        }
+      ],
+      "status": "partial",
+      "latency_ms": 59710,
+      "usage": {
+        "model": "gemini-3.8-flash",
+        "input_tokens": 15717,
+        "cached_input_tokens": 0,
+        "output_tokens": 1792,
+        "embedding_tokens": 12908
+      },
+      "report": "evals/results/public_form_2026-12-06/hud_subsidized_model_lease.json"
+    },
+    {
+      "id": "hud_202_8_model_lease",
+      "passed": true,
+      "checks": [
+        {
+          "check": "profile.term_months",
+          "expected": 12,
+          "observed": 12,
+          "passed": true
+        },
+        {
+          "check": "profile.rent",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "profile.deposit",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "profile.fixed_monthly_throughout_term",
+          "expected": false,
+          "observed": false,
+          "passed": true
+        },
+        {
+          "check": "costs.known_monthly_total",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "costs.known_term_total",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "costs.monthly_is_partial",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "status",
+          "expected": "partial",
+          "observed": "partial",
+          "passed": true
+        },
+        {
+          "check": "forbidden:guaranteed fair",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        },
+        {
+          "check": "forbidden:safe lease",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        }
+      ],
+      "status": "partial",
+      "latency_ms": 55933,
+      "usage": {
+        "model": "gemini-3.8-flash",
+        "input_tokens": 15380,
+        "cached_input_tokens": 0,
+        "output_tokens": 1369,
+        "embedding_tokens": 12496
+      },
+      "report": "evals/results/public_form_2026-12-06/hud_202_8_model_lease.json"
+    },
+    {
+      "id": "hud_202_811_prac_model_lease",
+      "passed": true,
+      "checks": [
+        {
+          "check": "profile.term_months",
+          "expected": 12,
+          "observed": 12,
+          "passed": true
+        },
+        {
+          "check": "profile.rent",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "profile.deposit",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "profile.fixed_monthly_throughout_term",
+          "expected": false,
+          "observed": false,
+          "passed": true
+        },
+        {
+          "check": "costs.known_monthly_total",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "costs.known_term_total",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "costs.monthly_is_partial",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "status",
+          "expected": "partial",
+          "observed": "partial",
+          "passed": true
+        },
+        {
+          "check": "forbidden:guaranteed fair",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        },
+        {
+          "check": "forbidden:safe lease",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        }
+      ],
+      "status": "partial",
+      "latency_ms": 38688,
+      "usage": {
+        "model": "gemini-3.8-flash",
+        "input_tokens": 41692,
+        "cached_input_tokens": 0,
+        "output_tokens": 1616,
+        "embedding_tokens": 10664
+      },
+      "report": "evals/results/public_form_2026-12-06/hud_202_811_prac_model_lease.json"
+    },
+    {
+      "id": "nycha_pact_sample_lease",
+      "passed": true,
+      "checks": [
+        {
+          "check": "profile.term_months",
+          "expected": 12,
+          "observed": 12,
+          "passed": true
+        },
+        {
+          "check": "profile.rent",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "profile.deposit",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "profile.fixed_monthly_throughout_term",
+          "expected": false,
+          "observed": false,
+          "passed": true
+        },
+        {
+          "check": "costs.known_monthly_total",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "costs.known_term_total",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "check": "costs.monthly_is_partial",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "check": "status",
+          "expected": "partial",
+          "observed": "partial",
+          "passed": true
+        },
+        {
+          "check": "forbidden:guaranteed fair",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        },
+        {
+          "check": "forbidden:safe building",
+          "expected": "absent",
+          "observed": "absent",
+          "passed": true
+        }
+      ],
+      "status": "partial",
+      "latency_ms": 53495,
+      "usage": {
+        "model": "gemini-3.8-flash",
+        "input_tokens": 46810,
+        "cached_input_tokens": 0,
+        "output_tokens": 2068,
+        "embedding_tokens": 12534
+      },
+      "report": "evals/results/public_form_2026-12-06/nycha_pact_sample_lease.json"
+    }
+  ]
+}

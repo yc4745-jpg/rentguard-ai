@@ -268,6 +268,21 @@ These are authentic public templates with no private tenant data, not executed l
 we report them as public-form evaluation rather than claiming representative real-user
 accuracy.
 
+The four text-readable forms were run live with:
+
+```sh
+uv run python -m evals.live_runner \
+  --manifest evals/real_world_cases.json \
+  --reports-dir evals/results/public_form_2026-12-06 \
+  --output evals/results/public_form_2026-12-06/summary.json \
+  --run-label public_form_2026-12-06 \
+  --evaluation-kind public_form
+```
+
+They passed 4/4 cases and 40/40 frozen checks. Two Critic calls timed out and used the
+authoritative fallback; the report in `docs/public_form_eval_2026-12-06.md` also records
+a post-run `$0.00` move-in subtotal ambiguity that was not part of the frozen score.
+
 ## Delivery timeline
 
 | Date | Shared milestone | Ruochen | Wenyu | Andrew |
