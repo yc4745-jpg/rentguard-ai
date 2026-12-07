@@ -13,4 +13,6 @@ evals/results/*
 !evals/results/live_gemini_2026-12-06/*.json
 !evals/results/post_fix_regression_2026-12-06/
 !evals/results/post_fix_regression_2026-12-06/*.json
+!evals/results/public_form_2026-12-06/
+!evals/results/public_form_2026-12-06/*.json
 

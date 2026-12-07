@@ -1,0 +1,507 @@
+{
+  "profile": {
+    "rent": null,
+    "rent_evidence_ids": [
+      "doc1-d2fec298f5-p4"
+    ],
+    "rent_due_at_move_in": null,
+    "term_months": 12,
+    "deposit": null,
+    "deposit_evidence_ids": [
+      "doc1-d2fec298f5-p2"
+    ],
+    "deposit_due_at_move_in": null,
+    "fixed_monthly_throughout_term": false,
+    "fees": [
+      {
+        "name": "Heat",
+        "amount": null,
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p3"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Lights, Electric",
+        "amount": null,
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p3"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Cooking",
+        "amount": null,
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p3"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Water",
+        "amount": null,
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p3"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Parking",
+        "amount": null,
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p3"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Key Replacement Fee",
+        "amount": null,
+        "category": "one_time",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p6",
+          "doc1-d2fec298f5-p7"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Repair Charges for Damages",
+        "amount": null,
+        "category": "one_time",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p8"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Utilities",
+        "amount": null,
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p3"
+        ],
+        "due_at_move_in": null
+      }
+    ],
+    "clauses": [
+      {
+        "name": "Renewal of Agreement",
+        "summary": "The agreement automatically renews for successive terms of one month unless terminated or modified.",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p1"
+        ]
+      },
+      {
+        "name": "Changes in the Tenant's Share of Rent",
+        "summary": "Rent and assistance payments may be adjusted during the term based on changes in allowances, income, family composition, recertification, or regulatory requirements, generally with 30 days' advance notice.",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p5"
+        ]
+      },
+      {
+        "name": "Termination of Tenancy",
+        "summary": "Tenant may terminate with 30 days' written notice; landlord may terminate only for specified grounds under HUD regulations, requiring formal notice and procedural protections.",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p12",
+          "doc1-d2fec298f5-p13",
+          "doc1-d2fec298f5-p14",
+          "doc1-d2fec298f5-p15"
+        ]
+      }
+    ],
+    "unknown_fields": [
+      "rent",
+      "deposit"
+    ],
+    "conflicts": [],
+    "evidence_ids": [
+      "doc1-d2fec298f5-p1",
+      "doc1-d2fec298f5-p2",
+      "doc1-d2fec298f5-p3",
+      "doc1-d2fec298f5-p4",
+      "doc1-d2fec298f5-p5",
+      "doc1-d2fec298f5-p6",
+      "doc1-d2fec298f5-p7",
+      "doc1-d2fec298f5-p8",
+      "doc1-d2fec298f5-p9",
+      "doc1-d2fec298f5-p10",
+      "doc1-d2fec298f5-p11",
+      "doc1-d2fec298f5-p12",
+      "doc1-d2fec298f5-p13",
+      "doc1-d2fec298f5-p14",
+      "doc1-d2fec298f5-p15",
+      "doc1-d2fec298f5-p16",
+      "doc1-d2fec298f5-p17",
+      "doc1-d2fec298f5-p18"
+    ]
+  },
+  "costs": {
+    "known_monthly_total": null,
+    "known_term_total": null,
+    "known_move_in_cash": null,
+    "recurring_fees": [],
+    "one_time_fees": [],
+    "refundable_fees": [],
+    "unknown_fees": [
+      {
+        "name": "Base rent",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p4"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Heat",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p3"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Lights, Electric",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p3"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Cooking",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p3"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Water",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p3"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Parking",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p3"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Key Replacement Fee",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p6",
+          "doc1-d2fec298f5-p7"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Repair Charges for Damages",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p8"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Utilities",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p3"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Security deposit",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-d2fec298f5-p2"
+        ],
+        "due_at_move_in": null
+      }
+    ],
+    "complete": false,
+    "monthly_is_partial": true,
+    "term_is_partial": true,
+    "move_in_is_partial": true,
+    "assumptions": [
+      "Unresolved Base rent: unknown_amount.",
+      "Unresolved Heat: unknown_amount.",
+      "Unresolved Lights, Electric: unknown_amount.",
+      "Unresolved Cooking: unknown_amount.",
+      "Unresolved Water: unknown_amount.",
+      "Unresolved Parking: unknown_amount.",
+      "Unresolved Key Replacement Fee: unknown_amount.",
+      "Unresolved Repair Charges for Damages: unknown_amount.",
+      "Unresolved Utilities: unknown_amount.",
+      "Unresolved Security deposit: unknown_amount.",
+      "Term total unavailable: missing_or_conflicting_rent.",
+      "Displayed amounts are known subtotals, not complete obligations.",
+      "Move-in cash includes only charges explicitly due at move-in."
+    ],
+    "evidence_ids": [
+      "doc1-d2fec298f5-p4",
+      "doc1-d2fec298f5-p3",
+      "doc1-d2fec298f5-p6",
+      "doc1-d2fec298f5-p7",
+      "doc1-d2fec298f5-p8",
+      "doc1-d2fec298f5-p2"
+    ]
+  },
+  "building": {
+    "status": "unavailable",
+    "address": null,
+    "building_id": null,
+    "snapshot_id": null,
+    "as_of": null,
+    "window_start": null,
+    "complaint_count": null,
+    "open_violation_count": null,
+    "open_class_c_count": null,
+    "category_counts": {},
+    "data_complete": false,
+    "evidence_ids": []
+  },
+  "findings": [],
+  "questions": [
+    "What is the required security deposit amount under Section 7?",
+    "What amounts will be charged for parking or other additional amenities under Section 8?",
+    "What are the actual and reasonable costs for unreturned key replacement under Section 16?",
+    "What repair charges and continuing rent liabilities apply for tenant-caused damages under Section 19?"
+  ],
+  "evidence": [
+    {
+      "id": "doc1-d2fec298f5-p1",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 1",
+      "text": "Model Lease for Section \n202/811 PRAC and 811 PRA \nU.S. Department of Housing \nand Urban Development \nOffice of Housing \nFederal Housing Commissioner \nOMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n \n Page 1 of 18 Form HUD-90105-C \n \n \nModel Lease for Section 202/811 Project Rental Assistance Contract and 811 Project \nRental Assistance Programs \nPublic Reporting Burden. The public reporting burden for this collection of information is estimated to average 60 minutes per \nresponse, including the time for reviewing instructions, searching existing data sources, gathering and maintaining the data needed, \nand completing and reviewing the collection of information. Comments regarding the accuracy of this burden estimate and any \nsuggestions for reducing this burden can be sent to U.S. Department of Housing and Urban Development, Office of the Chief Data \nOfficer, 451 7th St SW, Room 8210, Washington, DC 20410–5000. Do not send completed forms to this address. This agency may \nnot conduct or sponsor, and a person is not required to respond to, a collection of information unless the collection displays a valid \nOMB control number. The lease is a contract between the Owner of the project and the tenant(s) that explains the terms for residing \nin the unit. Owners are required to use the HUD model lease, which includes terms normally covered by leases used in the housing \nrental industry plus terms required by HUD for the program under which the project was built and/or the program providing rental \nassistance to the tenants. The information requested is required to obtain benefits. This information is authorized by 24 C.F.R. \n§§ 5.360 and 891.425 (202/811 PRAC) and 42 U.S.C. § 8013, 811 PRA Cooperative Agreement, and Part II of the RAC (811 PRA) \nand covers lease requirements and provisions. This information is considered non-sensitive and does not require any special \nprotection. \n1. Parties \nThe parties to this Agreement are Landlord \nLandlord:  ______________________________________________________  \nAnd Tenant  \nTenant(s):  ______________________________________________________ . \n2. Dwelling Unit \nThe Landlord leases to the Tenant(s) unit number/unit group (if applicable): \nUnit Number/Unit Group (if applicable):  _______________________________  \nlocated at address: \nAddress:  _______________________________________________________  \nin the project known by project name: \nProject name:  ___________________________________________________ . \n3. Length of Time (Term) \nFor a term of one year commencing on term start date (mm/dd/yyyy) \nTerm start date:  _________________________________________________  \nand ending on term end date (mm/dd/yyyy) \nTerm end date: __________________________________________________ . \n4. Renewal of Agreement \nUnless terminated or modified as provided herein, this Agreement shall be \nautomatically renewed for successive terms of one month.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p2",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 2",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 2 of 18 Form HUD-90105-C \n \n5. Sole Use and Benefit by Tenant \nIn return for the Tenant’s continued fulfillment of the terms and conditions of this \nAgreement, the Landlord covenants that the Tenant may at all times, while this \nAgreement remains in effect, have and enjoy for their sole use and benefit the \nabove-described property. \n6. Discrimination Prohibited \nThe Landlord agrees not to discriminate against the Tenant in the provision of \nservices or in any other manner on the grounds of race, color, religion, sex, \nfamilial status, national origin, disability, age, a person’s actual or perceived \nsexual orientation, marital status, or status as a victim of domestic violence, \ndating violence, sexual assault, or stalking. \n7. Security Deposit \nA security deposit equal to one month’s Total Tenant Payment or $50, whichever \nis greater, shall be required at the time of execution of this Agreement. \nAccordingly, the Tenant has deposited with the Landlord a security deposit of the \namount shown below: \nAmount: $ ______________________________________________________ . \nOr the Landlord and Tenant agree that the required security deposit amount of \nAmount: $_______ will be collected on the following installment basis: \n_______________________________________________________________. \nThe Landlord will hold this security deposit in a segregated interest-bearing \naccount for the period that the Tenant occupies the unit. The Landlord must \ncomply with any applicable State and local laws concerning interest payments on \nsecurity deposits. \nUpon termination of this Agreement and after the Tenant has moved from the \nunit, the Landlord, subject to State and local law, may use the security deposit \nbalance as reimbursement for any unpaid amounts that the Tenant owes under \nthe lease. \nWithin 30 days, or shorter time if required by State or local law, after receiving \nthe Tenant’s forwarding address or during an arranged meeting for the Tenant to \npick up the refund, the Landlord must: \na. Refund the full amount of Tenant’s security deposit balance; or \nb. Provide a list itemizing each amount owed, along with a statement of the \nTenant’s rights under State and local law. If the amount that the Landlord is \nowed by the Tenant is less than the amount of the Tenant’s security deposit \nbalance, the Landlord must refund the excess balance to the Tenant. If the \nLandlord fails to provide the list, the Tenant will be entitled to the refund of the \nfull amount of the Tenant’s security deposit balance.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p3",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 3",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 3 of 18 Form HUD-90105-C \n \nIf the Tenant disagrees with the Landlord concerning the amounts deducted and \nasks to meet with the Landlord, the Landlord agrees to meet with the Tenant and \ninformally discuss the disputed charges. \nIf the unit is rented by more than one person, the Tenants agree that they will \nwork out the details of dividing any refund among themselves. The Landlord may \npay the refund to any Tenant identified in paragraph 1 of this Agreement. \nUpon the Tenant’s death, the decedent’s interest, if any, in the security deposit \nwill be governed by State or local law. \nThe Tenant understands that the Landlord will not count the security deposit \ntoward the last month’s rent. \n8. Charges for Utilities and Amenities \nThe following charts describe how the cost of utilities and amenities related to \noccupancy of the unit will be paid. The Tenant agrees that these charts \naccurately describe the utilities and amenities paid by the Landlord and those \npaid by the Tenant. \nThe Tenant must pay for the utilities in column (1). Payments should be made \ndirectly to the appropriate utility company. The utilities in column (2) are included \nin the Tenant’s rent. \n(1)  (2) \nPut “x” by any Utility \nTenant pays directly \nType of Utility Put “x” by any Utility \nIncluded in Tenant Rent \n Heat  \n Lights, Electric  \n Cooking  \n Water  \n Other (specify)  \nThe Tenant agrees to pay the Landlord the amount shown in column (3) on the \ndate the rent is due. The Landlord certifies that HUD has authorized him/her to \ncollect the type of charges shown in column (3) and that the amounts shown in \ncolumn (3) do not exceed the amounts authorized by HUD. \n (3) \n Show $ Amount Tenant Pays to \nLandlord in Addition to Rent and \nUtilities \nParking $________________ \nOther (specify) $________________",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p4",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 4",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 4 of 18 Form HUD-90105-C \n \n9. Utility Allowance \nTo pay for utilities listed in column (1), the Tenant shall receive the following \nutility allowance amount: $ _________. (Enter 0 if the Tenant does not receive a \nutility allowance.) \nThis amount is subject to change in accordance with HUD’s requirements for \nadjustments of utility allowances. If the utility allowance exceeds the Tenant’s \nrequired share of the total housing expense (called the Total Tenant Payment; \nsee 24 C.F.R. 5.628.), then the Landlord shall pay the Tenant the amount of this \nexcess on behalf of the Government upon receipt of funds from HUD for utility \nallowances (24 C.F.R. 5.632). \n10. Tenant Rent \nThe Tenant agrees to pay amount: \nAmount: $ ______________________________________________________ , \nfor the partial month ending on end date: \nEnd date:  ______________________________________________________ . \nAfter that, the Tenant agrees to pay rent amount: \nRent amount: $ __________________________________________________  \nper month. This rent amount is due on the day of the month: \nDay of the month:  ________________________________________________ , \nat address: \nAddress: _______________________________________________________  \nor to such other person or persons or at such places as the Landlord may from \ntime to time designate in writing. \nThe Tenant agrees to pay the rent amount stated in this Agreement promptly \nwhen due, without any deductions whatsoever, and without any obligation on the \npart of the Landlord to make any demand for the tenant rent. \nThe Tenant understands that this monthly rent may be less than the unassisted \nrent due on the unit. This lower rent is available because HUD makes monthly \npayments to the Landlord on behalf of the Tenant, in accordance with a Section \n202/811 Project Rental Assistance Contract (PRAC) or an 811 PRA Rental \nAssistance Contract (RAC). The amount, if any, that HUD makes available \nmonthly on behalf of the Tenant is called the tenant assistance payment and is \nshown on the “Assistance Payment” line of the Owner’s Certification of \nCompliance with HUD’s Tenant Eligibility and Rent Procedures form, which is \nAttachment No. 1 to this Agreement.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p5",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 5",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 5 of 18 Form HUD-90105-C \n \n11. Utility Reimbursements (strike this paragraph if not applicable) \nThe Landlord agrees to directly reimburse the Tenant the amount, if any, by \nwhich the utility allowance for a unit, if applicable, exceeds the Tenant’s Total \nTenant Payment (24 C.F.R. 5.628).  \nThe Landlord agrees to reimburse the Tenant the amount: \nAmount: $___________________________________________________ , \nfor the partial month ending on end date: \nEnd date: _____________________________________________________ . \nAfter that, Landlord agrees to reimburse the Tenant the amount: \nAmount: $___________________________________________________ , \nThe Landlord agrees to make utility reimbursement payments on the following \nbasis: \n____________________________________________________________ . \n12. Changes in the Tenant’s Share of Rent \nThe Tenant agrees that the amount of rent the Tenant pays and/or the amount of \nassistance that HUD pays on behalf of the Tenant may be changed during the \nterm of this Agreement if: \na. HUD or its Contract Administrator changes any allowance for utilities or \namenities considered in computing the Tenant’s share of the rent; \nb. The income, the number of persons in the Tenant’s family, mandatory \ndeductions, hardship exemptions, or other factors considered in calculating \nthe Tenant’s rent change, and HUD procedures provide that the Tenant’s rent \nor assistance payment must be adjusted to reflect the change; \nc. Changes in the Tenant’s rent or assistance payment are required by HUD’s \nrecertification or subsidy termination procedures; \nd. Statutory or regulatory requirements for computing the Tenant’s assistance \npayment or rent change; or \ne. The Tenant fails to provide information on their income, household \ncomposition, or other factors as required by the Landlord. \nThe Landlord agrees to implement changes in the Tenant’s rent or tenant \nassistance payment only in accordance with HUD’s administrative procedures.  \nThe Landlord agrees to give the Tenant at least 30 days’ advance written notice \nof any increase in the Tenant’s rent, except as noted in paragraphs 19, 24, and \n25, as the due process applicable in these circumstances may differ from \nstandard procedure. The notice will state the new amount that the Tenant is \nrequired to pay, the date the new amount is effective, and the reasons for the \nchange in rent. The notice will also advise the Tenant that they may meet with \nthe Landlord to discuss the rent change.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p6",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 6",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 6 of 18 Form HUD-90105-C \n \n13. Condition of Dwelling Unit \nBy signing this Agreement, the Tenant acknowledges that he/she has inspected \nthe unit, and it meets his/her approval. The Tenant agrees that all appliances and \nequipment in the unit are in good working order, except as described on the Unit \nInspection Report, which is Attachment No. 2 of this Agreement. The Tenant also \nagrees that the Landlord has made no promises to decorate, alter, repair, or \nimprove the unit, except as listed on the Unit Inspection Report. \nThe Tenant agrees that at the end of their occupancy, he/she will surrender the \nunit to the Landlord in as good condition as when received, reasonable wear and \ntear excepted. \n14. Size of Dwelling \nThe Tenant understands that HUD requires the Landlord to assign units in \naccordance with the Landlord’s written occupancy standards. These standards \ninclude consideration of unit size, relationship of household members, age of \nhousehold members, and family preference. If the Tenant is or becomes eligible \nfor a different size unit, and the required size unit becomes available, the Tenant \nagrees to move within 30 days after the Landlord notifies him/her that a unit of \nthe required size is available within the project. \n15. General Restrictions \nThe Tenant must live in the unit, and the unit must be the Tenant’s only place of \nresidence. The Tenant shall use the premises only as a private dwelling for \nthemself and the individuals listed on the Owner’s Certification of Compliance \nwith HUD’s Tenant Eligibility and Rent Procedures, Attachment No. 1. \nThe Tenant agrees not to: \na. Sublet or assign the unit, or any part of the unit; \nb. Permit other individuals to reside in the unit prior to obtaining written approval \nof the Landlord; \nc. Use the unit for unlawful purposes; \nd. Engage in or permit unlawful activities in the unit, in the common areas, or on \nthe property grounds; \ne. Waste utilities furnished by the Landlord; or \nf. Use utilities for any improper or unauthorized purpose. \n16. Keys and Locks \nThe Tenant agrees not to install additional or different locks or gates on any \ndoors or windows of the unit without the written permission of the Landlord. If the \nLandlord approves the Tenant’s request to install such locks, the Tenant agrees \nto provide the Landlord with a key for each lock. When this Agreement ends, the \nTenant agrees to return all keys to the dwelling unit to the Landlord. The",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p7",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 7",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 7 of 18 Form HUD-90105-C \n \nLandlord may charge the Tenant for each key not returned, not to exceed the \nactual and reasonable costs incurred by the Landlord for replacing the key. \n17. Maintenance \nThe Landlord agrees to: \na. Regularly clean all common areas of the project; \nb. Maintain the common areas and facilities in a safe condition; \nc. Arrange for collection and removal of trash and garbage; \nd. Maintain all equipment, plumbing, and appliances in safe and working order; \ne. Make necessary repairs with reasonable promptness; \nf. Maintain exterior lighting in good working order; \ng. Provide extermination services, as necessary; \nh. Maintain grounds and shrubs; and \ni. Comply with the requirements of all applicable Federal, State, and local laws, \nincluding health, housing, and building codes to deliver and maintain the \npremises in safe, decent, and sanitary condition. \nThe Tenant agrees to: \na. Keep the unit clean; \nb. Use all appliances, fixtures, and equipment in a safe manner and only for the \npurposes for which they are intended; \nc. Not litter the grounds or common areas of the project; \nd. Not destroy, deface, damage, or remove any part of the unit, common areas, \nor project grounds; \ne. Give the Landlord prompt notice of any pest infestation, defects in the \nplumbing, fixtures, appliances, heating and cooling equipment, or any other \npart of the unit or related facilities; \nf. Remove garbage and other waste from the unit in a clean and safe manner; \nand \ng. Comply with all obligations imposed under applicable provisions of building \nand housing codes materially affecting health and safety with respect to said \npremises, and to hold the Landlord harmless from all fines, penalties, and \ncosts for violations or noncompliance by the Tenant with any of said laws, \nrequirements, or regulations, and from all liability arising out of any such \nviolations or noncompliance. \n18. Restrictions on Alterations \nNo alteration, addition, or improvements shall be made in or to the premises \nwithout the prior written consent of the Landlord. Furthermore, the Tenant agrees",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p8",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 8",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 8 of 18 Form HUD-90105-C \n \nnot to install major electrical or gas appliances without the prior approval of the \nLandlord, including, but not limited to: a washing machine, clothes dryer, \nadditional refrigerator/freezer, air conditioning unit, and dishwasher without the \nprior approval of the Landlord. If such permission is obtained, the Tenant agrees, \nupon termination of the lease, to remove any alteration, addition, or \nimprovement, at the option of the Landlord, without damage to the premises. \nThe Landlord agrees to provide reasonable accommodation for an otherwise \neligible tenant’s disability, including making changes to rules, policies, practices, \nprocedures, or services, and making and paying for structural alterations to a unit \nor common areas. The Landlord is not required to provide accommodations that \nconstitute a fundamental alteration to the essential nature of the Landlord’s \nprogram, or that would pose an undue financial and administrative burden. See \nHUD’s regulations at 24 C.F.R. part 8. \n19. Damages \nWhenever damage is caused by carelessness, misuse, or neglect on the part of \nthe Tenant, their household, or guests, the Tenant agrees to pay: \na. The cost of all repairs (the bill is limited to actual and reasonable costs \nincurred by the Landlord for repairing the damages) and to do so within 30 \ndays after receipt of the Landlord’s demand for the repair charges; and \nb. Rent for the period that the unit is damaged whether or not the unit is \nhabitable. The Tenant understands that HUD will not make assistance \npayments for any period in which the unit is not habitable.  \n20. Hazards \nThe Tenant shall not undertake, or permit their household or guests to undertake, \nany hazardous acts or do anything that will increase the project’s insurance \npremiums. Such action constitutes a material noncompliance with the lease. If \nthe unit is damaged by fire, wind, rain, or other force majeure to the extent that \nthe unit cannot be lived in, and the damage is not caused or made worse by the \nTenant, the Tenant will be responsible for rent only up to the date of the \ndestruction. Additional rent will not accrue until the unit has been repaired to a \nlivable condition. \n21. House Rules \nThe Tenant agrees to obey the House Rules, if any, which are Attachment No. 5 \nto this Agreement. The Tenant agrees to obey additional rules established after \nthe effective date of this Agreement if: \na. The rules are reasonably related to the safety, care, and cleanliness of the \nbuilding and the safety, comfort, and convenience of the Tenants; \nb. The rules are consistent with Federal nondiscrimination and civil rights \nrequirements; and",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p9",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 9",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 9 of 18 Form HUD-90105-C \n \nc. The Tenant receives written notice of the proposed rule at least 30 days \nbefore the rule is enforced. \n22. Access by Landlord \nThe Landlord agrees to enter the unit only during reasonable hours, to provide \nreasonable advance notice of their intent to enter the unit, and to enter the unit \nonly after receiving the Tenant’s consent to do so, except when urgent situations \nmake such notices impossible or except under subparagraph c. below. \nThe Tenant consents in advance to the following entries into the unit: \na. The Tenant agrees to permit the Landlord or their agents, or any \nrepresentative of any holder of a mortgage, loan, or 202/811 PRAC or 811 \nPRA RAC on the property; or when authorized by the Landlord, the \nemployees of any contractor, utility company, municipal agency or others, to \nenter the unit for the purpose of making reasonable inspections, repairs, and \nreplacements at reasonable times and after reasonable notice. \nb. After the Tenant has given a notice of intent to move, the Tenant agrees to \npermit the Landlord to show the unit to prospective tenants during reasonable \nhours. \nc. If the Tenant moves before this Agreement ends, the Landlord may enter the \nunit to decorate, remodel, alter, or otherwise prepare the unit for re-\noccupancy. \nd. The Landlord has reasonable cause to believe than an emergency exists or \nthat the health or safety of a family member is endangered.  \n23. Pets \nThe Tenant is permitted to keep common household pets in their dwelling unit \nsubject to the provisions in 24 C.F.R. part 5 and the pet rules promulgated under \n24 C.F.R. part 5, which are Attachment No. 4 to this Agreement. The Tenant \nagrees to comply with these rules. A violation of these rules may be grounds for \nremoval of the pet or termination of the Tenant’s (pet owner’s) tenancy (or both), \nin accordance with the provisions of 24 C.F.R. part 5 and applicable regulations \nand State or local law. These regulations include 24 C.F.R. part 247 (Evictions \nFrom Certain Subsidized and HUD-Owned Projects) and provisions governing \nthe termination of tenancy under the Section 202/811 PRAC or the 811 PRA \nRAC. \nNote: Animals that may be necessary as a reasonable accommodation are not \npets. The part 5 Pet Rules and any pet rules set by the Landlord do not apply to \nan animal used by a Tenant or visitor that may be necessary as a reasonable \naccommodation for the Tenant or visitor’s disability. \nOptional: The Landlord may after reasonable notice to the Tenant and during \nreasonable hours, enter and inspect the premises. Entry and inspection is \npermitted only if the Landlord has received a signed, written complaint alleging \n(or the Landlord has reasonable grounds to believe) that the conduct or condition",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p10",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 10",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 10 of 18 Form HUD-90105-C \n \nof a pet in the dwelling unit constitutes, under applicable State or local law, a \nnuisance or a threat to the health or safety of the occupants of the project or \nother persons in the community where the project is located. \nIf there is no State or local authority (or designated agent of such an authority) \nauthorized under applicable State or local law to remove a pet that becomes \nvicious, displays symptoms of severe illness, or demonstrates other behavior that \nconstitutes an immediate threat to the health or safety of the tenancy as a whole, \nthe Landlord may enter the premises (if necessary), remove the pet, and take \nsuch action with respect to the pet as may be permissible under State and local \nlaw, which may include placing it in a facility that will provide care and shelter for \na period not to exceed 30 days. The Landlord shall enter the premises and \nremove the pet or take such other permissible action only if the Landlord \nrequests the Tenant (pet owner) to remove the pet from the project immediately, \nand the Tenant (pet owner) refuses to do so, or if the Landlord despite \nreasonable efforts is unable to contact the Tenant (pet owner) to make a removal \nrequest. The cost of the animal-care facility shall be paid as provided in 24 \nC.F.R. part 5. \n24. Regularly Scheduled Recertifications \nEvery year around the number (e.g., 1st, 5th, 10th): \nNumber: ________________________________________________________  \nday of month: \nMonth: _________________________________________________________ , \nthe Landlord will request the Tenant to report the income and composition of the \nTenant’s household and to supply any other information required by HUD for the \npurposes of determining the Tenant’s rent and assistance payment, if any. The \nTenant agrees to provide accurate statements of this information and to do so by \nthe date specified in the Landlord’s request as a substantial and material \nobligation of receiving housing assistance under this Agreement. The Landlord \nwill verify the information supplied by the Tenant and use the verified information \nto recompute the amount of the Tenant’s rent and assistance payment, if any. \nIf the Tenant does not submit the required recertification information by the date \nspecified in the Landlord’s request, the Landlord may implement any increase in \nrent resulting from the recertification processing without providing the 30-day \nnotice otherwise required by paragraph 12 of this Agreement. The Landlord may \nimplement this penalty only in accordance with HUD’s administrative procedures. \nThe Tenant may request to meet with the Landlord to discuss any change in rent \nor assistance payment resulting from the recertification processing. If the Tenant \nrequests such a meeting, the Landlord agrees to meet with the Tenant and \ndiscuss how the Tenant’s rent and assistance payment, if any, were computed.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p11",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 11",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 11 of 18 Form HUD-90105-C \n \n25. Reporting Changes Between Regularly Scheduled Recertifications \nIf any of the following changes occur, the Tenant agrees to advise the Landlord \nimmediately: \na. Any household member moves out of the unit or no longer lives in the unit for \nany reason; or if the Tenant seeks to add a person to their household.  \nb. The circumstances that made the household eligible for a hardship relief \nexemption for unreimbursed health and medical care expenses, reasonable \nattendant care and auxiliary apparatus expenses, the payment of minimum \nrent, and/or a hardship exemption to continue a childcare expense deduction \nare no longer applicable. \nc. The family’s adjusted income has changed by an amount that will result in an \nincrease of 10 percent or more in annual adjusted income or by such other \namount established by HUD through notice, as shown below: \nAmount (to be completed by Landlord at lease execution): ______________  \nexcept: \n(1) The Landlord may not consider any increase in the earned income of \nthe Tenant when estimating or calculating whether the family’s \nadjusted income has increased, unless the family has previously \nreceived an interim reduction during the certification period; and \n(2) The Landlord may choose not to conduct an interim reexamination in \nthe last three months of a certification period. \nThe Tenant may report any decrease in income or any change in other factors \nconsidered in calculating the Tenant’s rent. The Landlord may decline to conduct \nan interim reexamination of income if the Landlord estimates that the family’s \nadjusted income will decrease by an amount that is less than 10 percent of the \nfamily’s annual adjusted income, or such lower threshold established by the \nLandlord, or by HUD through notice. However, HUD established a lower \nthreshold to process interim reexaminations whenever there is a change in \nhousehold composition (see 24 C.F.R. 5.657(c)(2) and Notice H 2023–10). \nFor any interim reexamination, the Landlord will verify the information and make \nthe appropriate rent reduction within a reasonable time after the Tenant reported \nthe income decrease when the Landlord became aware that the family’s adjusted \nincome changed in accordance with subparagraph c. What qualifies as a \nreasonable time may vary based on the amount of time it takes to verify \ninformation, but such time generally should not exceed 30 days from the date the \nTenant reports the change in income to the Landlord. \nThe Landlord may not propose to terminate the Agreement in order to evict the \nTenant for nonpayment of rent due during the period of the reported decrease \nand the completion of the certification process. The Tenant has 30 days after \nreceiving written notice of any rent due for the above-described time period to \npay or the Landlord can evict for nonpayment of rent.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p12",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 12",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 12 of 18 Form HUD-90105-C \n \nThe Tenant may request to meet with the Landlord to discuss how any change in \nincome or other factors affected their rent or assistance payment, if any. If the \nTenant requests such a meeting, the Landlord agrees to meet with the Tenant \nand explain how the Tenant’s rent or assistance payment, if any, was computed. \n26. Tenant Obligation to Repay \nIf the Tenant submits false information on any application, certification, hardship \nrequest, or interim adjustment; or does not report interim changes in family \nincome or other factors as required by paragraph 25 of this Agreement, and as a \nresult, is charged a rent less than the amount required by HUD’s rent formulas, \nthe Tenant agrees to reimburse the Landlord for the difference between the rent \nthey should have paid and the rent they were charged. The Tenant is not \nrequired to reimburse the Landlord for undercharges caused solely by the \nLandlord’s failure to follow HUD’s procedures for computing rent or assistance \npayments. \n27. Termination of Tenancy \nTo terminate this Agreement, the Tenant must give the Landlord 30 days’ written \nnotice before moving from the unit. \nAny termination of this Agreement by the Landlord must be carried out in \naccordance with HUD regulations, State and local law, and the terms of this \nAgreement. \nThe Landlord may terminate this Agreement only for the following reasons, \npursuant to HUD’s regulations (24 C.F.R. part 5; 24 C.F.R. part 247; and 24 \nC.F.R. 891.430.): \na. The Tenant’s material noncompliance with the terms of this Agreement; \nb. The Tenant’s material failure to carry out obligations under any State \nLandlord and Tenant Act; \nc. Drug-related criminal activity engaged in, on, or near the premises, by any \ntenant, household member, or guest, and any such activity engaged in or on \nthe premises by any other person under the Tenant’s control; \nd. Determination made by the Landlord that a household member is illegally \nusing a drug; \ne. Determination made by the Landlord that a pattern of illegal use of a drug \ninterferes with the health, safety, or right to peaceful enjoyment of the \npremises by other residents; \nf. Criminal activity by a Tenant, any member of the Tenant’s household, or a \nguest or another person under the Tenant’s control: \n(1) That threatens the health, safety, or right to peaceful enjoyment of the \npremises by other residents (including property management staff \nresiding on the premises); or",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p13",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 13",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 13 of 18 Form HUD-90105-C \n \n(2) That threatens the health, safety, or right to peaceful enjoyment of their \nresidences by persons residing in the immediate vicinity of the premises. \ng. If the tenant is fleeing to avoid prosecution, or custody or confinement after \nconviction, for a crime, or attempt to commit a crime, that is a felony under the \nlaws of the place from which the individual flees, or that, in the case of the \nState of New Jersey, is a high misdemeanor; \nh. If the tenant is violating a condition of probation or parole under Federal or \nState law; \ni. Determination made by the Landlord that a household member’s abuse or \npattern of abuse of alcohol threatens the health, safety, or right to peaceful \nenjoyment of the premises by other residents;  \nj. Determination made by the Landlord that any member of the Tenant’s \nhousehold, a guest, or another person under the Tenant’s control has \nengaged in criminal activity, regardless of whether the Tenant, any member of \nthe Tenant’s household, a guest, or another person under the Tenant’s \ncontrol has been arrested or convicted of such activity; \nk. Other good cause, which includes, but is not limited to, the Tenant’s refusal to \naccept HUD-approved changes to this Agreement. Terminations for “other \ngood cause” may be effective only as of the end of any initial or successive \nterm. The conduct of a Tenant cannot be deemed other good cause unless \nthe Landlord has given the Tenant prior notice that said conduct shall \nhenceforth constitute a basis for termination of occupancy. Said notice shall \nbe served on the tenant in the same manner as that provided for termination \nnotices in paragraph 29 below. \nl. The term “material noncompliance with this Agreement” includes: \n(1) One or more substantial violations of this Agreement; \n(2) Repeated minor violations of this Agreement that: \n(A) Disrupt the livability of the project; \n(B) Adversely affect the health or safety of any person or the right of any \ntenant to the quiet enjoyment of the leased premises and related \nproject facilities; \n(C) Interfere with the management of the project, or \n(D) Have an adverse financial effect on the project. \n(3) Failure of the Tenant to timely supply all required information on the \nincome and household composition, or eligibility factors of the Tenant \nhousehold (including, but not limited to, failure to meet the disclosure and \nverification requirements for Social Security Numbers, or failure to sign \nand submit the required consent and verification forms); \n(4) Knowingly providing false, incomplete, or inaccurate information where \nsuch information is required under these lease provisions; and",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p14",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 14",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 14 of 18 Form HUD-90105-C \n \n(5) Non-payment of rent or any other financial obligation due under the lease \nbeyond any grace period permitted under State law. The payment of rent \nor any other financial obligation other than late fees (see paragraph 13.) \ndue under this Agreement after the due date but within the grace period \npermitted under State law constitutes a minor violation. \n28. Notice of Termination of Tenancy by Landlord \nIf the Landlord proposes to terminate this Agreement, the Landlord agrees to \ngive the Tenant written notice and the grounds for the proposed termination. \nIf the Landlord is terminating this Agreement for “other good cause,” the \ntermination notice must be served to the Tenant in the manner described in \nparagraph 29 below at least 30 days before the date the Tenant will be required \nto move from the unit and in accordance with State law requirements. \nNotices of proposed termination for other reasons must be given in accordance \nwith any timeframes set forth in State and local law. Any HUD-required notice \nperiod may run concurrently with any notice period required by State or local law. \nAll termination notices must: \na. Specify the date this Agreement will be terminated; \nb. State the grounds for termination with enough detail for the Tenant to prepare \na defense; \nc. Advise the Tenant that he/she has 10 calendar days within which to discuss \nthe proposed termination of tenancy with the Landlord. The 10-day period will \nbegin on the earlier of the dates that the notice and all other required \ndocuments are hand-delivered to the unit or the day after the date the notice \nand all other required documents are mailed. If the Tenant requests the \nmeeting, the Landlord agrees to discuss the proposed termination with the \nTenant; \nd. Advise the Tenant that if he or she remains in the leased unit on the date \nspecified for termination, the Landlord may seek to enforce the termination \nonly by bringing a judicial action, at which time the Tenant may present a \ndefense; and \ne. Advise the Tenant that persons with disabilities have the right to request \nreasonable accommodations to participate in the hearing process. \n29. Service of Termination of Tenancy Notice \nThe Landlord’s notice of termination shall be accomplished by: \na. Sending a letter by first-class mail, along with the Notice of Occupancy Rights \nunder VAWA (Form HUD–5380) and Certification of Domestic Violence, \nDating Violence, Sexual Assault, or Stalking, and Alternate Documentation \n(Form HUD–5382), properly stamped and addressed, to the Tenant at their \naddress at the project, with a proper return address; and",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p15",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 15",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 15 of 18 Form HUD-90105-C \n \nb. Serving a copy of said notice of termination and Notice of Occupancy Rights \nunder VAWA (Form HUD–5380) and Certification of Domestic Violence, \nDating Violence, Sexual Assault, or Stalking, and Alternate Documentation \n(Form HUD–5382) on any adult person answering the door at the leased \ndwelling unit, or, if no adult responds, by placing the documents under or \nthrough the door, if possible, or else by affixing the documents to the door. \nService shall not be deemed effective until all notices provided for herein have \nbeen delivered in the manner prescribed above. The date on which the notice \nshall be deemed to be received by the Tenant shall be the date on which the \nfirst-class letter and copies provided for in subparagraph a. are mailed, or the \ndate on which the notice and copies provided for in subparagraph b. are properly \ngiven, whichever is later. \n30. Prohibited Terminations of Tenancy by Landlord \nNo termination of tenancy by the Landlord for the Tenant’s material \nnoncompliance with this Agreement or for the Tenant’s material failure to carry \nobligations under any State landlord and tenant act is valid to the extent it is \nbased upon a lease or a provision of State law permitting termination of a \ntenancy without good cause.  \nNo termination of tenancy is valid unless it is in accordance with the provisions of \nparagraphs 27, 28, and 29, as applicable.  \nTermination of this Agreement by the Landlord may not be on the basis or a \ndirect result of the fact that the Tenant is or has been a victim of domestic \nviolence, dating violence, sexual assault, or stalking, or on the basis of criminal \nactivity directly relating to domestic violence, dating violence, sexual assault, or \nstalking if: \na. The criminal activity is engaged in by a member of the household of the \nTenant or any guest or other person under the control of the Tenant; and \nb. The Tenant or an affiliated individual of the Tenant is the victim or threatened \nvictim of such domestic violence, dating violence, sexual assault, or stalking. \nAn incident of actual or threatened domestic violence, dating violence, sexual \nassault, or stalking shall not be good cause for termination of tenancy of the victim \nor threatened victim of such incident. \n31. Modification of Rental Agreement \nThe Landlord may, only with the prior approval of HUD or its Contract \nAdministrator at the direction of HUD, change the terms and conditions of this \nAgreement in the form of a lease addendum. Any changes will become effective \nonly at the end of the initial term or a successive term. The Landlord must notify \nthe Tenant of any change and must offer the Tenant a new Agreement or an \namendment to the existing Agreement. The Tenant must receive the notice at \nleast 60 days before the proposed effective date of the change. The Tenant may \naccept the changed terms and conditions by signing the new Agreement or the",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p16",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 16",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 16 of 18 Form HUD-90105-C \n \namendment to the existing Agreement and returning it to the Landlord. The \nTenant may reject the changed terms and conditions by giving the Landlord \nwritten notice that he/she intends to terminate their tenancy. The Tenant must \ngive such notice at least 30 days before the proposed change will go into effect. \nIf the Tenant does not accept the amended agreement, the Landlord may require \nthe Tenant to move from the project, as provided in paragraph 27. \n32. Eviction \nIf the Tenant does not vacate the premises on the effective date of the \ntermination of this Agreement, the Landlord may pursue all judicial remedies \nunder State or local law for the eviction of the Tenant, and in accordance with the \nrequirements in HUD’s regulations (24 C.F.R. part 247 and 24 C.F.R. 891.430). \nIf an eviction is initiated, the Landlord agrees to rely only upon those grounds \ncited in the termination notice required by paragraph 28. \n33. Tenants’ Rights to Organize \nThe Landlord agrees to allow the Tenant and tenant organizers to conduct on the \nproperty the activities related to the establishment or operation of a tenant \norganization set out in accordance with HUD requirements in 24 C.F.R. 245, \nsubpart B. \n34. Automatic Lease Termination \nWhen the last remaining member of the tenant family, who meets federal \neligibility requirements and is identified on the lease (including attachments \nthereto), no longer resides in the unit; then effective immediately the lease shall \nterminate and no other occupant or person claiming membership in the tenant \nfamily shall have a right to possession of the unit or to succeed to the federal \nsubsidy. The federal subsidy shall be suspended until a new eligible approved \nfamily resides in the unit. In the event the last remaining member of the tenant \nfamily lacks legal capacity to the sign lease, the matter shall be handled in \naccordance with the Owner’s Tenant Selection Plan. Any state or local law \ninconsistent with the foregoing is expressly preempted as frustrating and \nconflicting with federal law, the purpose of which is to provide available assisted \nhousing to those on the waiting list. \n35. Enforcement of Lease Terms \nFailure of the Landlord to insist upon the strict performance of the terms, \ncovenants, agreements, and conditions contained in this Agreement shall not be \nor, be considered to be, a waiver or relinquishment of the Landlord’s right in the \nfuture to enforce these terms, covenants, agreements, or conditions. These \nrequirements shall continue in full force and effect unless they are waived in \nwriting by the Landlord.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p17",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 17",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 17 of 18 Form HUD-90105-C \n \nThe Tenant agrees to permit the Landlord or their agents to bring appropriate \nlegal action in the event of a breach or threatened breach by the Tenant of any of \nthe covenants or provisions of this Agreement. \n36. Penalties for Submitting False Information \nKnowingly giving the Landlord false information regarding income or other factors \nconsidered in determining Tenant’s eligibility and rent is a material \nnoncompliance with the lease subject to termination of tenancy. In addition, the \nTenant could become subject to penalties available under Federal law. Those \npenalties include fines up to $10,000 and imprisonment for up to 5 years. \n37. Contents of this Agreement \nThis Agreement and its Attachments make up the entire agreement between the \nLandlord and the Tenant regarding the unit.  \nIf any Court declares a particular provision of this Agreement to be invalid or \nillegal, all other terms of this Agreement will remain in effect, and both the \nLandlord and the Tenant will continue to be bound by them. \n38. Terms of this Agreement \nThe terms of this Agreement are prescribed by HUD in accordance with Federal \nlaw and regulation, as a condition for Federal assistance. The terms of this \nAgreement are subject to any applicable Federal statute, executive order, or \nregulatory requirement, as these requirements may be amended from time to \ntime. \n39. Attachments to this Agreement \nThe Tenant certifies that he/she has received a copy of this Agreement and the \nfollowing Attachments to this Agreement and understands that these \nAttachments are part of this Agreement (strike if inapplicable). \nRequired: \nAttachment No. 1: Owner’s Certification of Compliance with HUD’s Tenant \nEligibility and Rent Procedures, form HUD–50059 \nAttachment No. 2: Unit Inspection Report \nAttachment No. 3: Pet Rules \nAttachment No. 4: Form HUD–91067 VAWA Lease Addendum \nIf Applicable: \nAttachment No. 5: House Rules \nAttachment No. 6: Lead-based paint disclosure form \nAttachment No. 7: Owner’s Live-in Aide addendum",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d2fec298f5-p18",
+      "source_type": "lease",
+      "source_name": "hud_90105c_model_lease.pdf",
+      "locator": "page 18",
+      "text": "OMB Approval No. 2502–0204 \n(exp. 10/31/2029) \n \n Page 18 of 18 Form HUD-90105-C \n \n40. Signatures \n ____________________________________________________________________  \nWitness (if required) \n ____________________________________________________________________  \nDate (mm/dd/yyyy) \n ____________________________________________________________________  \nLandlord \n ____________________________________________________________________  \nDate (mm/dd/yyyy) \n ____________________________________________________________________  \nTenant \n ____________________________________________________________________  \nDate (mm/dd/yyyy) \n ____________________________________________________________________  \nTenant \n ____________________________________________________________________  \nDate (mm/dd/yyyy) \n ____________________________________________________________________  \nTenant \n ____________________________________________________________________  \nDate (mm/dd/yyyy)",
+      "url": null,
+      "as_of": null
+    }
+  ],
+  "audit_events": [
+    {
+      "tool": "parse_documents",
+      "status": "passed",
+      "duration_ms": 1026,
+      "detail": "18 evidence items"
+    },
+    {
+      "tool": "extract_lease",
+      "status": "passed",
+      "duration_ms": 8447,
+      "detail": "structured LeaseProfile validated"
+    },
+    {
+      "tool": "calculate_cost",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "Decimal arithmetic completed"
+    },
+    {
+      "tool": "load_building_snapshot",
+      "status": "unavailable",
+      "duration_ms": 0,
+      "detail": null
+    },
+    {
+      "tool": "semantic_index",
+      "status": "passed",
+      "duration_ms": 845,
+      "detail": "31 chunks indexed"
+    },
+    {
+      "tool": "investigate_core",
+      "status": "passed",
+      "duration_ms": 28370,
+      "detail": "0 tool calls; critic=on"
+    },
+    {
+      "tool": "publication_gate",
+      "status": "recorded",
+      "duration_ms": 0,
+      "detail": "Critic: pass"
+    }
+  ],
+  "usage": {
+    "model": "gemini-3.8-flash",
+    "input_tokens": 41692,
+    "cached_input_tokens": 0,
+    "output_tokens": 1616,
+    "embedding_tokens": 10664
+  },
+  "status": "partial"
+}
