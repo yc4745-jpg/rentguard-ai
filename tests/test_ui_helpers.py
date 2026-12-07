@@ -62,12 +62,39 @@ def test_build_request_enables_live_hpd_for_complete_address() -> None:
 
 
 def test_build_request_rejects_partial_hpd_address() -> None:
-    with pytest.raises(ValueError, match="house number, street, borough, and ZIP"):
+    with pytest.raises(ValueError, match="missing borough, ZIP code"):
         _build_request_with_address(
             "Hidden fees",
             house_number="30-70",
             street="34 STREET",
         )
+
+
+def test_build_request_splits_pasted_full_street_address() -> None:
+    request = _build_request_with_address(
+        "Hidden fees",
+        street="410 W 126TH ST",
+        borough="Manhattan",
+        zip_code="10027",
+    )
+
+    assert request.address is not None
+    assert request.address.house_number == "410"
+    assert request.address.street == "W 126TH ST"
+
+
+def test_build_request_does_not_misread_numeric_street_name() -> None:
+    request = _build_request_with_address(
+        "Hidden fees",
+        house_number="30-70",
+        street="34 STREET",
+        borough="Queens",
+        zip_code="11103",
+    )
+
+    assert request.address is not None
+    assert request.address.house_number == "30-70"
+    assert request.address.street == "34 STREET"
 
 
 def test_review_error_message_explains_scanned_pdf_recovery() -> None:
@@ -84,6 +111,21 @@ def test_review_error_message_hides_unexpected_service_details() -> None:
 
     assert "secret provider detail" not in message
     assert "model service recovers" in message
+
+
+def test_review_error_message_shows_actionable_address_validation() -> None:
+    with pytest.raises(ValueError) as captured:
+        _build_request_with_address(
+            "Hidden fees",
+            street="W 126TH ST",
+            borough="Manhattan",
+            zip_code="10027",
+        )
+
+    message = review_error_message(captured.value)
+
+    assert "missing house number" in message
+    assert "model service" not in message
 
 
 def test_basic_fee_rows_preserve_unknown_amounts() -> None:
