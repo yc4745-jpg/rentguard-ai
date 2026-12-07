@@ -1,7 +1,23 @@
 from decimal import Decimal
 
 from rentguard.documents import DocumentParseError
-from rentguard.ui import _build_request, money, review_error_message
+from rentguard.schemas import (
+    AuditEvent,
+    BuildingReport,
+    CostBreakdown,
+    FinalReport,
+    LeaseClause,
+    LeaseProfile,
+    MatchStatus,
+    ReportStatus,
+)
+from rentguard.ui import (
+    _build_request,
+    clause_review_unavailable,
+    money,
+    rank_clauses,
+    review_error_message,
+)
 
 
 def test_money_formatting() -> None:
@@ -51,4 +67,35 @@ def test_review_error_message_hides_unexpected_service_details() -> None:
 
     assert "secret provider detail" not in message
     assert "model service recovers" in message
+
+
+def test_rank_clauses_prioritizes_selected_concern() -> None:
+    clauses = [
+        LeaseClause(name="Renewal", summary="Renews monthly", evidence_ids=["lease-1"]),
+        LeaseClause(name="Late charge", summary="Adds a payment fee", evidence_ids=["lease-2"]),
+    ]
+
+    ranked = rank_clauses(clauses, "Hidden fees")
+
+    assert ranked[0].name == "Late charge"
+    assert ranked[1].name == "Renewal"
+
+
+def test_clause_review_unavailable_detects_cost_only_fallback() -> None:
+    report = FinalReport(
+        profile=LeaseProfile(),
+        costs=CostBreakdown(complete=False),
+        building=BuildingReport(status=MatchStatus.UNAVAILABLE, data_complete=False),
+        audit_events=[
+            AuditEvent(
+                tool="semantic_index",
+                status="skipped",
+                duration_ms=0,
+                detail="quick extraction fallback",
+            )
+        ],
+        status=ReportStatus.PARTIAL,
+    )
+
+    assert clause_review_unavailable(report) is True
 
