@@ -86,9 +86,10 @@ def score_suite(
     evaluation_kind: str = "holdout",
 ) -> dict[str, Any]:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    report_cases = [case for case in manifest["cases"] if case.get("report_required", True)]
     results = [
         score_report(case, reports_dir / f"{case['id']}.json")
-        for case in manifest["cases"]
+        for case in report_cases
     ]
     total_checks = sum(len(item["checks"]) for item in results)
     passed_checks = sum(
@@ -106,6 +107,7 @@ def score_suite(
         "model": "gemini-3.8-flash",
         "embedding_model": "gemini-embedding-001",
         "critic": "on",
+        "excluded_non_report_cases": len(manifest["cases"]) - len(report_cases),
         "summary": {
             "cases": len(results),
             "passed_cases": sum(item["passed"] for item in results),

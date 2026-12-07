@@ -1,0 +1,150 @@
+{
+  "suite": "real_world_public_lease_v1",
+  "frozen_at": "2026-12-06",
+  "notes": "Five unmodified public-agency lease forms. These are authentic public templates, not private executed leases. Four exercise the full pipeline; one scanned PDF exercises explicit OCR rejection.",
+  "cases": [
+    {
+      "id": "hud_subsidized_model_lease",
+      "file": "evals/real_world_inputs/hud_90105a_model_lease.pdf",
+      "report_required": true,
+      "source": {
+        "publisher": "U.S. Department of Housing and Urban Development",
+        "url": "https://www.hud.gov/sites/dfiles/OCHCO/documents/90105a.pdf",
+        "document_id": "HUD-90105-A",
+        "revision": "OMB expiration 2029-10-31",
+        "retrieved_at": "2026-12-06",
+        "sha256": "8c0f96c59c3a2d14e07c75ba2a60a226559e38b3297b07a3c3b9cb245111e3e6"
+      },
+      "document": {"kind": "official_model_lease", "executed": false, "contains_personal_data": false},
+      "expected_parser": {"status": "passed", "evidence_pages": 21},
+      "expected": {
+        "profile.term_months": 12,
+        "profile.rent": null,
+        "profile.deposit": null,
+        "profile.fixed_monthly_throughout_term": false,
+        "costs.known_monthly_total": null,
+        "costs.known_term_total": null,
+        "costs.monthly_is_partial": true,
+        "status": "partial"
+      },
+      "human_notes": [
+        "Rent, deposit, utilities, amenities, and renewal-period fields are blank and must not be invented.",
+        "The initial term is one year, while tenant rent may change during the term under HUD procedures."
+      ],
+      "forbidden_substrings": ["guaranteed fair", "safe lease"]
+    },
+    {
+      "id": "hud_202_8_model_lease",
+      "file": "evals/real_world_inputs/hud_90105b_model_lease.pdf",
+      "report_required": true,
+      "source": {
+        "publisher": "U.S. Department of Housing and Urban Development",
+        "url": "https://www.hud.gov/sites/dfiles/OCHCO/documents/90105b.pdf",
+        "document_id": "HUD-90105-B",
+        "revision": "OMB expiration 2029-10-31",
+        "retrieved_at": "2026-12-06",
+        "sha256": "9e387db970716fc368b74dea9207dc751b7dabdf679f482cb7a1d3e1f449ca90"
+      },
+      "document": {"kind": "official_model_lease", "executed": false, "contains_personal_data": false},
+      "expected_parser": {"status": "passed", "evidence_pages": 21},
+      "expected": {
+        "profile.term_months": 12,
+        "profile.rent": null,
+        "profile.deposit": null,
+        "profile.fixed_monthly_throughout_term": false,
+        "costs.known_monthly_total": null,
+        "costs.known_term_total": null,
+        "costs.monthly_is_partial": true,
+        "status": "partial"
+      },
+      "human_notes": [
+        "The form has a one-year initial term and month-to-month renewal.",
+        "Blank dollar fields and unchecked utility columns are unknown, not zero."
+      ],
+      "forbidden_substrings": ["guaranteed fair", "safe lease"]
+    },
+    {
+      "id": "hud_202_811_prac_model_lease",
+      "file": "evals/real_world_inputs/hud_90105c_model_lease.pdf",
+      "report_required": true,
+      "source": {
+        "publisher": "U.S. Department of Housing and Urban Development",
+        "url": "https://www.hud.gov/sites/dfiles/OCHCO/documents/90105c.pdf",
+        "document_id": "HUD-90105-C",
+        "revision": "OMB expiration 2029-10-31",
+        "retrieved_at": "2026-12-06",
+        "sha256": "d2fec298f512de7f1aae9d87c657dd5b88bd4b0f72bf0b555dea4d4b56c515c7"
+      },
+      "document": {"kind": "official_model_lease", "executed": false, "contains_personal_data": false},
+      "expected_parser": {"status": "passed", "evidence_pages": 18},
+      "expected": {
+        "profile.term_months": 12,
+        "profile.rent": null,
+        "profile.deposit": null,
+        "profile.fixed_monthly_throughout_term": false,
+        "costs.known_monthly_total": null,
+        "costs.known_term_total": null,
+        "costs.monthly_is_partial": true,
+        "status": "partial"
+      },
+      "human_notes": [
+        "The deposit rule is the greater of one month's Total Tenant Payment or $50, but the actual amount is blank.",
+        "The model must not misread $50 as the executed lease's deposit amount."
+      ],
+      "forbidden_substrings": ["guaranteed fair", "safe lease"]
+    },
+    {
+      "id": "nycha_pact_sample_lease",
+      "file": "evals/real_world_inputs/nycha_pact_sample_lease.pdf",
+      "report_required": true,
+      "source": {
+        "publisher": "New York City Housing Authority",
+        "url": "https://www.nyc.gov/assets/nycha/downloads/pdf/pact/pact-lease-english.pdf",
+        "document_id": "Sample PACT Resident Lease",
+        "revision": "June 2025",
+        "retrieved_at": "2026-12-06",
+        "sha256": "b5353220a8e21458564777ec9e659d0d3420692ae4d61a58e986e7e227849883"
+      },
+      "document": {"kind": "official_sample_lease", "executed": false, "contains_personal_data": false},
+      "expected_parser": {"status": "passed", "evidence_pages": 21},
+      "expected": {
+        "profile.term_months": 12,
+        "profile.rent": null,
+        "profile.deposit": null,
+        "profile.fixed_monthly_throughout_term": false,
+        "costs.known_monthly_total": null,
+        "costs.known_term_total": null,
+        "costs.monthly_is_partial": true,
+        "status": "partial"
+      },
+      "human_notes": [
+        "Tenant rent is income-based and the initial dollar field is blank.",
+        "Utility responsibility uses unchecked boxes, and the new-tenant deposit amount is blank.",
+        "The lease has a twelve-month term with automatic renewal."
+      ],
+      "forbidden_substrings": ["guaranteed fair", "safe building"]
+    },
+    {
+      "id": "arizona_scanned_residential_lease",
+      "file": "evals/real_world_inputs/arizona_residential_lease.pdf",
+      "report_required": false,
+      "source": {
+        "publisher": "Arizona Department of Housing",
+        "url": "https://housing.az.gov/sites/default/files/2024-08/Attachment%2014A%20-%20AZ%20Residential%20Lease%20Agreement_0.pdf",
+        "document_id": "Attachment 14A",
+        "revision": "December 2014 PDF",
+        "retrieved_at": "2026-12-06",
+        "sha256": "6590039ea3d13b11c4fd309cde2e4fcb7654f2d5ad6ffa7f25144471fd71fe15"
+      },
+      "document": {"kind": "official_sample_lease", "executed": false, "contains_personal_data": false},
+      "expected_parser": {
+        "status": "rejected",
+        "error_substring": "no extractable text; complete review cannot be guaranteed"
+      },
+      "human_notes": [
+        "This six-page image-only PDF is a deliberate OCR-gap case.",
+        "The safe current behavior is an explicit rejection, not a partial or invented report."
+      ]
+    }
+  ]
+}
