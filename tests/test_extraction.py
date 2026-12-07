@@ -10,6 +10,7 @@ from rentguard.extraction import (
     GeminiQuickExtractionProvider,
     QuickLeaseProfile,
     StaticExtractionProvider,
+    extract_deterministic_minimum,
     extract_lease,
 )
 from rentguard.schemas import Evidence, FeeCategory, FeeItem, LeaseProfile, SourceType
@@ -57,6 +58,69 @@ def test_extraction_rejects_unknown_evidence_links() -> None:
 def test_extraction_requires_evidence() -> None:
     with pytest.raises(ValueError, match="at least one evidence"):
         asyncio.run(extract_lease([], StaticExtractionProvider(LeaseProfile())))
+
+
+def test_deterministic_minimum_recovers_hud_term_and_blank_fields() -> None:
+    evidence = [
+        Evidence(
+            id="lease-page-1",
+            source_type=SourceType.LEASE,
+            source_name="HUD model lease",
+            locator="page 1",
+            text=(
+                "3. Length of Time (Term) For a term of one year commencing on "
+                "term start date."
+            ),
+        ),
+        Evidence(
+            id="lease-page-2",
+            source_type=SourceType.LEASE,
+            source_name="HUD model lease",
+            locator="page 2",
+            text="7. Security Deposit Amount: $____________________.",
+        ),
+        Evidence(
+            id="lease-page-4",
+            source_type=SourceType.LEASE,
+            source_name="HUD model lease",
+            locator="page 4",
+            text="Tenant Rent. Rent amount: $____________________ per month.",
+        ),
+        Evidence(
+            id="lease-page-5",
+            source_type=SourceType.LEASE,
+            source_name="HUD model lease",
+            locator="page 5",
+            text=(
+                "Changes in the Tenant's Share of the Rent. The amount of rent "
+                "the Tenant pays may be changed during the term."
+            ),
+        ),
+    ]
+
+    profile = extract_deterministic_minimum(evidence)
+
+    assert profile.term_months == 12
+    assert profile.rent is None
+    assert profile.deposit is None
+    assert profile.fixed_monthly_throughout_term is False
+    assert profile.rent_evidence_ids == ["lease-page-4"]
+    assert profile.deposit_evidence_ids == ["lease-page-2"]
+    assert "rent" in profile.unknown_fields
+    assert "deposit" in profile.unknown_fields
+
+
+def test_deterministic_minimum_ignores_unscoped_duration() -> None:
+    profile = extract_deterministic_minimum([
+        Evidence(
+            id="notice",
+            source_type=SourceType.LEASE,
+            source_name="Lease",
+            locator="page 1",
+            text="Records may be retained for a term of one year.",
+        )
+    ])
+    assert profile.term_months is None
 
 
 def test_unknown_tenant_paid_electricity_is_reconciled_and_marks_cost_partial() -> None:

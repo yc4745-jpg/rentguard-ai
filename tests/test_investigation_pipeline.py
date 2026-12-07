@@ -182,10 +182,10 @@ def test_extraction_timeout_returns_safe_partial_report():
     assert report.status is ReportStatus.PARTIAL
     assert report.costs.known_monthly_total is None
     assert report.costs.monthly_is_partial is True
-    assert "timed out" in report.profile.unknown_fields[0].lower()
+    assert any("timed out" in field.lower() for field in report.profile.unknown_fields)
     assert any(event.tool == "extract_lease" and event.status == "timeout"
                for event in report.audit_events)
-    assert stages == ["parse", "extract", "partial"]
+    assert stages == ["parse", "extract", "fallback", "calculate", "partial"]
 
 
 def test_quick_extraction_fallback_returns_costs_without_deep_review():
@@ -225,7 +225,7 @@ def test_quick_extraction_fallback_returns_costs_without_deep_review():
     assert stages == ["parse", "extract", "fallback", "calculate", "partial"]
 
 
-def test_both_extraction_deadlines_return_empty_partial_report():
+def test_both_extraction_deadlines_use_deterministic_local_fallback():
     deps = InvestigationDependencies(
         extraction_provider=SlowExtraction(),
         fallback_extraction_provider=SlowExtraction(),
@@ -237,11 +237,26 @@ def test_both_extraction_deadlines_return_empty_partial_report():
     )
     report = asyncio.run(run_investigation(
         InvestigationRequest(),
-        [DocumentFile("lease.txt", b"Base rent is $2,800.")],
+        [DocumentFile(
+            "lease.txt",
+            (
+                b"3. Length of Time (Term) For a term of one year.\n"
+                b"Tenant Rent. Rent amount: $________________.\n"
+                b"Security Deposit Amount: $________________.\n"
+                b"The amount of rent the Tenant pays may be changed during the term."
+            ),
+        )],
         dependencies=deps,
     ))
     assert report.costs.known_monthly_total is None
+    assert report.costs.known_move_in_cash is None
+    assert report.profile.term_months == 12
+    assert report.profile.fixed_monthly_throughout_term is False
+    assert any("exact monthly rent" in question for question in report.questions)
+    assert any("security deposit amount" in question for question in report.questions)
     assert sum(event.status == "timeout" for event in report.audit_events) == 2
+    assert any(event.tool == "extract_lease_deterministic"
+               and event.status == "fallback" for event in report.audit_events)
 
 
 def test_agent_timeout_publishes_only_authoritative_fallback():

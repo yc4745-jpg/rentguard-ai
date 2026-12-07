@@ -198,6 +198,94 @@ async def extract_lease(
     return reconciled
 
 
+_NUMBER_WORDS = {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+}
+_INITIAL_TERM = re.compile(
+    r"(?is)\blength\s+of\s+time\s*\(term\).{0,240}?"
+    r"\bfor\s+a\s+term\s+of\s+"
+    r"(?P<count>\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten)\s+"
+    r"(?P<unit>months?|years?)\b"
+)
+_VARIABLE_RENT = re.compile(
+    r"(?is)\b(?:amount\s+of\s+rent|tenant(?:'s|’s)?\s+(?:share\s+of\s+)?rent)"
+    r".{0,100}?\bmay\s+be\s+changed\s+during\s+the\s+term\b"
+)
+_BLANK_RENT = re.compile(
+    r"(?is)\b(?:rent\s+amount|monthly\s+rent|tenant\s+rent)\s*:\s*\$\s*_+"
+)
+_BLANK_DEPOSIT = re.compile(
+    r"(?is)\bsecurity\s+deposit\b.{0,180}?\b(?:amount\s*:?)?\s*\$\s*_+"
+)
+
+
+def extract_deterministic_minimum(evidence: Sequence[Evidence]) -> LeaseProfile:
+    """Recover a small set of high-confidence facts without a model.
+
+    This is a last-resort availability path after model extraction deadlines. It
+    deliberately understands only explicit section labels and blank form fields;
+    it never interprets a bare dollar amount as rent or deposit.
+    """
+    _require_evidence(evidence)
+    profile = LeaseProfile()
+    linked: list[str] = []
+    terms: list[tuple[int, str]] = []
+
+    for item in evidence:
+        text = item.text
+        match = _INITIAL_TERM.search(text)
+        if match:
+            raw_count = match.group("count").casefold()
+            count = int(raw_count) if raw_count.isdigit() else _NUMBER_WORDS[raw_count]
+            months = count * 12 if match.group("unit").casefold().startswith("year") else count
+            if 1 <= months <= 120:
+                terms.append((months, item.id))
+
+        if _VARIABLE_RENT.search(text):
+            profile.fixed_monthly_throughout_term = False
+            linked.append(item.id)
+
+        if _BLANK_RENT.search(text):
+            profile.rent_evidence_ids.append(item.id)
+            linked.append(item.id)
+
+        if _BLANK_DEPOSIT.search(text):
+            profile.deposit_evidence_ids.append(item.id)
+            linked.append(item.id)
+
+    distinct_terms = {months for months, _ in terms}
+    if len(distinct_terms) == 1:
+        profile.term_months = next(iter(distinct_terms))
+        linked.extend(item_id for _, item_id in terms)
+    elif len(distinct_terms) > 1:
+        profile.unknown_fields.append("term_months")
+
+    profile.rent_evidence_ids = list(dict.fromkeys(profile.rent_evidence_ids))
+    profile.deposit_evidence_ids = list(dict.fromkeys(profile.deposit_evidence_ids))
+    unknown = []
+    if profile.rent is None:
+        unknown.extend(["rent", "rent_due_at_move_in"])
+    if profile.deposit is None:
+        unknown.extend(["deposit", "deposit_due_at_move_in"])
+    if profile.term_months is None:
+        unknown.append("term_months")
+    if profile.fixed_monthly_throughout_term is None:
+        unknown.append("fixed_monthly_throughout_term")
+    profile.unknown_fields = list(dict.fromkeys([*profile.unknown_fields, *unknown]))
+    profile.evidence_ids = list(dict.fromkeys(linked))
+    _validate_profile_evidence(profile, evidence)
+    return profile
+
+
 _RESPONSIBILITY = re.compile(
     r"(?is)(?:\b(?:tenant|resident|renter|lessee)\b.{0,80}"
     r"\b(?:pay|pays|responsible|liable|billed|charged)\b|"
