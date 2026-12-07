@@ -28,7 +28,7 @@ We also ran four unmodified government lease templates as a separate public-form
 
 ## Token cost
 
-A task may use lease extraction, several Investigator calls, one Critic review, and at most one revision. Retrieval also embeds document chunks and queries; precomputed policy embeddings are tracked separately. We record each call’s model, billed input and output tokens, and embedding tokens. Token cost is input tokens times input price plus output tokens times output price, with the embedding charge added separately. PDF parsing, HPD lookup, and Decimal calculations add no model tokens. In a completed Cloud Run test on December 6, 2026, four model requests (extraction, one embedding batch, Investigator, and Critic) used 6,792 input, 1,192 output, and 194 embedding tokens. At Google’s listed Gemini 3.8 Flash rates of $0.75/$3.75 per million input/output tokens, plus the listed Gemini Embedding rate, the estimated total was about $0.0096.
+Token cost: In one completed Cloud Run, which includes lease extraction, investigator calls, and the critic calls, there are 6,792  input tokens, 1,192 output tokens, and 194 embedding tokens. So the overall cost, based on Google’s price, is (6,792 × 0.75 + 1,192 × 3.75 + 194 × 0.15) / 1,000,000, which is about $0.0096. This cost only includes the tokens above we recorded, but does not consider thinking tokens. Also, if you want a run with more investigator calls for revisions, the cost would be more.
 
 ## Metrics
 
