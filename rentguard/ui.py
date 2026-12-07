@@ -31,16 +31,16 @@ PRESETS = {
 }
 
 STAGE_LABELS = {
-    "parse": "Reading the lease document",
-    "extract": "Extracting rent, fees, utilities, and obligations",
-    "fallback": "Recovering essential facts from a slower document",
-    "calculate": "Calculating supported costs",
-    "housing": "Checking live NYC HPD public records",
-    "index": "Retrieving relevant clauses and evidence",
-    "investigator": "Investigator is identifying concerns and hidden rules",
-    "critic": "Critic is checking every claim against the evidence",
-    "revision": "Revising an unsupported or unclear finding",
-    "finalize": "Preparing your renter-friendly report",
+    "parse": "Document parser · Reading uploaded files",
+    "extract": "Lease extraction · Extracting rent, fees, and obligations",
+    "fallback": "Extraction recovery · Recovering essential lease facts",
+    "calculate": "Cost calculator · Calculating supported totals",
+    "housing": "HPD lookup · Checking NYC building records",
+    "index": "Semantic RAG · Embedding and indexing lease evidence",
+    "investigator": "Investigator agent · Reviewing concerns and hidden rules",
+    "critic": "Critic agent · Checking findings against the evidence",
+    "revision": "Investigator agent · Revising findings after Critic feedback",
+    "finalize": "Report builder · Preparing validated findings and questions",
     "complete": "Lease review complete",
     "partial": "Lease review complete with open items",
 }
@@ -956,6 +956,13 @@ def render_app() -> None:
 
                 def update_stage(stage: str) -> None:
                     nonlocal current_stage, step_number
+                    if stage.startswith("tool:"):
+                        tool_labels = {
+                            "tool:retrieve": "Semantic RAG · Searching relevant lease and policy evidence",
+                            "tool:housing": "HPD tool · Reading the building records collected for this review",
+                        }
+                        progress.write(f"↳ {tool_labels.get(stage, stage)}")
+                        return
                     if stage in {"complete", "partial"}:
                         return
                     if current_stage is not None and current_stage != stage:

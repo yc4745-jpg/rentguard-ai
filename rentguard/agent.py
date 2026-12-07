@@ -45,6 +45,8 @@ async def investigate_core(model, critic_model, tools, *, evidence, costs, housi
         if calls >= max_tools or name not in {"retrieve","housing"} or name not in tools or not isinstance(query,str) or len(query)>500:
             audit.append("Blocked tool call"); break
         calls += 1
+        if stage_callback is not None:
+            stage_callback("tool:" + name)
         try:
             output = await asyncio.wait_for(tools[name](query), timeout=15)
         except Exception as exc:
