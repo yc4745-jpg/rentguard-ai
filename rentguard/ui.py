@@ -11,6 +11,7 @@ import streamlit as st
 
 from .documents import DocumentFile, DocumentParseError
 from .fixtures import run_investigation as run_fixture_investigation
+from .followup import answer_followup
 from .investigation import run_investigation as run_live_investigation
 from .schemas import FinalReport, InvestigationRequest, LeaseClause, MatchStatus
 
@@ -75,11 +76,11 @@ p, label, [data-testid="stCaptionContainer"] { line-height: 1.55; }
 .rg-brand span { color: var(--rg-ink) !important; }
 .rg-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; color: #fff; background: var(--rg-forest); font-family: Georgia, serif; font-size: .95rem; box-shadow: 0 5px 16px rgba(31, 79, 63, .18); }
 .rg-nav-note { color: var(--rg-muted); font-size: .82rem; }
-.rg-hero { padding: 4.2rem 0 2.7rem; max-width: 850px; }
+.rg-hero { padding: 2.35rem 0 1.35rem; max-width: 760px; }
 .rg-eyebrow { color: var(--rg-forest); font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 1rem; }
-.rg-hero h1 { font-size: clamp(3rem, 7vw, 5.35rem); line-height: .99; margin: 0 0 1.35rem; max-width: 820px; }
-.rg-hero p { max-width: 680px; color: #4e5b54; font-size: 1.12rem; margin: 0; }
-.rg-trust-row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.6rem; }
+.rg-hero h1 { font-size: clamp(2.25rem, 5vw, 3.75rem); line-height: 1.02; margin: 0 0 .75rem; max-width: 720px; }
+.rg-hero p { max-width: 620px; color: #4e5b54; font-size: 1rem; margin: 0; }
+.rg-trust-row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
 .rg-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .46rem .7rem; border: 1px solid #d5ddd7; border-radius: 999px; background: rgba(255,255,255,.48); color: #42534a; font-size: .78rem; font-weight: 650; }
 .rg-dot { width: 6px; height: 6px; border-radius: 50%; background: #4e816d; }
 
@@ -156,6 +157,18 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
 .rg-question:last-child { border-bottom: 0; }
 .rg-question-num { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 9px; background: var(--rg-sage); color: var(--rg-forest-dark); font-size: .75rem; font-weight: 800; }
 .rg-footnote { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rg-line); color: var(--rg-muted); font-size: .75rem; }
+.rg-chat-intro { margin: 2rem 0 .7rem; padding: 1.05rem 1.15rem; border: 1px solid var(--rg-line); border-radius: 17px; background: var(--rg-card); }
+.rg-chat-intro strong { display: block; color: var(--rg-ink) !important; font-family: Georgia, serif; font-size: 1.25rem; margin-bottom: .2rem; }
+.rg-chat-intro span { color: var(--rg-muted); font-size: .86rem; }
+[data-testid="stChatMessage"] { background: rgba(255,253,248,.72); border: 1px solid var(--rg-line); border-radius: 16px; padding: .5rem .7rem; }
+[data-testid="stChatInput"] { border-color: #bdc9c1 !important; background: var(--rg-card) !important; }
+.rg-explainer { margin-top: 4.4rem; padding: 3rem 0 1rem; border-top: 1px solid var(--rg-line); }
+.rg-explainer h2 { max-width: 700px; margin: 0 0 .75rem !important; }
+.rg-explainer-lead { max-width: 720px; color: var(--rg-muted); margin-bottom: 1.4rem; }
+.rg-explainer-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .85rem; }
+.rg-explainer-card { padding: 1.05rem; border: 1px solid var(--rg-line); border-radius: 16px; background: rgba(255,253,248,.58); }
+.rg-explainer-card strong { color: var(--rg-ink) !important; display: block; margin-bottom: .35rem; }
+.rg-explainer-card span { color: var(--rg-muted); font-size: .84rem; line-height: 1.5; }
 
 @media (max-width: 700px) {
   .block-container { padding: .8rem 1rem 3rem; }
@@ -167,6 +180,7 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
   .rg-fact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rg-fee-row { grid-template-columns: 1fr auto; }
   .rg-fee-meta { grid-column: 1 / -1; }
+  .rg-explainer-grid { grid-template-columns: 1fr; }
 }
 </style>
 """
@@ -295,14 +309,26 @@ def _render_header() -> None:
           <div class="rg-nav-note">A calmer way to read the fine print</div>
         </div>
         <section class="rg-hero">
-          <div class="rg-eyebrow">Before you sign</div>
-          <h1>Know what your lease is really asking of you.</h1>
-          <p>Bring the fine print into focus: expected costs, unclear obligations,
-          building history, and the questions worth asking your landlord.</p>
-          <div class="rg-trust-row">
-            <span class="rg-chip"><i class="rg-dot"></i> Evidence-linked</span>
-            <span class="rg-chip"><i class="rg-dot"></i> NYC building context</span>
-            <span class="rg-chip"><i class="rg-dot"></i> No account required</span>
+          <div class="rg-eyebrow">Lease review, before you sign</div>
+          <h1>Upload your lease. See what deserves attention.</h1>
+          <p>RentGuard organizes the costs, important terms, and open questions in one evidence-linked review.</p>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _render_explainer() -> None:
+    st.markdown(
+        """
+        <section class="rg-explainer">
+          <div class="rg-eyebrow">How RentGuard helps</div>
+          <h2>Bring the fine print into focus.</h2>
+          <p class="rg-explainer-lead">A lease can hide meaningful costs and responsibilities in ordinary-looking language. RentGuard turns those pages into a review you can question and verify.</p>
+          <div class="rg-explainer-grid">
+            <div class="rg-explainer-card"><strong>Start with the facts</strong><span>See supported rent, deposits, recurring charges, utilities, and move-in costs without treating missing amounts as zero.</span></div>
+            <div class="rg-explainer-card"><strong>Notice what is easy to miss</strong><span>Surface unclear obligations, potentially one-sided terms, conflicts, and clauses worth confirming before signing.</span></div>
+            <div class="rg-explainer-card"><strong>Keep asking questions</strong><span>Ask about the reviewed lease and receive a concise answer grounded in the extracted report and source evidence.</span></div>
           </div>
         </section>
         """,
@@ -544,6 +570,47 @@ def render_report(report: FinalReport) -> None:
     )
 
 
+def render_followup_chat(report: FinalReport) -> None:
+    st.markdown(
+        """
+        <div class="rg-chat-intro">
+          <strong>Ask about this lease</strong>
+          <span>Ask a follow-up question about a fee, clause, responsibility, or concern. Answers stay grounded in this review and its source evidence.</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    messages = st.session_state.setdefault("rentguard_chat", [])
+    for message in messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
+    question = st.chat_input(
+        "For example: Can this fee increase during the lease?",
+        key="rentguard_followup_question",
+    )
+    if question:
+        messages.append({"role": "user", "content": question})
+        with st.chat_message("user"):
+            st.markdown(question)
+        with st.chat_message("assistant"):
+            with st.spinner("Checking the lease evidence..."):
+                try:
+                    answer = asyncio.run(answer_followup(
+                        question,
+                        report,
+                        history=messages[:-1],
+                    ))
+                except Exception:
+                    logger.exception("Lease follow-up failed")
+                    answer = (
+                        "I couldn't answer that question just now. The review above is still "
+                        "available; please try the question again shortly."
+                    )
+            st.markdown(answer)
+        messages.append({"role": "assistant", "content": answer})
+
+
 def _build_request(preset_label: str) -> InvestigationRequest:
     return InvestigationRequest(
         preset=PRESETS[preset_label],
@@ -599,6 +666,7 @@ def render_app() -> None:
     if run_clicked:
         request = _build_request(preset_label)
         st.session_state.pop("rentguard_report", None)
+        st.session_state.pop("rentguard_chat", None)
         try:
             if uploaded is None:
                 progress = st.status("Opening the sample review", expanded=True)
@@ -657,3 +725,6 @@ def render_app() -> None:
     saved_report = st.session_state.get("rentguard_report")
     if saved_report is not None:
         render_report(saved_report)
+        render_followup_chat(saved_report)
+
+    _render_explainer()
