@@ -39,7 +39,10 @@ class GeminiFollowupProvider:
                 system_instruction=(
                     "You answer a renter's follow-up question using only the supplied "
                     "RentGuard report and lease evidence. Do not invent missing terms, "
-                    "amounts, legal rights, or jurisdiction-specific conclusions. Cite "
+                    "amounts, legal rights, or jurisdiction-specific conclusions. "
+                    "Use the supplied baseline costs; do not add conditional penalties or "
+                    "unselected optional services to normal rent. Explain their triggers "
+                    "and keep unknown applicability unresolved. Cite "
                     "each lease-based claim with its evidence ID in square brackets. If "
                     "the answer is not supported, say the lease review does not establish "
                     "it and suggest what to ask the landlord. Be concise, plain-language, "

@@ -22,6 +22,7 @@ from .extraction import (
     ExtractionProvider,
     GeminiExtractionProvider,
     GeminiQuickExtractionProvider,
+    GeminiClauseRecoveryProvider,
     extract_deterministic_minimum,
     extract_lease,
 )
@@ -32,6 +33,8 @@ from .housing import (
     resolve_preset_address,
 )
 from .models import GeminiJsonModel, ModelResponseError
+from .diagnostics import safe_error_detail
+from .timing import within_budget
 from .upload_check import check_upload_content
 from .retrieval import (
     EmbeddingProvider,
@@ -64,10 +67,13 @@ class InvestigationDependencies:
     investigator_model: Any
     critic_model: Any
     fallback_extraction_provider: ExtractionProvider | None = None
+    clause_recovery_provider: Any | None = None
     snapshot_root: Path = HPD_ROOT
     extraction_timeout_seconds: float = 70.0
     fallback_extraction_timeout_seconds: float = 25.0
-    agent_timeout_seconds: float = 120.0
+    agent_timeout_seconds: float = 180.0
+    pipeline_timeout_seconds: float = 270.0
+    clause_recovery_timeout_seconds: float = 30.0
     index_timeout_seconds: float = 30.0
     live_hpd_lookup: Callable[[AddressInput], tuple[BuildingReport, list[Evidence]]] | None = None
     hpd_timeout_seconds: float = 40.0
@@ -78,12 +84,14 @@ def production_dependencies() -> InvestigationDependencies:
     return InvestigationDependencies(
         extraction_provider=GeminiExtractionProvider(),
         fallback_extraction_provider=GeminiQuickExtractionProvider(),
+        clause_recovery_provider=GeminiClauseRecoveryProvider(),
         embedding_provider=GeminiEmbeddingProvider(),
         investigator_model=GeminiJsonModel(role="investigator"),
         critic_model=GeminiJsonModel(role="critic"),
         extraction_timeout_seconds=settings.extraction_timeout_seconds,
         fallback_extraction_timeout_seconds=settings.fallback_extraction_timeout_seconds,
         agent_timeout_seconds=settings.agent_timeout_seconds,
+        pipeline_timeout_seconds=settings.pipeline_timeout_seconds,
         live_hpd_lookup=load_live_building_report,
     )
 
@@ -100,6 +108,7 @@ async def run_investigation(
     """Run parsing, extraction, arithmetic, retrieval, HPD, review, and gating."""
     deps = dependencies or production_dependencies()
     audit: list[AuditEvent] = []
+    deadline = perf_counter() + deps.pipeline_timeout_seconds
 
     _stage(stage_callback, "parse")
     started = perf_counter()
@@ -122,17 +131,17 @@ async def run_investigation(
     used_extraction_fallback = False
     fallback_label = "quick extraction fallback"
     try:
-        profile = await asyncio.wait_for(
+        profile = await within_budget(
             extract_lease(document_evidence, deps.extraction_provider),
-            timeout=deps.extraction_timeout_seconds,
+            deps.extraction_timeout_seconds, deadline,
         )
     except Exception as extraction_error:
         extraction_timed_out = isinstance(extraction_error, TimeoutError)
         audit.append(_event(
             "extract_lease",
             started,
-            (f"timed out after {deps.extraction_timeout_seconds:g} seconds"
-             if extraction_timed_out else type(extraction_error).__name__),
+            ("timed out at the extraction or overall review deadline"
+             if extraction_timed_out else safe_error_detail(extraction_error, role="extraction")),
             status="timeout" if extraction_timed_out else "fallback",
         ))
         if deps.fallback_extraction_provider is None:
@@ -142,24 +151,24 @@ async def run_investigation(
             audit.append(_event(
                 "extract_lease_deterministic",
                 perf_counter(),
-                "model fallback unavailable; high-confidence local facts recovered",
+                "model fallback unavailable; local extraction attempted; check returned fields",
                 status="fallback",
             ))
         else:
             _stage(stage_callback, "fallback")
             fallback_started = perf_counter()
             try:
-                profile = await asyncio.wait_for(
+                profile = await within_budget(
                     extract_lease(document_evidence, deps.fallback_extraction_provider),
-                    timeout=deps.fallback_extraction_timeout_seconds,
+                    deps.fallback_extraction_timeout_seconds, deadline,
                 )
             except Exception as fallback_error:
                 audit.append(_event(
                     "extract_lease_fallback",
                     fallback_started,
-                    (f"timed out after {deps.fallback_extraction_timeout_seconds:g} seconds"
+                    ("timed out at the quick extraction or overall review deadline"
                      if isinstance(fallback_error, TimeoutError)
-                     else type(fallback_error).__name__),
+                     else safe_error_detail(fallback_error, role="quick_extraction")),
                     status="timeout" if isinstance(fallback_error, TimeoutError) else "fallback",
                 ))
                 deterministic_started = perf_counter()
@@ -168,7 +177,7 @@ async def run_investigation(
                 audit.append(_event(
                     "extract_lease_deterministic",
                     deterministic_started,
-                    "both model extractors unavailable; high-confidence local facts recovered",
+                    "both model extractors unavailable; local extraction attempted; check returned fields",
                     status="fallback",
                 ))
             else:
@@ -188,6 +197,25 @@ async def run_investigation(
     if not used_extraction_fallback:
         audit.append(_event("extract_lease", started, "structured LeaseProfile validated"))
 
+    if used_extraction_fallback and fallback_label != "deterministic local extraction" and deps.clause_recovery_provider is not None:
+        _stage(stage_callback, "clause_recovery")
+        recovery_started = perf_counter()
+        try:
+            recovered = await within_budget(
+                deps.clause_recovery_provider.extract_clauses(document_evidence),
+                deps.clause_recovery_timeout_seconds, deadline,
+            )
+            known_ids = {item.id for item in document_evidence}
+            for item in [*recovered.clauses, *recovered.conflicts]:
+                if not item.evidence_ids or not set(item.evidence_ids) <= known_ids:
+                    raise ValueError("Clause recovery returned unsupported references")
+            profile.clauses = recovered.clauses
+            profile.conflicts = recovered.conflicts
+            audit.append(_event("recover_clauses", recovery_started, f"{len(recovered.clauses)} cited clauses recovered; monetary fields unchanged"))
+        except Exception as exc:
+            audit.append(_event("recover_clauses", recovery_started, safe_error_detail(exc, role="clause_recovery"),
+                                status="timeout" if isinstance(exc, TimeoutError) else "fallback"))
+
     _stage(stage_callback, "calculate")
     started = perf_counter()
     cost_profile, extra_unknown = cost_profile_from_lease(profile)
@@ -204,9 +232,14 @@ async def run_investigation(
         building_evidence = []
         building_source = "Property is outside New York; NYC HPD lookup skipped"
     else:
-        building, building_evidence, building_source = await _building_for_request(
-            request, deps,
-        )
+        try:
+            building, building_evidence, building_source = await within_budget(
+                _building_for_request(request, deps), deps.hpd_timeout_seconds + 1, deadline,
+            )
+        except TimeoutError:
+            building = BuildingReport(status=MatchStatus.UNAVAILABLE, address=request.address, data_complete=False)
+            building_evidence = []
+            building_source = "Building lookup did not finish within the available review budget"
     audit.append(AuditEvent(
         tool="load_building_snapshot",
         status="matched" if building.status == MatchStatus.MATCHED else "unavailable",
@@ -256,8 +289,10 @@ async def run_investigation(
             questions=questions,
             evidence=final_evidence,
             audit_events=audit,
-            usage=_usage(deps),
+            usage=_usage(deps, audit=audit),
             status=ReportStatus.PARTIAL,
+            property_state=upload_check.property_state,
+            references_attachments=upload_check.references_attachments,
         )
         _stage(stage_callback, "partial")
         return report
@@ -272,15 +307,15 @@ async def run_investigation(
     index = None
     index_error = None
     try:
-        index = await asyncio.wait_for(
+        index = await within_budget(
             SemanticIndex.build(retrieval_corpus, deps.embedding_provider),
-            timeout=deps.index_timeout_seconds,
+            deps.index_timeout_seconds, deadline,
         )
         audit.append(_event("semantic_index", started, f"{len(retrieval_corpus)} chunks indexed"))
     except Exception as exc:
         index_error = exc
         audit.append(_event(
-            "semantic_index", started, type(exc).__name__,
+            "semantic_index", started, safe_error_detail(exc, role="semantic_index"),
             status="timeout" if isinstance(exc, TimeoutError) else "fallback",
         ))
 
@@ -288,7 +323,13 @@ async def run_investigation(
     known_ids = {item.id for item in final_evidence}
 
     async def retrieve_tool(query: str) -> list[dict[str, Any]]:
-        hits = await retrieve(query, index, top_k=5)
+        retrieved_started = perf_counter()
+        try:
+            hits = await retrieve(query, index, top_k=5)
+        except BaseException as exc:
+            audit.append(_event("retrieve", retrieved_started, safe_error_detail(exc, role="retrieval"), status="fallback"))
+            raise
+        audit.append(_event("retrieve", retrieved_started, f"{len(hits)} evidence hits"))
         for item in hits:
             if item.id not in known_ids:
                 final_evidence.append(item)
@@ -304,13 +345,30 @@ async def run_investigation(
 
     started = perf_counter()
     agent_review_degraded = False
+    agent_budget = min(deps.agent_timeout_seconds, max(0.0, deadline - perf_counter()))
+
+    def traced_model(role, model):
+        async def call(instructions, context):
+            call_started = perf_counter()
+            try:
+                result = await model(instructions, context)
+            except asyncio.CancelledError:
+                audit.append(_event(role + "_call", call_started, "Cancelled at the agent or overall review deadline", status="timeout"))
+                raise
+            except Exception as exc:
+                audit.append(_event(role + "_call", call_started, safe_error_detail(exc, role=role), status="fallback"))
+                raise
+            audit.append(_event(role + "_call", call_started, "Response returned; content still requires validation"))
+            return result
+        return call
+
     try:
         if index_error is not None:
             raise RuntimeError("Semantic index unavailable") from index_error
-        agent_result = await asyncio.wait_for(
+        agent_result = await within_budget(
             investigate_core(
-                deps.investigator_model,
-                deps.critic_model,
+                traced_model("investigator", deps.investigator_model),
+                traced_model("critic", deps.critic_model),
                 {"retrieve": retrieve_tool, "housing": housing_tool},
                 evidence=[item.model_dump(mode="json") for item in final_evidence],
                 costs=authoritative_costs,
@@ -321,7 +379,7 @@ async def run_investigation(
                 claim_sources=bindings,
                 stage_callback=stage_callback,
             ),
-            timeout=deps.agent_timeout_seconds,
+            deps.agent_timeout_seconds, deadline,
         )
         tool_failures = any(
             item.startswith("Tool unavailable:") or item == "Blocked tool call"
@@ -348,7 +406,7 @@ async def run_investigation(
         audit.append(_event(
             "investigate_core",
             started,
-            f"timed out after {deps.agent_timeout_seconds:g} seconds",
+            f"timed out after {agent_budget:.3f} seconds available; configured agent cap={deps.agent_timeout_seconds:g}s; overall budget={deps.pipeline_timeout_seconds:g}s",
             status="timeout",
         ))
     except Exception as exc:
@@ -364,7 +422,7 @@ async def run_investigation(
             ],
             "tool_calls": 0,
         }
-        detail = type(exc).__name__
+        detail = safe_error_detail(exc, role="agent_review")
         if isinstance(exc, ModelResponseError):
             detail += f"; role={exc.role}; reason={exc.reason}; code={exc.code}"
         if index_error is not None:
@@ -388,14 +446,14 @@ async def run_investigation(
     )
     if used_extraction_fallback:
         questions = _merge_questions([
-            "The quick extractor did not review all lease clauses and conflicts. "
-            "Read the original lease and retry for a full clause extraction."
+            "Full extraction used recovery. Available clauses and costs are shown, "
+            "but the complete profile was not verified; check open items against the original lease."
         ], questions)
     if upload_check.limited:
         questions = _merge_questions([
             "Can you provide the complete main lease and its selected terms, alongside these supporting documents?"
         ], questions)
-    usage = _usage(deps, index)
+    usage = _usage(deps, index, audit=audit)
     status = (
         ReportStatus.COMPLETE
         if costs.complete and building.data_complete and not agent_review_degraded
@@ -412,6 +470,8 @@ async def run_investigation(
         audit_events=audit,
         usage=usage,
         status=status,
+        property_state=upload_check.property_state,
+        references_attachments=upload_check.references_attachments,
     )
     _stage(stage_callback, "complete" if status == ReportStatus.COMPLETE else "partial")
     return report
@@ -541,6 +601,8 @@ def _fallback_questions(
         questions.append(
             f"What is the amount and payment timing for {fee.name}?"
         )
+    for fee in costs.unclassified_fees:
+        questions.append(f"Does {fee.name} apply to this tenant during the initial term, and under what conditions?")
 
     for conflict in profile.conflicts:
         questions.append(
@@ -657,10 +719,12 @@ def _published_output(raw: list[dict[str, Any]]) -> tuple[list[Finding], list[st
 def _usage(
     deps: InvestigationDependencies,
     index: SemanticIndex | None = None,
+    *, audit: Iterable[AuditEvent] = (),
 ) -> Usage:
     providers = (
         deps.extraction_provider,
         deps.fallback_extraction_provider,
+        deps.clause_recovery_provider,
         deps.investigator_model,
         deps.critic_model,
     )
@@ -672,6 +736,11 @@ def _usage(
         ),
         output_tokens=sum(int(getattr(item, "output_tokens", 0)) for item in providers),
         embedding_tokens=(index.embedding_tokens + index.query_tokens) if index else 0,
+        model_calls_attempted=sum(int(getattr(item, "calls_attempted", 0)) for item in providers),
+        usage_incomplete=(any(bool(getattr(item, "usage_incomplete", False)) for item in providers)
+                          or any(event.status in {"timeout", "fallback"} and event.tool in {
+                              "extract_lease", "extract_lease_fallback", "investigate_core", "semantic_index"
+                          } for event in audit)),
     )
 
 

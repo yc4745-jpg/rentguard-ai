@@ -42,6 +42,7 @@ STAGE_LABELS = {
     "check_upload": "Upload check · Checking for a lease or related documents",
     "extract": "Lease extraction · Extracting rent, fees, and obligations",
     "fallback": "Extraction recovery · Recovering essential lease facts",
+    "clause_recovery": "Clause recovery · Checking terms after partial extraction",
     "calculate": "Cost calculator · Calculating supported totals",
     "housing": "HPD lookup · Checking NYC building records",
     "index": "Semantic RAG · Embedding and indexing lease evidence",
@@ -380,6 +381,14 @@ def render_report(report: FinalReport) -> None:
         unsafe_allow_html=True,
     )
     _render_status(report)
+    if report.property_state not in {None, "NY"}:
+        st.info(
+            f"This lease identifies a property in {report.property_state}. "
+            "The review describes the document's terms and costs. NYC HPD records do not apply; "
+            "local legal enforceability has not been assessed."
+        )
+    if report.references_attachments:
+        st.info("The lease references attachments or riders. Confirm that all were uploaded, including any fee or move-out schedule.")
 
     if any(event.tool == "check_upload" and event.status == "limited"
            for event in report.audit_events):
@@ -400,6 +409,8 @@ def render_report(report: FinalReport) -> None:
             """,
             unsafe_allow_html=True,
         )
+    elif any(event.tool == "recover_clauses" and event.status == "passed" for event in report.audit_events):
+        st.info("Lease clauses were recovered in a separate pass after full extraction failed. The review remains partial; verify the open items against the original documents.")
 
     degraded_review = next((
         event for event in report.audit_events
@@ -459,29 +470,35 @@ def render_report(report: FinalReport) -> None:
         + '</div>',
         unsafe_allow_html=True,
     )
-    if any(fee.due_at_move_in is not True for fee in report.costs.one_time_fees):
-        st.caption(
-            "The initial-term subtotal includes one-time fees only when they are "
-            "explicitly due at move-in. Other listed fees may apply later or only "
-            "after a specific event."
-        )
+    st.caption(
+        "Baseline totals include confirmed required charges. Required fees payable later "
+        "still count toward the initial term. Refundable deposits count toward move-in cash "
+        "only when due then, and are excluded from non-refundable spending."
+    )
 
     rows = fee_rows(report)
     if rows:
-        st.markdown("#### Fees, utilities, and amenities")
-        st.markdown(
-            '<div class="rg-fee-list">'
-            + "".join(
-                '<div class="rg-fee-row">'
-                f'<div><div class="rg-fee-name">{escape(row["name"])}</div>'
-                f'<div class="rg-fee-meta">{escape(row["timing"])} · {escape(row["status"])}</div></div>'
-                f'<div class="rg-fee-amount">{escape(row["amount"])}</div>'
-                '</div>'
-                for row in rows
-            )
-            + '</div>',
-            unsafe_allow_html=True,
-        )
+        evidence_by_id = {item.id: item for item in report.evidence}
+        for group in ("Required charges", "Refundable deposits", "Possible charges and penalties", "Applicability to confirm"):
+            grouped = [row for row in rows if row["group"] == group]
+            if not grouped:
+                continue
+            st.markdown(f"#### {group}")
+            if group == "Possible charges and penalties":
+                st.caption("Not included in baseline totals. These are not assumed debts; each needs its own trigger or service selection.")
+            elif group == "Applicability to confirm":
+                st.caption("Excluded from baseline totals until the lease establishes whether the charge applies to you.")
+            for row in grouped:
+                with st.expander(f'{row["name"]} · {row["amount"]}'):
+                    st.write(f'{row["status"]} · {row["timing"]}')
+                    if row["condition"]:
+                        st.write(row["condition"])
+                    ids = [item_id for fee in report.profile.fees if fee.name == row["name"]
+                           for item_id in fee.evidence_ids]
+                    st.caption("Evidence: " + "; ".join(dict.fromkeys(
+                        f"{evidence_by_id[item_id].source_name} · {evidence_by_id[item_id].locator}"
+                        for item_id in ids if item_id in evidence_by_id
+                    )))
     else:
         st.caption("No additional fee, utility, or amenity amount was extracted.")
 
@@ -641,11 +658,13 @@ def render_report(report: FinalReport) -> None:
             hide_index=True,
         )
         st.caption(
-            f"Usage: {report.usage.input_tokens:,} input · "
+            f"Recorded usage: {report.usage.input_tokens:,} input · "
             f"{report.usage.output_tokens:,} output · "
             f"{report.usage.embedding_tokens:,} embedding tokens"
         )
-        if any(event.status in {"timeout", "fallback"} and event.tool in {
+        if report.usage.model_calls_attempted:
+            st.caption(f"{report.usage.model_calls_attempted} model request(s) attempted. Token counts cover returned usage, not necessarily every attempted request.")
+        if report.usage.usage_incomplete or any(event.status in {"timeout", "fallback"} and event.tool in {
             "extract_lease", "extract_lease_fallback", "investigate_core", "semantic_index"
         } for event in report.audit_events):
             st.caption("Recorded usage may omit failed or timed-out model calls; it is not a final bill.")

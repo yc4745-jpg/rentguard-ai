@@ -31,7 +31,7 @@ class EvidenceAwareExtraction:
             term_months=12,
             fixed_monthly_throughout_term=True,
             fees=[
-                FeeItem(
+                FeeItem(applicability="required",
                     name="Facility fee",
                     amount=Decimal("75"),
                     category=FeeCategory.MONTHLY,
@@ -111,7 +111,7 @@ class UncertainExtraction:
         return LeaseProfile(
             term_months=12,
             fixed_monthly_throughout_term=False,
-            fees=[FeeItem(
+            fees=[FeeItem(applicability="required",
                 name="Utilities",
                 amount=None,
                 category=FeeCategory.UNKNOWN,
@@ -246,6 +246,33 @@ def test_quick_extraction_fallback_continues_retrieval_and_agent_review():
                for event in report.audit_events)
     assert stages == ["parse", "check_upload", "extract", "fallback", "calculate",
                       "index", "investigator", "critic", "finalize", "partial"]
+
+
+@pytest.mark.parametrize("bad_reference", [False, True])
+def test_quick_extraction_recovers_cited_clauses_without_changing_money(bad_reference):
+    from rentguard.extraction import ClauseRecovery
+    from rentguard.schemas import LeaseClause
+
+    class Recovery:
+        async def extract_clauses(self, evidence):
+            return ClauseRecovery(clauses=[LeaseClause(name="Entry notice",
+                summary="Landlord must give notice before entry.",
+                evidence_ids=["invented" if bad_reference else evidence[0].id])])
+
+    deps = InvestigationDependencies(extraction_provider=SlowExtraction(),
+        fallback_extraction_provider=EvidenceAwareExtraction(), clause_recovery_provider=Recovery(),
+        embedding_provider=HashEmbeddingProvider(), investigator_model=SlowInvestigator(),
+        critic_model=PassingCritic(), extraction_timeout_seconds=.01)
+    report = asyncio.run(run_investigation(InvestigationRequest(), [DocumentFile("lease.txt",
+        b"Residential lease agreement. Base rent is $2,800. Facility fee is $75 per month. "
+        b"Tenant and landlord agree to a 12-month lease term. Landlord must give notice before entry.")],
+        dependencies=deps))
+    assert report.status is ReportStatus.PARTIAL
+    assert report.profile.rent == Decimal("2800")
+    assert bool(report.profile.clauses) is not bad_reference
+    event = next(item for item in report.audit_events if item.tool == "recover_clauses")
+    assert event.status == ("fallback" if bad_reference else "passed")
+    assert any(item.tool == "investigate_core" and item.status == "passed" for item in report.audit_events)
 
 
 def test_both_extraction_deadlines_use_deterministic_local_fallback():

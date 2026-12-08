@@ -33,7 +33,7 @@ def profile(item_id: str = "lease-rent") -> LeaseProfile:
         rent=Decimal("2800"),
         term_months=12,
         fees=[
-            FeeItem(
+            FeeItem(applicability="required",
                 name="Base rent",
                 amount=Decimal("2800"),
                 category=FeeCategory.MONTHLY,
@@ -70,7 +70,7 @@ def test_extraction_requires_evidence() -> None:
 ])
 def test_qualified_fee_is_unknown_and_excluded_from_known_totals(text: str) -> None:
     evidence = evidence_item().model_copy(update={"text": text})
-    initial = LeaseProfile(fees=[FeeItem(
+    initial = LeaseProfile(fees=[FeeItem(applicability="required",
         name="Additional charge", amount=Decimal("20"),
         category=FeeCategory.ONE_TIME, due_at_move_in=True,
         evidence_ids=[evidence.id],
@@ -90,7 +90,7 @@ def test_fixed_fee_survives_unrelated_cap_on_same_page() -> None:
     evidence = evidence_item().model_copy(update={"text": (
         "The mandatory move-in fee is $100. Background checks cannot exceed $20."
     )})
-    initial = LeaseProfile(fees=[FeeItem(
+    initial = LeaseProfile(fees=[FeeItem(applicability="required",
         name="Move-in fee", amount=Decimal("100"), category=FeeCategory.ONE_TIME,
         evidence_ids=[evidence.id],
     )])
@@ -234,7 +234,7 @@ def test_unknown_tenant_paid_electricity_is_reconciled_and_marks_cost_partial() 
 
 def test_reconciliation_does_not_duplicate_existing_utility_fee() -> None:
     existing = profile().model_copy(deep=True)
-    existing.fees.append(FeeItem(
+    existing.fees.append(FeeItem(applicability="required",
         name="Electricity",
         amount=None,
         category=FeeCategory.MONTHLY,
@@ -266,7 +266,7 @@ def test_reconciliation_preserves_monthly_utility_admin_fee_without_generic_dupl
     )
     initial = profile().model_copy(deep=True)
     for name in ("Electricity", "Water", "Utilities"):
-        initial.fees.append(FeeItem(
+        initial.fees.append(FeeItem(applicability="required",
             name=name, amount=None, category=FeeCategory.MONTHLY,
             evidence_ids=[source.id],
         ))
@@ -379,5 +379,6 @@ def test_gemini_formula_fee_becomes_unknown_instead_of_failing_profile() -> None
     cost_profile, unknown = cost_profile_from_lease(result)
     costs = to_cost_breakdown(calculate_cost(cost_profile), unknown)
     assert costs.complete is False
-    assert [fee.name for fee in costs.unknown_fees] == ["Late fee"]
+    assert [fee.name for fee in costs.potential_fees] == ["Late fee"]
+    assert "lesser of $50.00" in costs.potential_fees[0].condition
 

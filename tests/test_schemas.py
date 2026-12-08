@@ -25,7 +25,7 @@ def test_hidden_fee_totals_match_acceptance_example() -> None:
 
 def test_contract_rejects_negative_fee() -> None:
     with pytest.raises(ValidationError):
-        FeeItem(name="Invalid", amount=Decimal("-1"), category=FeeCategory.MONTHLY)
+        FeeItem(applicability="required", name="Invalid", amount=Decimal("-1"), category=FeeCategory.MONTHLY)
 
 
 def test_report_rejects_unknown_evidence_link() -> None:

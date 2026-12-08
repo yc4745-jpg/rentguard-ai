@@ -17,7 +17,7 @@
     "one_time_fees": [],
     "refundable_fees": [],
     "unknown_fees": [
-      {"name": "Lease costs", "amount": null, "category": "unknown", "evidence_ids": []}
+      {"name": "Lease costs", "amount": null, "category": "unknown", "applicability": "required", "evidence_ids": []}
     ],
     "complete": false,
     "assumptions": ["No lease was supplied; zero means no known cost, not a free lease."],

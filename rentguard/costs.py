@@ -12,7 +12,8 @@ from decimal import Decimal
 import re
 from typing import Literal
 
-from .schemas import CostBreakdown, FeeCategory, FeeItem, LeaseProfile
+from .schemas import CostBreakdown, FeeCategory, FeeItem, LeaseProfile, FeeApplicability
+from .fees import effective_applicability
 
 
 Category = Literal["rent", "recurring_fee", "utility", "one_time_fee", "refundable_charge"]
@@ -32,6 +33,8 @@ class CostLine:
     amount: Decimal | str | int | None
     evidence_ids: tuple[str, ...]
     due_at_move_in: bool | None = None
+    applicability: FeeApplicability = FeeApplicability.REQUIRED
+    condition: str | None = None
 
 
 @dataclass(frozen=True)
@@ -51,6 +54,7 @@ class CountedLine:
     amount: Decimal
     evidence_ids: tuple[str, ...]
     due_at_move_in: bool | None
+    condition: str | None = None
 
 
 @dataclass(frozen=True)
@@ -72,6 +76,7 @@ class CalculatedCosts:
     term_total_unavailable_reason: str | None
     counted_lines: tuple[CountedLine, ...]
     unresolved_lines: tuple[UnresolvedLine, ...]
+    excluded_lines: tuple[CostLine, ...] = ()
 
     def as_dict(self) -> dict:
         """JSON-ready values; money is a string to preserve cents exactly."""
@@ -81,6 +86,8 @@ class CalculatedCosts:
             result[field] = f"{value:.2f}" if value is not None else None
         for line in result["counted_lines"]:
             line["amount"] = f"{line['amount']:.2f}"
+        for line in result["excluded_lines"]:
+            line["amount"] = f"{line['amount']:.2f}" if line["amount"] is not None else None
         return result
 
 
@@ -133,15 +140,27 @@ def calculate_cost(profile: CostProfile) -> CalculatedCosts:
         raise CostInputError("fixed_monthly_throughout_term must be true, false, or unknown.")
 
     groups: dict[tuple[str, str], list[tuple[str, Category, Decimal | None, tuple[str, ...], bool | None]]] = {}
+    excluded: list[CostLine] = []
+    conditions: dict[tuple[str, str], list[str]] = {}
     for line in profile.lines:
         checked = _checked_line(line)
         label, category, *_ = checked
+        try:
+            applicability = effective_applicability(label, line.applicability)
+        except ValueError as exc:
+            raise CostInputError("Invalid fee applicability") from exc
+        if applicability != FeeApplicability.REQUIRED:
+            excluded.append(CostLine(label, category, checked[2], checked[3], checked[4],
+                                     applicability, line.condition))
+            continue
         key = (category, "base rent" if category == "rent" else label.casefold())
         groups.setdefault(key, []).append(checked)
+        if line.condition:
+            conditions.setdefault(key, []).append(line.condition)
 
     counted: list[CountedLine] = []
     unresolved: list[UnresolvedLine] = []
-    for entries in groups.values():
+    for key, entries in groups.items():
         label, category = entries[0][:2]
         ids = tuple(dict.fromkeys(eid for entry in entries for eid in entry[3]))
         amounts = {entry[2] for entry in entries if entry[2] is not None}
@@ -154,26 +173,21 @@ def calculate_cost(profile: CostProfile) -> CalculatedCosts:
             unresolved.append(UnresolvedLine(label, category, "unknown_amount", ids))
         else:
             counted.append(CountedLine(label, category, next(iter(amounts)), ids,
-                                       next(iter(due_values)) if due_values else None))
+                                       next(iter(due_values)) if due_values else None,
+                                       " · ".join(dict.fromkeys(conditions.get(key, []))) or None))
 
     rent_present = any(line.category == "rent" for line in counted)
     monthly = sum((line.amount for line in counted if line.category in MONTHLY), Decimal("0.00"))
     monthly_value = monthly if rent_present else None
     monthly_partial = not rent_present or any(line.category in MONTHLY for line in unresolved)
 
-    # An amount can be specified without the charge being guaranteed: returned
-    # checks, renewals, and other triggered fees are not baseline term costs.
-    # The shared contract records due-at-move-in, but no general applicability
-    # flag. Count only one-time charges explicitly due at move-in; leave all
-    # other one-time amounts visible as potential charges outside this subtotal.
+    # Applicability and payment timing are independent. Required one-time fees
+    # belong to the term cost even when payable after move-in.
     one_time = sum((
         line.amount for line in counted
-        if line.category == "one_time_fee" and line.due_at_move_in is True
+        if line.category == "one_time_fee"
     ), Decimal("0.00"))
-    excluded_one_time = any(
-        line.category == "one_time_fee" and line.due_at_move_in is not True
-        for line in counted
-    )
+    applicability_unknown = any(line.applicability == FeeApplicability.UNKNOWN for line in excluded)
     if term is None:
         term_reason = "unknown_term"
     elif not rent_present:
@@ -183,7 +197,8 @@ def calculate_cost(profile: CostProfile) -> CalculatedCosts:
     else:
         term_reason = None
     term_value = monthly * term + one_time if term_reason is None else None
-    term_partial = term_value is None or monthly_partial or excluded_one_time or any(
+    monthly_partial = monthly_partial or applicability_unknown
+    term_partial = term_value is None or monthly_partial or applicability_unknown or any(
         line.category == "one_time_fee" for line in unresolved
     )
 
@@ -201,7 +216,9 @@ def calculate_cost(profile: CostProfile) -> CalculatedCosts:
     else:
         # A zero lower bound is too easy to misread as "nothing is due."
         move_in_value = None
-    move_in_partial = move_in_value is None or any(line.due_at_move_in is None for line in counted) or bool(unresolved)
+    move_in_partial = move_in_value is None or any(line.due_at_move_in is None for line in counted) or bool(unresolved) or applicability_unknown
+    if move_in_value == 0 and applicability_unknown:
+        move_in_value = None
 
     return CalculatedCosts(
         known_monthly_cost=monthly_value,
@@ -213,6 +230,7 @@ def calculate_cost(profile: CostProfile) -> CalculatedCosts:
         term_total_unavailable_reason=term_reason,
         counted_lines=tuple(counted),
         unresolved_lines=tuple(unresolved),
+        excluded_lines=tuple(excluded),
     )
 
 
@@ -244,7 +262,10 @@ def cost_profile_from_lease(profile: LeaseProfile) -> tuple[CostProfile, list[Fe
             unknown.append(fee.model_copy(deep=True))
             continue
         category = category_map[fee.category]
-        has_refundable_fee = has_refundable_fee or category == "refundable_charge"
+        has_refundable_fee = has_refundable_fee or (
+            category == "refundable_charge" and fee.name.casefold() in {"security deposit", "deposit"}
+            and fee.amount == profile.deposit and fee.applicability == FeeApplicability.REQUIRED
+        )
         if fee.evidence_ids:
             lines.append(CostLine(
                 label=fee.name,
@@ -252,6 +273,8 @@ def cost_profile_from_lease(profile: LeaseProfile) -> tuple[CostProfile, list[Fe
                 amount=fee.amount,
                 evidence_ids=tuple(fee.evidence_ids),
                 due_at_move_in=fee.due_at_move_in,
+                applicability=fee.applicability,
+                condition=fee.condition,
             ))
 
     if profile.deposit_evidence_ids and not has_refundable_fee:
@@ -278,6 +301,8 @@ def to_cost_breakdown(
     recurring: list[FeeItem] = []
     one_time: list[FeeItem] = []
     refundable: list[FeeItem] = []
+    potential: list[FeeItem] = []
+    unclassified: list[FeeItem] = []
     evidence_ids: list[str] = []
     for line in result.counted_lines:
         evidence_ids.extend(line.evidence_ids)
@@ -292,6 +317,8 @@ def to_cost_breakdown(
             category=category,
             evidence_ids=list(line.evidence_ids),
             due_at_move_in=line.due_at_move_in,
+            applicability=FeeApplicability.REQUIRED,
+            condition=line.condition,
         )
         if category == FeeCategory.MONTHLY:
             recurring.append(item)
@@ -300,24 +327,40 @@ def to_cost_breakdown(
         else:
             refundable.append(item)
 
-    unknown: list[FeeItem] = [item.model_copy(deep=True) for item in (extra_unknown or [])]
-    has_extra_unknown = bool(unknown)
+    unknown: list[FeeItem] = []
+    excluded_items = [FeeItem(
+        name=line.label, amount=line.amount,
+        category=(FeeCategory.MONTHLY if line.category in MONTHLY else
+                  FeeCategory.ONE_TIME if line.category == "one_time_fee" else FeeCategory.REFUNDABLE),
+        evidence_ids=list(line.evidence_ids), due_at_move_in=line.due_at_move_in,
+        applicability=line.applicability, condition=line.condition,
+    ) for line in result.excluded_lines]
+    for item in [*(extra_unknown or []), *excluded_items]:
+        if item.applicability in {FeeApplicability.CONDITIONAL, FeeApplicability.OPTIONAL}:
+            potential.append(item.model_copy(deep=True))
+        elif item.applicability == FeeApplicability.UNKNOWN:
+            unclassified.append(item.model_copy(deep=True))
+        else:
+            unknown.append(item.model_copy(deep=True))
+    has_extra_unknown = bool(unknown or unclassified)
     for item in unknown:
+        evidence_ids.extend(item.evidence_ids)
+    for item in potential + unclassified:
         evidence_ids.extend(item.evidence_ids)
     assumptions: list[str] = []
     for line in result.unresolved_lines:
         evidence_ids.extend(line.evidence_ids)
         unknown.append(FeeItem(name=line.label, amount=None,
                                category=FeeCategory.UNKNOWN,
+                               applicability=FeeApplicability.REQUIRED,
                                evidence_ids=list(line.evidence_ids)))
         assumptions.append(f"Unresolved {line.label}: {line.reason}.")
     if result.term_total_unavailable_reason:
         assumptions.append(f"Term total unavailable: {result.term_total_unavailable_reason}.")
-    if any(line.category == "one_time_fee" and line.due_at_move_in is not True
-           for line in result.counted_lines):
+    if potential or unclassified:
         assumptions.append(
-            "One-time fees not explicitly due at move-in are listed but excluded "
-            "from the initial-term subtotal; they may be conditional or due later."
+            "Conditional, optional and unclassified fees are listed separately and excluded "
+            "from baseline costs. Potential charges are not summed: triggers and frequency may differ."
         )
     if (
         result.monthly_is_partial
@@ -344,6 +387,8 @@ def to_cost_breakdown(
         one_time_fees=one_time,
         refundable_fees=refundable,
         unknown_fees=unknown,
+        potential_fees=potential,
+        unclassified_fees=unclassified,
         complete=not (
             result.monthly_is_partial
             or result.term_is_partial

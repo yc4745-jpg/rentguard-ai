@@ -27,7 +27,7 @@ from reportlab.platypus import (
 
 from .report_view import (
     ASSESSMENT_GUIDE, clause_review_reason, clause_review_unavailable,
-    lease_term, money, review_assessment,
+    lease_term, money, review_assessment, fee_rows,
 )
 from .schemas import FinalReport, MatchStatus
 
@@ -168,6 +168,10 @@ def build_report_pdf(report: FinalReport, *, generated_at: datetime | None = Non
     p(assessment["level"], "h2")
     p(assessment["meaning"])
     p(assessment["summary"])
+    if report.property_state not in {None, "NY"}:
+        p(f"Jurisdiction: the lease identifies {report.property_state}. NYC HPD records do not apply. This report describes document terms and costs, not their enforceability under local law.")
+    if report.references_attachments:
+        p("The lease references attachments or riders. Confirm that all were provided, including fee and move-out schedules.")
     if clause_review_unavailable(report):
         p("Partial result: full clause extraction did not finish. Some later review steps may have run, but clauses and conflicts may be missing. Check the audit trail and retry for a full review.")
     p("Unknown does not mean zero. This is an evidence-based review aid, not legal advice or a determination that the lease is fair or lawful.", "small")
@@ -190,13 +194,24 @@ def build_report_pdf(report: FinalReport, *, generated_at: datetime | None = Non
     ]:
         p(f"{label}: {'Unknown' if value is None else 'Yes' if value else 'No'}", "small")
     p("Fees, utilities and amenities", "h2")
+    p("Baseline costs include confirmed required charges, including required fees payable later in the initial term. Potential penalties, unselected options and unclassified charges are excluded. Refundable deposits are not non-refundable spending.")
     if not report.profile.fees:
         p("No additional fees were extracted. This does not establish that none apply.")
-    for fee in report.profile.fees:
-        p(f"{fee.name}: {money(fee.amount)}", "h2")
-        timing = "Unknown" if fee.due_at_move_in is None else "Yes" if fee.due_at_move_in else "No"
-        p(f"Category: {fee.category.value.replace('_', ' ')}. Due at move-in: {timing}.")
-        refs(fee.evidence_ids)
+    rows = fee_rows(report)
+    for group in ("Required charges", "Refundable deposits", "Possible charges and penalties", "Applicability to confirm"):
+        grouped = [row for row in rows if row["group"] == group]
+        if not grouped:
+            continue
+        p(group, "h2")
+        if group == "Possible charges and penalties":
+            p("Not included in baseline totals. No triggering event or optional service is assumed. These amounts are not summed because their triggers and frequency differ.")
+        for row in grouped:
+            p(f'{row["name"]}: {row["amount"]}', "h2")
+            p(f'{row["status"]}. {row["timing"]}.')
+            if row["condition"]:
+                p(row["condition"])
+            refs(list(dict.fromkeys(item_id for fee in report.profile.fees
+                                   if fee.name == row["name"] for item_id in fee.evidence_ids)))
     for label, partial in [
         ("Monthly subtotal", report.costs.monthly_is_partial),
         ("Lease-term total", report.costs.term_is_partial),
@@ -316,6 +331,8 @@ def build_report_pdf(report: FinalReport, *, generated_at: datetime | None = Non
         ("Cached input tokens", f"{u.cached_input_tokens:,}"),
         ("Output tokens", f"{u.output_tokens:,}"),
         ("Embedding tokens", f"{u.embedding_tokens:,}"),
+        ("Model requests attempted", str(u.model_calls_attempted)),
+        ("Usage accounting", "Incomplete - some calls did not return usage" if u.usage_incomplete else "Returned usage only; not a billing invoice"),
     ])
     p("Usage reflects the recorded review, not a billing invoice. PDF export itself makes no model calls. The report contains uploaded document text; share it only with intended recipients.", "small")
 

@@ -13,6 +13,7 @@ def test_gemini_defaults(monkeypatch) -> None:
         "EXTRACTION_TIMEOUT_SECONDS",
         "FALLBACK_EXTRACTION_TIMEOUT_SECONDS",
         "AGENT_TIMEOUT_SECONDS",
+        "PIPELINE_TIMEOUT_SECONDS",
     ):
         monkeypatch.delenv(name, raising=False)
 
@@ -25,7 +26,8 @@ def test_gemini_defaults(monkeypatch) -> None:
     assert settings.embedding_location == "us-central1"
     assert settings.extraction_timeout_seconds == 70
     assert settings.fallback_extraction_timeout_seconds == 25
-    assert settings.agent_timeout_seconds == 120
+    assert settings.agent_timeout_seconds == 180
+    assert settings.pipeline_timeout_seconds == 270
 
 
 def test_invalid_thinking_level_is_rejected(monkeypatch) -> None:

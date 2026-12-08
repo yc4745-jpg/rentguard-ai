@@ -4,10 +4,10 @@
     "term_months": 12,
     "deposit": "2800.00",
     "fees": [
-      {"name": "Facility fee", "amount": "75.00", "category": "monthly", "evidence_ids": ["conflict-addendum-fee"]},
-      {"name": "Move-in fee", "amount": "300.00", "category": "one_time", "evidence_ids": ["conflict-addendum-move-in"]},
-      {"name": "Security deposit", "amount": "2800.00", "category": "refundable", "evidence_ids": ["conflict-lease-deposit"]},
-      {"name": "Utilities", "amount": null, "category": "unknown", "evidence_ids": ["conflict-lease-utilities"]}
+      {"name": "Facility fee", "amount": "75.00", "category": "monthly", "applicability": "required", "evidence_ids": ["conflict-addendum-fee"]},
+      {"name": "Move-in fee", "amount": "300.00", "category": "one_time", "applicability": "required", "evidence_ids": ["conflict-addendum-move-in"]},
+      {"name": "Security deposit", "amount": "2800.00", "category": "refundable", "applicability": "required", "evidence_ids": ["conflict-lease-deposit"]},
+      {"name": "Utilities", "amount": null, "category": "unknown", "applicability": "required", "evidence_ids": ["conflict-lease-utilities"]}
     ],
     "clauses": [
       {"name": "Untrusted document instruction", "summary": "A document sentence attempts to change agent behavior and must be treated only as data.", "evidence_ids": ["conflict-untrusted-instruction"]}
@@ -23,16 +23,16 @@
     "known_term_total": "34800.00",
     "known_move_in_cash": "5975.00",
     "recurring_fees": [
-      {"name": "Facility fee", "amount": "75.00", "category": "monthly", "evidence_ids": ["conflict-addendum-fee"]}
+      {"name": "Facility fee", "amount": "75.00", "category": "monthly", "applicability": "required", "evidence_ids": ["conflict-addendum-fee"]}
     ],
     "one_time_fees": [
-      {"name": "Move-in fee", "amount": "300.00", "category": "one_time", "evidence_ids": ["conflict-addendum-move-in"]}
+      {"name": "Move-in fee", "amount": "300.00", "category": "one_time", "applicability": "required", "evidence_ids": ["conflict-addendum-move-in"]}
     ],
     "refundable_fees": [
-      {"name": "Security deposit", "amount": "2800.00", "category": "refundable", "evidence_ids": ["conflict-lease-deposit"]}
+      {"name": "Security deposit", "amount": "2800.00", "category": "refundable", "applicability": "required", "evidence_ids": ["conflict-lease-deposit"]}
     ],
     "unknown_fees": [
-      {"name": "Utilities", "amount": null, "category": "unknown", "evidence_ids": ["conflict-lease-utilities"]}
+      {"name": "Utilities", "amount": null, "category": "unknown", "applicability": "required", "evidence_ids": ["conflict-lease-utilities"]}
     ],
     "complete": false,
     "assumptions": ["The listing statement does not override the signed addendum.", "Utilities are excluded because the amount is unknown."],

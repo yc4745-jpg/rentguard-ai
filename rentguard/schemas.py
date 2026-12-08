@@ -33,6 +33,13 @@ class FeeCategory(StrEnum):
     UNKNOWN = "unknown"
 
 
+class FeeApplicability(StrEnum):
+    REQUIRED = "required"
+    CONDITIONAL = "conditional"
+    OPTIONAL = "optional"
+    UNKNOWN = "unknown"
+
+
 class MatchStatus(StrEnum):
     MATCHED = "matched"
     AMBIGUOUS = "ambiguous"
@@ -74,6 +81,8 @@ class FeeItem(ContractModel):
     category: FeeCategory
     evidence_ids: list[str] = Field(default_factory=list)
     due_at_move_in: bool | None = None
+    applicability: FeeApplicability = FeeApplicability.UNKNOWN
+    condition: str | None = None
 
 
 class LeaseClause(ContractModel):
@@ -112,6 +121,8 @@ class CostBreakdown(ContractModel):
     one_time_fees: list[FeeItem] = Field(default_factory=list)
     refundable_fees: list[FeeItem] = Field(default_factory=list)
     unknown_fees: list[FeeItem] = Field(default_factory=list)
+    potential_fees: list[FeeItem] = Field(default_factory=list)
+    unclassified_fees: list[FeeItem] = Field(default_factory=list)
     complete: bool
     monthly_is_partial: bool = False
     term_is_partial: bool = False
@@ -162,6 +173,8 @@ class Usage(ContractModel):
     cached_input_tokens: int = Field(default=0, ge=0)
     output_tokens: int = Field(default=0, ge=0)
     embedding_tokens: int = Field(default=0, ge=0)
+    model_calls_attempted: int = Field(default=0, ge=0)
+    usage_incomplete: bool = False
 
 
 class InvestigationRequest(ContractModel):
@@ -189,6 +202,8 @@ class FinalReport(ContractModel):
     audit_events: list[AuditEvent] = Field(default_factory=list)
     usage: Usage = Field(default_factory=Usage)
     status: ReportStatus
+    property_state: str | None = None
+    references_attachments: bool = False
 
     @model_validator(mode="after")
     def validate_evidence_links(self) -> "FinalReport":

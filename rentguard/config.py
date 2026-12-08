@@ -21,6 +21,7 @@ class Settings:
     extraction_timeout_seconds: float
     fallback_extraction_timeout_seconds: float
     agent_timeout_seconds: float
+    pipeline_timeout_seconds: float = 270.0
 
     def __post_init__(self) -> None:
         if not self.google_cloud_project.strip():
@@ -37,6 +38,8 @@ class Settings:
             raise ValueError("FALLBACK_EXTRACTION_TIMEOUT_SECONDS must be positive")
         if self.agent_timeout_seconds <= 0:
             raise ValueError("AGENT_TIMEOUT_SECONDS must be positive")
+        if self.pipeline_timeout_seconds <= 0 or self.pipeline_timeout_seconds > 270:
+            raise ValueError("PIPELINE_TIMEOUT_SECONDS must be positive and at most 270")
         allowed_levels = {"LOW", "MEDIUM", "HIGH"}
         for field_name in (
             "extraction_thinking_level",
@@ -69,7 +72,8 @@ class Settings:
             fallback_extraction_timeout_seconds=float(
                 os.getenv("FALLBACK_EXTRACTION_TIMEOUT_SECONDS", "25")
             ),
-            agent_timeout_seconds=float(os.getenv("AGENT_TIMEOUT_SECONDS", "120")),
+            agent_timeout_seconds=float(os.getenv("AGENT_TIMEOUT_SECONDS", "180")),
+            pipeline_timeout_seconds=float(os.getenv("PIPELINE_TIMEOUT_SECONDS", "270")),
         )
 
 

@@ -10,6 +10,7 @@ from google import genai
 from google.genai import types
 
 from .config import Settings
+from .diagnostics import recorded_generate
 
 
 class ModelResponseError(RuntimeError):
@@ -56,7 +57,7 @@ class GeminiJsonModel:
         failure = "empty response"
         for _attempt in range(2):
             try:
-                response = await self.client.aio.models.generate_content(
+                response = await recorded_generate(self,
                     model=self.model,
                     contents=context,
                     config=types.GenerateContentConfig(

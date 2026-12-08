@@ -88,7 +88,7 @@ class CostTests(unittest.TestCase):
         self.assertEqual(explicit_zero.known_move_in_cash, Decimal("0.00"))
 
         nothing_due = calculate_cost(CostProfile(12, (
-            line("Late fee", "one_time_fee", "5", "lease", due=False),
+            line("Required inspection fee", "one_time_fee", "5", "lease", due=False),
         )))
         self.assertEqual(nothing_due.known_move_in_cash, Decimal("0.00"))
 
@@ -110,10 +110,12 @@ class CostTests(unittest.TestCase):
             line("Renewal fee", "one_time_fee", "150", "renewal"),
         ), fixed_monthly_throughout_term=True))
         self.assertEqual(calculated.known_nonrefundable_term_cost, Decimal("28900.00"))
-        self.assertTrue(calculated.term_is_partial)
+        self.assertFalse(calculated.term_is_partial)
         report = to_cost_breakdown(calculated)
         self.assertEqual({fee.name for fee in report.one_time_fees},
-                         {"Move-in fee", "Returned check charge", "Renewal fee"})
+                         {"Move-in fee"})
+        self.assertEqual({fee.name for fee in report.potential_fees},
+                         {"Returned check charge", "Renewal fee"})
         self.assertTrue(any("excluded" in note for note in report.assumptions))
 
     def test_conflicting_due_date_is_excluded(self):
@@ -169,14 +171,14 @@ class CostTests(unittest.TestCase):
             term_months=12,
             fixed_monthly_throughout_term=True,
             fees=[
-                FeeItem(
+                FeeItem(applicability="required",
                     name="Facility fee",
                     amount=Decimal("75"),
                     category=FeeCategory.MONTHLY,
                     evidence_ids=["fee"],
                     due_at_move_in=True,
                 ),
-                FeeItem(
+                FeeItem(applicability="required",
                     name="Utilities",
                     amount=None,
                     category=FeeCategory.UNKNOWN,
@@ -196,7 +198,7 @@ class CostTests(unittest.TestCase):
         profile = CostProfile(12, (
             line("Late fee", "one_time_fee", "5", "late", due=False),
         ))
-        unknown = [FeeItem(
+        unknown = [FeeItem(applicability="required",
             name="Security deposit",
             amount=None,
             category=FeeCategory.UNKNOWN,

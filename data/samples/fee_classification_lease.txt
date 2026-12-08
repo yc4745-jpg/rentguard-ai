@@ -1,0 +1,21 @@
+SYNTHETIC RESIDENTIAL LEASE AGREEMENT — TEST DATA ONLY
+
+Landlord: Example Housing. Tenant: Example Renter.
+Premises: an example apartment in New York City, NY. No real property is represented.
+Initial lease term: 12 months, January 1, 2027 through December 31, 2027.
+Monthly base rent is $2,725.00, fixed for all 12 months. The first month's rent is due at move-in.
+The required amenity fee is $75.00 per month, fixed for all 12 months, starting at move-in.
+The required inspection charge is $100.00 once during the initial term, due in month two and not due at move-in.
+The refundable security deposit is $2,725.00, due at move-in. It is not a non-refundable fee.
+Water, electricity, heating and gas are included in base rent; there are no other required utility charges.
+
+CONDITIONAL CHARGES
+A $50.00 late payment fee applies only if rent is more than five days late, once for each late monthly payment.
+A $75.00 returned check charge applies only if a rent payment check is returned unpaid, once for each returned check.
+Parking is an optional $40.00 monthly service. The tenant has not selected parking.
+No late payment or returned check has occurred; none of these contingent charges is presently due.
+
+OTHER TERMS
+Landlord must provide 24 hours' written notice before non-emergency entry.
+Tenant must provide 60 days' written notice before the term ends if not renewing.
+There are no referenced addenda, other deposits or additional required charges in this synthetic test.

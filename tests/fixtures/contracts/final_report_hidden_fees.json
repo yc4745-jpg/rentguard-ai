@@ -4,11 +4,11 @@
     "term_months": 12,
     "deposit": "2800.00",
     "fees": [
-      {"name": "Facility fee", "amount": "75.00", "category": "monthly", "evidence_ids": ["addendum-facility"]},
-      {"name": "Pet fee", "amount": "50.00", "category": "monthly", "evidence_ids": ["addendum-pet"]},
-      {"name": "Move-in fee", "amount": "300.00", "category": "one_time", "evidence_ids": ["addendum-move-in"]},
-      {"name": "Security deposit", "amount": "2800.00", "category": "refundable", "evidence_ids": ["lease-deposit"]},
-      {"name": "Utilities", "amount": null, "category": "unknown", "evidence_ids": ["lease-utilities"]}
+      {"name": "Facility fee", "amount": "75.00", "category": "monthly", "applicability": "required", "evidence_ids": ["addendum-facility"]},
+      {"name": "Pet fee", "amount": "50.00", "category": "monthly", "applicability": "required", "evidence_ids": ["addendum-pet"]},
+      {"name": "Move-in fee", "amount": "300.00", "category": "one_time", "applicability": "required", "evidence_ids": ["addendum-move-in"]},
+      {"name": "Security deposit", "amount": "2800.00", "category": "refundable", "applicability": "required", "evidence_ids": ["lease-deposit"]},
+      {"name": "Utilities", "amount": null, "category": "unknown", "applicability": "required", "evidence_ids": ["lease-utilities"]}
     ],
     "clauses": [
       {"name": "Facility and pet fees", "summary": "The addendum adds a $75 facility fee and a $50 pet fee every month beyond the advertised base rent.", "evidence_ids": ["addendum-facility", "addendum-pet"]},
@@ -24,17 +24,17 @@
     "known_term_total": "35400.00",
     "known_move_in_cash": "6025.00",
     "recurring_fees": [
-      {"name": "Facility fee", "amount": "75.00", "category": "monthly", "evidence_ids": ["addendum-facility"]},
-      {"name": "Pet fee", "amount": "50.00", "category": "monthly", "evidence_ids": ["addendum-pet"]}
+      {"name": "Facility fee", "amount": "75.00", "category": "monthly", "applicability": "required", "evidence_ids": ["addendum-facility"]},
+      {"name": "Pet fee", "amount": "50.00", "category": "monthly", "applicability": "required", "evidence_ids": ["addendum-pet"]}
     ],
     "one_time_fees": [
-      {"name": "Move-in fee", "amount": "300.00", "category": "one_time", "evidence_ids": ["addendum-move-in"]}
+      {"name": "Move-in fee", "amount": "300.00", "category": "one_time", "applicability": "required", "evidence_ids": ["addendum-move-in"]}
     ],
     "refundable_fees": [
-      {"name": "Security deposit", "amount": "2800.00", "category": "refundable", "evidence_ids": ["lease-deposit"]}
+      {"name": "Security deposit", "amount": "2800.00", "category": "refundable", "applicability": "required", "evidence_ids": ["lease-deposit"]}
     ],
     "unknown_fees": [
-      {"name": "Utilities", "amount": null, "category": "unknown", "evidence_ids": ["lease-utilities"]}
+      {"name": "Utilities", "amount": null, "category": "unknown", "applicability": "required", "evidence_ids": ["lease-utilities"]}
     ],
     "complete": false,
     "assumptions": ["Known term total includes recurring charges for 12 months and the one-time move-in fee.", "Utilities are excluded because the amount is unknown."],

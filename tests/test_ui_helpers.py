@@ -179,7 +179,7 @@ def test_clause_review_reason_marks_general_fees_as_cost_concern() -> None:
 def test_review_assessment_is_explainable_not_a_fairness_verdict() -> None:
     assessment = review_assessment(load_final_report("hidden-fees"))
 
-    assert assessment["level"] == "Resolve key issues"
+    assert assessment["level"] == "Clarify specific terms"
     assert "unresolved amount" in assessment["summary"]
 
 
@@ -243,7 +243,7 @@ def test_nonlease_error_does_not_blame_the_model_service():
 @pytest.mark.parametrize("count,level", [
     (0, "No major flags found"),
     (1, "Clarify specific terms"),
-    (2, "Resolve key issues"),
+    (2, "Clarify specific terms"),
 ])
 def test_attention_labels_explain_the_next_action(count, level):
     report = FinalReport(
