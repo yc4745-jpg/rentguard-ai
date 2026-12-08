@@ -12,7 +12,8 @@ def money(value: Decimal | None) -> str:
 
 def clause_review_unavailable(report: FinalReport) -> bool:
     return any(
-        event.tool == "semantic_index" and event.status == "skipped"
+        (event.tool == "semantic_index" and event.status == "skipped")
+        or (event.tool == "extract_lease" and event.status in {"timeout", "fallback"})
         for event in report.audit_events
     )
 
@@ -92,7 +93,15 @@ def review_assessment(report: FinalReport) -> dict[str, str]:
         and event.status in {"timeout", "fallback", "skipped"}
         for event in report.audit_events
     )
-    if missing or supporting_only:
+    extraction_failed = any(
+        event.tool == "extract_lease" and event.status in {"timeout", "fallback"}
+        for event in report.audit_events
+    )
+    if supporting_only:
+        level, tone = "Insufficient information", "incomplete"
+    elif extraction_failed:
+        level, tone = "Review incomplete", "incomplete"
+    elif missing:
         level, tone = "Insufficient information", "incomplete"
     elif degraded:
         level, tone = "Review incomplete", "incomplete"
@@ -107,7 +116,8 @@ def review_assessment(report: FinalReport) -> dict[str, str]:
     if supporting_only:
         parts.append("Only supporting documents or excerpts were identified; the complete main lease is needed.")
     if missing:
-        parts.append("Missing: " + " and ".join(missing) + ".")
+        prefix = "Not extracted: " if extraction_failed else "Missing: "
+        parts.append(prefix + " and ".join(missing) + ".")
     if degraded:
         parts.append("The full review did not finish; some concerns may not have been identified.")
     if unknown_count:

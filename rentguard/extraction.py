@@ -365,6 +365,51 @@ _BLANK_RENT = re.compile(
 _BLANK_DEPOSIT = re.compile(
     r"(?is)\bsecurity\s+deposit\b.{0,180}?\b(?:amount\s*:?)?\s*\$\s*_+"
 )
+_LABELLED_RENT = re.compile(
+    r"(?im)^\s*(?:monthly|base)\s+rent\s*:\s*\$\s*"
+    r"(?P<amount>\d{1,3}(?:,\d{3})*(?:\.\d{2})?)\b"
+)
+_LABELLED_DEPOSIT = re.compile(
+    r"(?im)^\s*security\s+deposit(?:\s+amount)?\s*:\s*\$\s*"
+    r"(?P<amount>\d{1,3}(?:,\d{3})*(?:\.\d{2})?)\b"
+)
+_LABELLED_TERM = re.compile(
+    r"(?im)^\s*(?:initial\s+)?(?:lease\s+)?term\s*:\s*"
+    r"(?P<count>\d{1,3})\b(?:\s+(?P<unit>months?|years?))?"
+)
+_TERM_START = re.compile(r"(?im)^\s*beginning\s*:\s*(?P<date>\d{2}/\d{2}/\d{4})\b")
+_TERM_END = re.compile(r"(?im)^\s*ending\s*:\s*(?P<date>\d{2}/\d{2}/\d{4})\b")
+
+
+def _unique_labelled_amount(
+    matches: list[tuple[Decimal, str]], profile: LeaseProfile, field: str,
+) -> None:
+    """Accept only one explicit amount; keep conflicting labels unresolved."""
+    values = {amount for amount, _ in matches}
+    if len(values) == 1:
+        setattr(profile, field, next(iter(values)))
+        ids = list(dict.fromkeys(item_id for _, item_id in matches))
+        setattr(profile, f"{field}_evidence_ids", ids)
+        profile.evidence_ids.extend(ids)
+    elif len(values) > 1:
+        profile.unknown_fields.append(field)
+
+
+def _unitless_term_matches_dates(text: str, count: int) -> bool:
+    """A bare TERM: 12 means months only when the start/end dates corroborate it."""
+    from datetime import datetime, timedelta
+
+    start_match = _TERM_START.search(text)
+    end_match = _TERM_END.search(text)
+    if start_match is None or end_match is None:
+        return False
+    try:
+        start = datetime.strptime(start_match.group("date"), "%m/%d/%Y").date()
+        end_exclusive = datetime.strptime(end_match.group("date"), "%m/%d/%Y").date() + timedelta(days=1)
+    except ValueError:
+        return False
+    months = (end_exclusive.year - start.year) * 12 + end_exclusive.month - start.month
+    return months == count and end_exclusive.day == start.day
 
 
 def extract_deterministic_minimum(evidence: Sequence[Evidence]) -> LeaseProfile:
@@ -378,6 +423,8 @@ def extract_deterministic_minimum(evidence: Sequence[Evidence]) -> LeaseProfile:
     profile = LeaseProfile()
     linked: list[str] = []
     terms: list[tuple[int, str]] = []
+    rents: list[tuple[Decimal, str]] = []
+    deposits: list[tuple[Decimal, str]] = []
 
     for item in evidence:
         text = item.text
@@ -386,6 +433,22 @@ def extract_deterministic_minimum(evidence: Sequence[Evidence]) -> LeaseProfile:
             raw_count = match.group("count").casefold()
             count = int(raw_count) if raw_count.isdigit() else _NUMBER_WORDS[raw_count]
             months = count * 12 if match.group("unit").casefold().startswith("year") else count
+            if 1 <= months <= 120:
+                terms.append((months, item.id))
+
+        for amount_match in _LABELLED_RENT.finditer(text):
+            rents.append((Decimal(amount_match.group("amount").replace(",", "")), item.id))
+        for amount_match in _LABELLED_DEPOSIT.finditer(text):
+            deposits.append((Decimal(amount_match.group("amount").replace(",", "")), item.id))
+        for term_match in _LABELLED_TERM.finditer(text):
+            count = int(term_match.group("count"))
+            unit = term_match.group("unit")
+            if unit is not None:
+                months = count * 12 if unit.casefold().startswith("year") else count
+            elif _unitless_term_matches_dates(text, count):
+                months = count
+            else:
+                continue
             if 1 <= months <= 120:
                 terms.append((months, item.id))
 
@@ -408,6 +471,9 @@ def extract_deterministic_minimum(evidence: Sequence[Evidence]) -> LeaseProfile:
     elif len(distinct_terms) > 1:
         profile.unknown_fields.append("term_months")
 
+    _unique_labelled_amount(rents, profile, "rent")
+    _unique_labelled_amount(deposits, profile, "deposit")
+
     profile.rent_evidence_ids = list(dict.fromkeys(profile.rent_evidence_ids))
     profile.deposit_evidence_ids = list(dict.fromkeys(profile.deposit_evidence_ids))
     unknown = []
@@ -420,7 +486,7 @@ def extract_deterministic_minimum(evidence: Sequence[Evidence]) -> LeaseProfile:
     if profile.fixed_monthly_throughout_term is None:
         unknown.append("fixed_monthly_throughout_term")
     profile.unknown_fields = list(dict.fromkeys([*profile.unknown_fields, *unknown]))
-    profile.evidence_ids = list(dict.fromkeys(linked))
+    profile.evidence_ids = list(dict.fromkeys([*linked, *profile.evidence_ids]))
     _validate_profile_evidence(profile, evidence)
     return profile
 
