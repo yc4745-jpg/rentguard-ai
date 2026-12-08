@@ -2,6 +2,7 @@ import asyncio
 import json
 from decimal import Decimal
 from types import SimpleNamespace
+from pathlib import Path
 
 import pytest
 
@@ -14,7 +15,7 @@ from rentguard.extraction import (
     extract_deterministic_minimum,
     extract_lease,
 )
-from rentguard.schemas import Evidence, FeeCategory, FeeItem, LeaseProfile, SourceType
+from rentguard.schemas import Evidence, FeeCategory, FeeItem, FinalReport, LeaseProfile, SourceType
 
 
 def evidence_item(item_id: str = "lease-rent") -> Evidence:
@@ -59,6 +60,55 @@ def test_extraction_rejects_unknown_evidence_links() -> None:
 def test_extraction_requires_evidence() -> None:
     with pytest.raises(ValueError, match="at least one evidence"):
         asyncio.run(extract_lease([], StaticExtractionProvider(LeaseProfile())))
+
+
+@pytest.mark.parametrize("text", [
+    "Background check fees cannot exceed $20 per tenant subject to the check.",
+    "Window guards cost $20 per guard.",
+    "An optional parking service may charge $20.",
+    "Late fees are capped at the lesser of $20 or 5% of monthly rent.",
+])
+def test_qualified_fee_is_unknown_and_excluded_from_known_totals(text: str) -> None:
+    evidence = evidence_item().model_copy(update={"text": text})
+    initial = LeaseProfile(fees=[FeeItem(
+        name="Additional charge", amount=Decimal("20"),
+        category=FeeCategory.ONE_TIME, due_at_move_in=True,
+        evidence_ids=[evidence.id],
+    )])
+    result = asyncio.run(extract_lease([evidence], StaticExtractionProvider(initial)))
+    assert result.fees[0].amount is None
+    assert result.fees[0].due_at_move_in is None
+    assert result.clauses[0].evidence_ids == [evidence.id]
+    assert result.unknown_fields
+    assert initial.fees[0].amount == Decimal("20")
+    cost_profile, unknown = cost_profile_from_lease(result)
+    costs = to_cost_breakdown(calculate_cost(cost_profile), unknown)
+    assert costs.unknown_fees
+
+
+def test_fixed_fee_survives_unrelated_cap_on_same_page() -> None:
+    evidence = evidence_item().model_copy(update={"text": (
+        "The mandatory move-in fee is $100. Background checks cannot exceed $20."
+    )})
+    initial = LeaseProfile(fees=[FeeItem(
+        name="Move-in fee", amount=Decimal("100"), category=FeeCategory.ONE_TIME,
+        evidence_ids=[evidence.id],
+    )])
+    result = asyncio.run(extract_lease([evidence], StaticExtractionProvider(initial)))
+    assert result.fees[0].amount == Decimal("100")
+
+
+@pytest.mark.parametrize("case", ["hcr_stabilized", "hcr_three_file_bundle"])
+def test_public_rider_fee_error_regression_from_saved_model_output(case: str) -> None:
+    path = Path(__file__).parent.parent / "evals/results/expanded_public_2026-12-07" / f"{case}.json"
+    report = FinalReport.model_validate_json(path.read_text())
+    result = asyncio.run(extract_lease(
+        report.evidence, StaticExtractionProvider(report.profile),
+    ))
+    fees = {fee.name: fee for fee in result.fees}
+    assert fees["Background check fee"].amount is None
+    assert fees["Window guards fee"].amount is None
+    assert report.profile.fees != result.fees
 
 
 def test_deterministic_minimum_recovers_hud_term_and_blank_fields() -> None:
