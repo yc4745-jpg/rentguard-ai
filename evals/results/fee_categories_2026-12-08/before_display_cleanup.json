@@ -1,0 +1,516 @@
+{
+  "profile": {
+    "rent": "2725",
+    "rent_evidence_ids": [
+      "doc1-59fee9594e-l6"
+    ],
+    "rent_due_at_move_in": true,
+    "term_months": 12,
+    "deposit": "2725",
+    "deposit_evidence_ids": [
+      "doc1-59fee9594e-l9"
+    ],
+    "deposit_due_at_move_in": true,
+    "fixed_monthly_throughout_term": true,
+    "fees": [
+      {
+        "name": "Amenity Fee",
+        "amount": "75",
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-59fee9594e-l7"
+        ],
+        "due_at_move_in": true,
+        "applicability": "required",
+        "condition": null
+      },
+      {
+        "name": "Inspection Charge",
+        "amount": "100",
+        "category": "one_time",
+        "evidence_ids": [
+          "doc1-59fee9594e-l8"
+        ],
+        "due_at_move_in": false,
+        "applicability": "required",
+        "condition": "Due in month two once during the initial term"
+      },
+      {
+        "name": "Late Payment Fee",
+        "amount": "50",
+        "category": "one_time",
+        "evidence_ids": [
+          "doc1-59fee9594e-l13",
+          "doc1-59fee9594e-l16"
+        ],
+        "due_at_move_in": false,
+        "applicability": "conditional",
+        "condition": "Applies only if rent is more than five days late, once for each late monthly payment"
+      },
+      {
+        "name": "Returned Check Charge",
+        "amount": "75",
+        "category": "one_time",
+        "evidence_ids": [
+          "doc1-59fee9594e-l14",
+          "doc1-59fee9594e-l16"
+        ],
+        "due_at_move_in": false,
+        "applicability": "conditional",
+        "condition": "Applies only if a rent payment check is returned unpaid, once for each returned check"
+      },
+      {
+        "name": "Parking",
+        "amount": null,
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-59fee9594e-l15"
+        ],
+        "due_at_move_in": null,
+        "applicability": "optional",
+        "condition": "Optional monthly service; tenant has not selected parking"
+      }
+    ],
+    "clauses": [
+      {
+        "name": "Utilities Included",
+        "summary": "Water, electricity, heating, and gas are included in base rent with no other required utility charges.",
+        "evidence_ids": [
+          "doc1-59fee9594e-l10"
+        ]
+      },
+      {
+        "name": "Landlord Entry Notice",
+        "summary": "Landlord must provide 24 hours' written notice prior to non-emergency entry.",
+        "evidence_ids": [
+          "doc1-59fee9594e-l19"
+        ]
+      },
+      {
+        "name": "Non-Renewal Notice",
+        "summary": "Tenant must provide 60 days' written notice before the term ends if choosing not to renew.",
+        "evidence_ids": [
+          "doc1-59fee9594e-l20"
+        ]
+      },
+      {
+        "name": "Parking",
+        "summary": "Parking: source gives a limit, condition, or unit rate; actual total needs confirmation",
+        "evidence_ids": [
+          "doc1-59fee9594e-l15"
+        ]
+      }
+    ],
+    "unknown_fields": [
+      "Parking: source gives a limit, condition, or unit rate; actual total needs confirmation"
+    ],
+    "conflicts": [],
+    "evidence_ids": [
+      "doc1-59fee9594e-l1",
+      "doc1-59fee9594e-l3",
+      "doc1-59fee9594e-l4",
+      "doc1-59fee9594e-l5",
+      "doc1-59fee9594e-l6",
+      "doc1-59fee9594e-l7",
+      "doc1-59fee9594e-l8",
+      "doc1-59fee9594e-l9",
+      "doc1-59fee9594e-l10",
+      "doc1-59fee9594e-l12",
+      "doc1-59fee9594e-l13",
+      "doc1-59fee9594e-l14",
+      "doc1-59fee9594e-l15",
+      "doc1-59fee9594e-l16",
+      "doc1-59fee9594e-l18",
+      "doc1-59fee9594e-l19",
+      "doc1-59fee9594e-l20",
+      "doc1-59fee9594e-l21"
+    ]
+  },
+  "costs": {
+    "known_monthly_total": "2800.00",
+    "known_term_total": "33700.00",
+    "known_move_in_cash": "5525.00",
+    "recurring_fees": [
+      {
+        "name": "Amenity Fee",
+        "amount": "75.00",
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-59fee9594e-l7"
+        ],
+        "due_at_move_in": true,
+        "applicability": "required",
+        "condition": null
+      }
+    ],
+    "one_time_fees": [
+      {
+        "name": "Inspection Charge",
+        "amount": "100.00",
+        "category": "one_time",
+        "evidence_ids": [
+          "doc1-59fee9594e-l8"
+        ],
+        "due_at_move_in": false,
+        "applicability": "required",
+        "condition": "Due in month two once during the initial term"
+      }
+    ],
+    "refundable_fees": [
+      {
+        "name": "Security deposit",
+        "amount": "2725.00",
+        "category": "refundable",
+        "evidence_ids": [
+          "doc1-59fee9594e-l9"
+        ],
+        "due_at_move_in": true,
+        "applicability": "required",
+        "condition": null
+      }
+    ],
+    "unknown_fees": [],
+    "potential_fees": [
+      {
+        "name": "Late Payment Fee",
+        "amount": "50.00",
+        "category": "one_time",
+        "evidence_ids": [
+          "doc1-59fee9594e-l13",
+          "doc1-59fee9594e-l16"
+        ],
+        "due_at_move_in": false,
+        "applicability": "conditional",
+        "condition": "Applies only if rent is more than five days late, once for each late monthly payment"
+      },
+      {
+        "name": "Returned Check Charge",
+        "amount": "75.00",
+        "category": "one_time",
+        "evidence_ids": [
+          "doc1-59fee9594e-l14",
+          "doc1-59fee9594e-l16"
+        ],
+        "due_at_move_in": false,
+        "applicability": "conditional",
+        "condition": "Applies only if a rent payment check is returned unpaid, once for each returned check"
+      },
+      {
+        "name": "Parking",
+        "amount": null,
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-59fee9594e-l15"
+        ],
+        "due_at_move_in": null,
+        "applicability": "optional",
+        "condition": "Optional monthly service; tenant has not selected parking"
+      }
+    ],
+    "unclassified_fees": [],
+    "complete": true,
+    "monthly_is_partial": false,
+    "term_is_partial": false,
+    "move_in_is_partial": false,
+    "assumptions": [
+      "Conditional, optional and unclassified fees are listed separately and excluded from baseline costs. Potential charges are not summed: triggers and frequency may differ.",
+      "Move-in cash includes only charges explicitly due at move-in."
+    ],
+    "evidence_ids": [
+      "doc1-59fee9594e-l6",
+      "doc1-59fee9594e-l7",
+      "doc1-59fee9594e-l8",
+      "doc1-59fee9594e-l9",
+      "doc1-59fee9594e-l13",
+      "doc1-59fee9594e-l16",
+      "doc1-59fee9594e-l14",
+      "doc1-59fee9594e-l15"
+    ]
+  },
+  "building": {
+    "status": "unavailable",
+    "address": null,
+    "building_id": null,
+    "snapshot_id": null,
+    "as_of": null,
+    "window_start": null,
+    "complaint_count": null,
+    "open_violation_count": null,
+    "open_class_c_count": null,
+    "category_counts": {},
+    "data_complete": false,
+    "evidence_ids": []
+  },
+  "findings": [
+    {
+      "kind": "cost_known_monthly_total",
+      "claim": "Known monthly total: $2,800.00.",
+      "evidence_ids": [
+        "doc1-59fee9594e-l6",
+        "doc1-59fee9594e-l7"
+      ],
+      "certainty": "confirmed"
+    },
+    {
+      "kind": "cost_known_term_total",
+      "claim": "Known non-refundable lease-term total: $33,700.00.",
+      "evidence_ids": [
+        "doc1-59fee9594e-l6",
+        "doc1-59fee9594e-l7",
+        "doc1-59fee9594e-l8"
+      ],
+      "certainty": "confirmed"
+    },
+    {
+      "kind": "cost_known_move_in_cash",
+      "claim": "Known move-in cash: $5,525.00.",
+      "evidence_ids": [
+        "doc1-59fee9594e-l6",
+        "doc1-59fee9594e-l7",
+        "doc1-59fee9594e-l9"
+      ],
+      "certainty": "confirmed"
+    }
+  ],
+  "questions": [
+    "Which renewal, termination, and additional-fee clauses should be confirmed before signing?"
+  ],
+  "evidence": [
+    {
+      "id": "doc1-59fee9594e-l1",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 1",
+      "text": "SYNTHETIC RESIDENTIAL LEASE AGREEMENT — TEST DATA ONLY",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l3",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 3",
+      "text": "Landlord: Example Housing. Tenant: Example Renter.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l4",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 4",
+      "text": "Premises: an example apartment in New York City, NY. No real property is represented.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l5",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 5",
+      "text": "Initial lease term: 12 months, January 1, 2027 through December 31, 2027.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l6",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 6",
+      "text": "Monthly base rent is $2,725.00, fixed for all 12 months. The first month's rent is due at move-in.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l7",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 7",
+      "text": "The required amenity fee is $75.00 per month, fixed for all 12 months, starting at move-in.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l8",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 8",
+      "text": "The required inspection charge is $100.00 once during the initial term, due in month two and not due at move-in.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l9",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 9",
+      "text": "The refundable security deposit is $2,725.00, due at move-in. It is not a non-refundable fee.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l10",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 10",
+      "text": "Water, electricity, heating and gas are included in base rent; there are no other required utility charges.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l12",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 12",
+      "text": "CONDITIONAL CHARGES",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l13",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 13",
+      "text": "A $50.00 late payment fee applies only if rent is more than five days late, once for each late monthly payment.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l14",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 14",
+      "text": "A $75.00 returned check charge applies only if a rent payment check is returned unpaid, once for each returned check.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l15",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 15",
+      "text": "Parking is an optional $40.00 monthly service. The tenant has not selected parking.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l16",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 16",
+      "text": "No late payment or returned check has occurred; none of these contingent charges is presently due.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l18",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 18",
+      "text": "OTHER TERMS",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l19",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 19",
+      "text": "Landlord must provide 24 hours' written notice before non-emergency entry.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l20",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 20",
+      "text": "Tenant must provide 60 days' written notice before the term ends if not renewing.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-59fee9594e-l21",
+      "source_type": "lease",
+      "source_name": "fee_classification_lease.txt",
+      "locator": "line 21",
+      "text": "There are no referenced addenda, other deposits or additional required charges in this synthetic test.",
+      "url": null,
+      "as_of": null
+    }
+  ],
+  "audit_events": [
+    {
+      "tool": "parse_documents",
+      "status": "passed",
+      "duration_ms": 4,
+      "detail": "18 evidence items"
+    },
+    {
+      "tool": "check_upload",
+      "status": "passed",
+      "duration_ms": 2,
+      "detail": "1 lease document(s), 0 supporting document(s); rule-based content check"
+    },
+    {
+      "tool": "extract_lease",
+      "status": "passed",
+      "duration_ms": 7582,
+      "detail": "structured LeaseProfile validated"
+    },
+    {
+      "tool": "calculate_cost",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "Decimal arithmetic completed"
+    },
+    {
+      "tool": "load_building_snapshot",
+      "status": "unavailable",
+      "duration_ms": 0,
+      "detail": "address unavailable; contract-only mode"
+    },
+    {
+      "tool": "semantic_index",
+      "status": "passed",
+      "duration_ms": 640,
+      "detail": "18 chunks indexed"
+    },
+    {
+      "tool": "investigator_call",
+      "status": "passed",
+      "duration_ms": 6028,
+      "detail": "Response returned; content still requires validation"
+    },
+    {
+      "tool": "critic_call",
+      "status": "passed",
+      "duration_ms": 7530,
+      "detail": "Response returned; content still requires validation"
+    },
+    {
+      "tool": "investigate_core",
+      "status": "passed",
+      "duration_ms": 13560,
+      "detail": "0 tool calls; critic=on"
+    },
+    {
+      "tool": "publication_gate",
+      "status": "recorded",
+      "duration_ms": 0,
+      "detail": "Critic: pass"
+    }
+  ],
+  "usage": {
+    "model": "gemini-3.8-flash",
+    "input_tokens": 8721,
+    "cached_input_tokens": 0,
+    "output_tokens": 1477,
+    "embedding_tokens": 369,
+    "model_calls_attempted": 3,
+    "usage_incomplete": false
+  },
+  "status": "partial",
+  "property_state": null,
+  "references_attachments": false
+}

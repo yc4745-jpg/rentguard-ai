@@ -329,8 +329,11 @@ def _reconcile_fee_amounts(
             continue
         fee.amount = None
         fee.due_at_move_in = None
-        if not fee.condition:
-            fee.condition = " ".join(dict.fromkeys(occurrences))
+        # Keep the source rate/cap even when the model supplied a trigger without
+        # its price. A null actual total must not erase useful conditional terms.
+        fee.condition = " ".join(dict.fromkeys([
+            *([fee.condition] if fee.condition else []), *occurrences,
+        ]))
         reason = f"{fee.name}: source gives a limit, condition, or unit rate; actual total needs confirmation"
         if reason not in result.unknown_fields:
             result.unknown_fields.append(reason)

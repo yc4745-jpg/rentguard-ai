@@ -456,7 +456,7 @@ async def run_investigation(
     usage = _usage(deps, index, audit=audit)
     status = (
         ReportStatus.COMPLETE
-        if costs.complete and building.data_complete and not agent_review_degraded
+        if costs.complete and (request.address is None or building.data_complete) and not agent_review_degraded
         and not upload_check.limited and not used_extraction_fallback
         else ReportStatus.PARTIAL
     )

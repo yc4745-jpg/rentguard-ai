@@ -208,6 +208,18 @@ def test_extraction_timeout_returns_safe_partial_report():
     assert stages == ["parse", "check_upload", "extract", "fallback", "calculate", "partial"]
 
 
+def test_contract_only_review_does_not_require_unrequested_hpd_lookup():
+    deps = InvestigationDependencies(extraction_provider=EvidenceAwareExtraction(),
+        embedding_provider=HashEmbeddingProvider(), investigator_model=SlowInvestigator(),
+        critic_model=PassingCritic())
+    report = asyncio.run(run_investigation(InvestigationRequest(), [DocumentFile("lease.txt",
+        b"Residential lease agreement. Base rent is $2,800. Facility fee is $75 per month. "
+        b"The tenant and landlord agree to a fixed 12-month lease term.")], dependencies=deps))
+    assert report.status is ReportStatus.COMPLETE
+    assert report.building.data_complete is False
+    assert report.building.open_violation_count is None
+
+
 def test_quick_extraction_fallback_continues_retrieval_and_agent_review():
     slow_investigator = SlowInvestigator()
     deps = InvestigationDependencies(

@@ -51,6 +51,17 @@ def test_static_provider_returns_validated_copy() -> None:
     assert result is not original
 
 
+def test_optional_rate_is_kept_even_when_trigger_already_exists():
+    source = evidence_item()
+    source.text = "Parking is an optional $40.00 monthly service. Tenant has not selected parking."
+    lease = LeaseProfile(fees=[FeeItem(name="Parking", amount="40", category="monthly",
+        applicability="optional", condition="Tenant has not selected parking", evidence_ids=[source.id])])
+    result = asyncio.run(extract_lease([source], StaticExtractionProvider(lease)))
+    assert result.fees[0].amount is None
+    assert "$40.00" in result.fees[0].condition
+    assert "Tenant has not selected parking" in result.fees[0].condition
+
+
 def test_extraction_rejects_unknown_evidence_links() -> None:
     provider = StaticExtractionProvider(profile("invented-id"))
     with pytest.raises(ValueError, match="unknown evidence IDs"):

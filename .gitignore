@@ -26,3 +26,5 @@ evals/results/*
 !evals/results/fee_fix_regression_2026-12-07/
 !evals/results/fee_fix_regression_2026-12-07/*.json
 
+!evals/results/fee_categories_2026-12-08/
+!evals/results/fee_categories_2026-12-08/*.json

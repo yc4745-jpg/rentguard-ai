@@ -64,6 +64,9 @@ def fee_rows(report: FinalReport) -> list[dict[str, str]]:
 
 def clause_review_reason(clause: LeaseClause) -> tuple[str, str]:
     text = f"{clause.name} {clause.summary}".casefold()
+    if (any(word in text for word in ("utility", "utilities", "electric", "gas", "water"))
+            and "included" in text and not re.search(r"\b(?:not|aren't|isn't)\s+included\b", text)):
+        return "important term", "Specifies utilities included in rent; confirm the scope against the cited lease."
     if any(word in text for word in ("waiver", "indemn", "liability", "not liable")):
         return "review closely", "May shift responsibility or limit remedies available to the tenant."
     if any(word in text for word in ("automatic renewal", "auto-renew", "termination", "terminate")):

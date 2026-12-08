@@ -66,3 +66,12 @@ def test_pdf_and_json_preserve_fee_groups_and_trigger_formula():
     text = " ".join(page.extract_text() for page in PdfReader(BytesIO(data)).pages)
     assert "Possible charges and penalties" in text
     assert "the lesser of $50 or 5% of rent" in text
+
+
+def test_included_utilities_are_informational_not_an_extra_cost_warning():
+    from rentguard.report_view import clause_review_reason
+    from rentguard.schemas import LeaseClause
+    assert clause_review_reason(LeaseClause(name="Utilities included",
+        summary="Water, electricity and gas are included in base rent."))[0] == "important term"
+    assert clause_review_reason(LeaseClause(name="Water",
+        summary="Water is not included in rent."))[0] == "cost concern"
