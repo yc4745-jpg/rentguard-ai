@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from rentguard.models import GeminiJsonModel
+from rentguard.models import GeminiJsonModel, ModelResponseError
 
 
 class FakeModels:
@@ -69,3 +69,49 @@ def test_json_adapter_retries_one_empty_response() -> None:
     assert result == '{"findings": []}'
     assert client.aio.models.calls == 2
     assert model.input_tokens == 22
+
+
+class ResponseSequence(FakeModels):
+    def __init__(self, *results):
+        self.results = list(results)
+        self.calls = 0
+
+    async def generate_content(self, **kwargs):
+        self.calls += 1
+        result = self.results.pop(0)
+        if isinstance(result, Exception):
+            raise result
+        return SimpleNamespace(text=result, usage_metadata=None)
+
+
+@pytest.mark.parametrize("first", ["broken JSON", "[]", ""])
+def test_adapter_recovers_invalid_json_once(first):
+    client = FakeClient()
+    client.aio.models = ResponseSequence(first, '{"findings": []}')
+    model = GeminiJsonModel(role="investigator", client=client)
+    assert asyncio.run(model("instructions", "context")) == '{"findings": []}'
+    assert client.aio.models.calls == 2
+
+
+@pytest.mark.parametrize("code,calls", [(503, 2), (429, 2), (403, 1)])
+def test_provider_retries_only_transient_errors_without_leaking_details(code, calls):
+    error = RuntimeError("private provider message")
+    error.code = code
+    client = FakeClient()
+    client.aio.models = ResponseSequence(error, error)
+    model = GeminiJsonModel(role="critic", client=client)
+    with pytest.raises(ModelResponseError) as captured:
+        asyncio.run(model("instructions", "context"))
+    assert client.aio.models.calls == calls
+    assert captured.value.role == "critic"
+    assert captured.value.code == code
+    assert "private" not in str(captured.value)
+
+
+def test_adapter_stops_after_two_malformed_responses():
+    client = FakeClient()
+    client.aio.models = ResponseSequence("bad", "bad")
+    model = GeminiJsonModel(role="investigator", client=client)
+    with pytest.raises(ModelResponseError, match="invalid JSON"):
+        asyncio.run(model("instructions", "context"))
+    assert client.aio.models.calls == 2

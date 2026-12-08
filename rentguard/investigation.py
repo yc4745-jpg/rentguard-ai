@@ -31,7 +31,7 @@ from .housing import (
     load_live_building_report,
     resolve_preset_address,
 )
-from .models import GeminiJsonModel
+from .models import GeminiJsonModel, ModelResponseError
 from .retrieval import (
     EmbeddingProvider,
     GeminiEmbeddingProvider,
@@ -67,6 +67,7 @@ class InvestigationDependencies:
     extraction_timeout_seconds: float = 35.0
     fallback_extraction_timeout_seconds: float = 15.0
     agent_timeout_seconds: float = 60.0
+    index_timeout_seconds: float = 30.0
     live_hpd_lookup: Callable[[AddressInput], tuple[BuildingReport, list[Evidence]]] | None = None
     hpd_timeout_seconds: float = 65.0
 
@@ -113,12 +114,14 @@ async def run_investigation(
             extract_lease(document_evidence, deps.extraction_provider),
             timeout=deps.extraction_timeout_seconds,
         )
-    except TimeoutError:
+    except Exception as extraction_error:
+        extraction_timed_out = isinstance(extraction_error, TimeoutError)
         audit.append(_event(
             "extract_lease",
             started,
-            f"timed out after {deps.extraction_timeout_seconds:g} seconds",
-            status="timeout",
+            (f"timed out after {deps.extraction_timeout_seconds:g} seconds"
+             if extraction_timed_out else type(extraction_error).__name__),
+            status="timeout" if extraction_timed_out else "fallback",
         ))
         if deps.fallback_extraction_provider is None:
             _stage(stage_callback, "fallback")
@@ -138,12 +141,14 @@ async def run_investigation(
                     extract_lease(document_evidence, deps.fallback_extraction_provider),
                     timeout=deps.fallback_extraction_timeout_seconds,
                 )
-            except TimeoutError:
+            except Exception as fallback_error:
                 audit.append(_event(
                     "extract_lease_fallback",
                     fallback_started,
-                    f"timed out after {deps.fallback_extraction_timeout_seconds:g} seconds",
-                    status="timeout",
+                    (f"timed out after {deps.fallback_extraction_timeout_seconds:g} seconds"
+                     if isinstance(fallback_error, TimeoutError)
+                     else type(fallback_error).__name__),
+                    status="timeout" if isinstance(fallback_error, TimeoutError) else "fallback",
                 ))
                 deterministic_started = perf_counter()
                 profile = extract_deterministic_minimum(document_evidence)
@@ -151,7 +156,7 @@ async def run_investigation(
                 audit.append(_event(
                     "extract_lease_deterministic",
                     deterministic_started,
-                    "both model extractors timed out; high-confidence local facts recovered",
+                    "both model extractors unavailable; high-confidence local facts recovered",
                     status="fallback",
                 ))
             else:
@@ -164,7 +169,9 @@ async def run_investigation(
         used_extraction_fallback = True
         profile.unknown_fields = list(dict.fromkeys([
             *profile.unknown_fields,
-            "Deep lease extraction timed out; clauses and conflicts may be incomplete.",
+            ("Deep lease extraction timed out; clauses and conflicts may be incomplete."
+             if extraction_timed_out else
+             "Deep lease extraction unavailable; clauses and conflicts may be incomplete."),
         ]))
     if not used_extraction_fallback:
         audit.append(_event("extract_lease", started, "structured LeaseProfile validated"))
@@ -201,7 +208,7 @@ async def run_investigation(
         questions.extend(_fallback_questions(profile, costs, building))
         if fallback_label == "deterministic local extraction":
             questions.append(
-                "Model extraction timed out; high-confidence local fields are shown. "
+                "Full model extraction did not finish; high-confidence local fields are shown. "
                 "Retry for clauses, conflicts, Semantic RAG, and Critic review."
             )
         else:
@@ -245,8 +252,20 @@ async def run_investigation(
         for chunk in chunk_evidence(item)
     ]
     started = perf_counter()
-    index = await SemanticIndex.build(retrieval_corpus, deps.embedding_provider)
-    audit.append(_event("semantic_index", started, f"{len(retrieval_corpus)} chunks indexed"))
+    index = None
+    index_error = None
+    try:
+        index = await asyncio.wait_for(
+            SemanticIndex.build(retrieval_corpus, deps.embedding_provider),
+            timeout=deps.index_timeout_seconds,
+        )
+        audit.append(_event("semantic_index", started, f"{len(retrieval_corpus)} chunks indexed"))
+    except Exception as exc:
+        index_error = exc
+        audit.append(_event(
+            "semantic_index", started, type(exc).__name__,
+            status="timeout" if isinstance(exc, TimeoutError) else "fallback",
+        ))
 
     final_evidence = list(document_evidence) + list(building_evidence)
     known_ids = {item.id for item in final_evidence}
@@ -267,9 +286,10 @@ async def run_investigation(
     bindings = _claim_bindings(calculated, costs, building)
 
     started = perf_counter()
-    agent_timed_out = False
     agent_review_degraded = False
     try:
+        if index_error is not None:
+            raise RuntimeError("Semantic index unavailable") from index_error
         agent_result = await asyncio.wait_for(
             investigate_core(
                 deps.investigator_model,
@@ -286,13 +306,18 @@ async def run_investigation(
             ),
             timeout=deps.agent_timeout_seconds,
         )
+        tool_failures = any(
+            item.startswith("Tool unavailable:") or item == "Blocked tool call"
+            for item in agent_result["audit"]
+        )
+        agent_review_degraded = tool_failures
         audit.append(_event(
             "investigate_core",
             started,
             f"{agent_result['tool_calls']} tool calls; critic={'on' if use_critic else 'off'}",
+            status="fallback" if tool_failures else "passed",
         ))
     except TimeoutError:
-        agent_timed_out = True
         agent_review_degraded = True
         agent_result = {
             "findings": _authoritative_fallback_findings(
@@ -322,10 +347,15 @@ async def run_investigation(
             ],
             "tool_calls": 0,
         }
+        detail = type(exc).__name__
+        if isinstance(exc, ModelResponseError):
+            detail += f"; role={exc.role}; reason={exc.reason}; code={exc.code}"
+        if index_error is not None:
+            detail += "; semantic index unavailable"
         audit.append(_event(
             "investigate_core",
             started,
-            f"{type(exc).__name__}; deterministic fallback published",
+            f"{detail}; deterministic fallback published",
             status="fallback",
         ))
     for detail in agent_result["audit"]:
@@ -333,8 +363,8 @@ async def run_investigation(
 
     _stage(stage_callback, "finalize")
     findings, questions = _published_output(agent_result["findings"])
-    if agent_review_degraded:
-        questions.extend(_fallback_questions(profile, costs, building))
+    # Missing facts need questions even when the agent returns successfully.
+    questions = _merge_questions(_fallback_questions(profile, costs, building), questions)
     usage = _usage(deps, index)
     status = (
         ReportStatus.COMPLETE
@@ -432,7 +462,7 @@ def _fallback_questions(
     costs: CostBreakdown,
     building: BuildingReport,
 ) -> list[str]:
-    """Create bounded, deterministic questions when the model review times out."""
+    """Create questions from unresolved facts, independently of model success."""
     questions: list[str] = []
     field_questions = {
         "rent": "What is the exact monthly rent, and when is the first payment due?",
@@ -445,7 +475,12 @@ def _fallback_questions(
         ),
     }
     unknown_fields = set(profile.unknown_fields)
-    for field in profile.unknown_fields:
+    for field in ("rent", "deposit", "term_months"):
+        if getattr(profile, field) is None:
+            unknown_fields.add(field)
+    for field in field_questions:
+        if field not in unknown_fields:
+            continue
         if field == "rent_due_at_move_in" and "rent" in unknown_fields:
             continue
         if field == "deposit_due_at_move_in" and "deposit" in unknown_fields:
@@ -483,6 +518,19 @@ def _fallback_questions(
             "Which renewal, termination, and additional-fee clauses should be confirmed before signing?"
         )
     return list(dict.fromkeys(questions))[:6]
+
+
+def _merge_questions(required: list[str], generated: list[str]) -> list[str]:
+    """Keep grounded questions first; retain distinct model follow-ups."""
+    result: list[str] = []
+    seen: set[str] = set()
+    for question in required + generated:
+        question = question.strip()
+        key = " ".join(question.casefold().rstrip("?.!").split())
+        if key and key not in seen:
+            result.append(question)
+            seen.add(key)
+    return result[:10]
 
 
 def _stage(callback: Callable[[str], None] | None, stage: str) -> None:

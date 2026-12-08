@@ -92,6 +92,8 @@ The [expanded public-document report](docs/expanded_public_eval_2026-12-07.md) p
 
 The [conditional-fee fix and regression](docs/fee_fix_regression_2026-12-07.md) records the subsequent fix: seven added automated checks and two deployed reruns no longer present fee caps/unit rates as confirmed charges in the targeted cases. The standalone rider rerun used the disclosed agent-timeout fallback; the bundle completed Investigator/Critic review. Original results remain unchanged.
 
+The [review reliability update](docs/review_reliability_fix_2026-12-07.md) adds missing-information questions even on successful agent runs, explains five coverage/attention labels, and preserves partial results on extraction/index failures. The current automated suite passes 155 tests; this update was validated without new live model calls. Earlier live findings remain historical evidence, not fresh measurements of this version.
+
 The saved Critic off/on comparison tests one scripted wrong-amount correction. Its other five holdout cases use deterministic costs or HPD checks. It does not establish a live multi-case Gemini quality improvement. Retrieval checks include expected evidence/order; we do not claim a reported precision@k or recall@k benchmark.
 
 ```bash

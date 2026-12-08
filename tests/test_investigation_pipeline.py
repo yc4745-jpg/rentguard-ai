@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import pytest
 from decimal import Decimal
+from pathlib import Path
 
 from rentguard.documents import DocumentFile
 from rentguard.investigation import InvestigationDependencies, run_investigation
@@ -14,6 +16,7 @@ from rentguard.schemas import (
     InvestigationRequest,
     LeaseProfile,
     ReportStatus,
+    FinalReport,
 )
 
 
@@ -309,7 +312,7 @@ def test_agent_timeout_publishes_only_authoritative_fallback():
         "housing_open_violation_count",
         "housing_open_class_c_count",
     }
-    assert any("renewal, termination" in question for question in report.questions)
+    assert any("security deposit amount" in question for question in report.questions)
     assert any(event.tool == "investigate_core" and event.status == "timeout"
                for event in report.audit_events)
 
@@ -357,3 +360,123 @@ def test_agent_failure_returns_partial_report_instead_of_losing_extraction() -> 
     assert any(event.tool == "investigate_core" and event.status == "fallback"
                for event in report.audit_events)
     assert report.questions
+
+
+class NoQuestionsInvestigator:
+    async def __call__(self, _instructions, _context):
+        return {"findings": []}
+
+
+def test_successful_agent_still_gets_missing_field_questions():
+    deps = InvestigationDependencies(
+        extraction_provider=UncertainExtraction(),
+        embedding_provider=HashEmbeddingProvider(),
+        investigator_model=NoQuestionsInvestigator(),
+        critic_model=PassingCritic(),
+    )
+    report = asyncio.run(run_investigation(
+        InvestigationRequest(),
+        [DocumentFile("lease.txt", b"Renewal form with rent left blank.")],
+        dependencies=deps,
+    ))
+    assert any("exact monthly rent" in question for question in report.questions)
+    assert any("security deposit amount" in question for question in report.questions)
+    assert any("Utilities" in question for question in report.questions)
+    assert any(event.tool == "investigate_core" and event.status == "passed"
+               for event in report.audit_events)
+
+
+def test_saved_bundle_gets_questions_even_without_explicit_unknown_fields():
+    from rentguard.investigation import _fallback_questions, _merge_questions
+
+    report = FinalReport.model_validate_json(Path(
+        "evals/results/fee_fix_regression_2026-12-07/hcr_three_file_bundle.json"
+    ).read_text())
+    report.profile.unknown_fields = []
+    generated = ["Which renewal option did the landlord select?"]
+    required = _fallback_questions(report.profile, report.costs, report.building)
+    questions = _merge_questions(required, generated + required)
+    assert any("exact monthly rent" in question for question in questions)
+    assert any("initial lease term" in question for question in questions)
+    assert generated[0] in questions
+    assert len(questions) == len(set(questions))
+
+
+class UnavailableEmbeddings:
+    async def embed(self, *_args, **_kwargs):
+        raise RuntimeError("private provider detail")
+
+
+class SlowEmbeddings:
+    async def embed(self, *_args, **_kwargs):
+        await asyncio.sleep(1)
+
+
+class FailingExtraction:
+    async def extract(self, _evidence):
+        raise RuntimeError("private extraction error")
+
+
+def test_non_timeout_extraction_errors_still_return_partial_results():
+    deps = InvestigationDependencies(
+        extraction_provider=FailingExtraction(),
+        fallback_extraction_provider=FailingExtraction(),
+        embedding_provider=UnavailableEmbeddings(),
+        investigator_model=NoQuestionsInvestigator(),
+        critic_model=PassingCritic(),
+    )
+    report = asyncio.run(run_investigation(
+        InvestigationRequest(), [DocumentFile("lease.txt", b"Monthly rent is $2,000.")],
+        dependencies=deps,
+    ))
+    assert report.status is ReportStatus.PARTIAL
+    assert report.questions
+    assert len(report.evidence) == 1
+    assert any(event.tool == "extract_lease_deterministic" for event in report.audit_events)
+    assert "private extraction error" not in report.model_dump_json()
+
+
+def test_critic_failure_is_identified_without_losing_lease_facts():
+    from rentguard.models import ModelResponseError
+
+    async def failed_critic(*_args):
+        raise ModelResponseError("critic", "provider request failed", 503)
+
+    deps = InvestigationDependencies(
+        extraction_provider=UncertainExtraction(),
+        embedding_provider=HashEmbeddingProvider(),
+        investigator_model=NoQuestionsInvestigator(),
+        critic_model=failed_critic,
+    )
+    report = asyncio.run(run_investigation(
+        InvestigationRequest(), [DocumentFile("lease.txt", b"Blank renewal form.")],
+        dependencies=deps,
+    ))
+    assert report.status is ReportStatus.PARTIAL
+    assert report.profile.term_months == 12
+    assert any("role=critic" in (event.detail or "") and "code=503" in event.detail
+               for event in report.audit_events)
+    assert report.questions
+
+
+@pytest.mark.parametrize("provider,status", [
+    (UnavailableEmbeddings(), "fallback"), (SlowEmbeddings(), "timeout"),
+])
+def test_index_failure_preserves_extracted_results(provider, status):
+    deps = InvestigationDependencies(
+        extraction_provider=UncertainExtraction(),
+        embedding_provider=provider,
+        investigator_model=NoQuestionsInvestigator(),
+        critic_model=PassingCritic(),
+        index_timeout_seconds=0.01,
+    )
+    report = asyncio.run(run_investigation(
+        InvestigationRequest(), [DocumentFile("lease.txt", b"Rent is not specified.")],
+        dependencies=deps,
+    ))
+    assert report.status is ReportStatus.PARTIAL
+    assert report.profile.term_months == 12
+    assert report.questions
+    assert any(event.tool == "semantic_index" and event.status == status
+               for event in report.audit_events)
+    assert "private provider detail" not in report.model_dump_json()

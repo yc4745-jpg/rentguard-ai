@@ -160,6 +160,7 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
 .rg-level { display: inline-flex; padding: .35rem .65rem; border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .04em; }
 .rg-level.lower { background: var(--rg-sage); color: var(--rg-forest-dark); }
 .rg-level.moderate { background: var(--rg-gold-soft); color: #6e5726; }
+.rg-level.incomplete { background: #e9e8e3; color: #454b48; }
 .rg-level.high { background: var(--rg-clay-soft); color: #743d2a; }
 .rg-summary p { color: #435249 !important; margin: 0; }
 .rg-building-note { padding: .85rem 1rem; background: var(--rg-sage-soft); border-radius: 13px; color: #3f5449; font-size: .86rem; }
@@ -347,43 +348,61 @@ def clause_review_reason(clause: LeaseClause) -> tuple[str, str]:
     return "important term", "Material lease language worth confirming before signing."
 
 
+ASSESSMENT_GUIDE = {
+    "Insufficient information": "The rent or lease term is missing. Upload the completed lease and relevant addenda before relying on an overall assessment.",
+    "Review incomplete": "Extraction, retrieval, or the independent agent review did not finish. Available facts are shown, but some terms may not have been checked. Retry the review.",
+    "Resolve key issues": "Conflicting terms or several clauses need closer attention. Ask the landlord for written clarification before signing.",
+    "Clarify specific terms": "Some charges or clauses need confirmation. Read the highlighted terms and use the suggested questions to clarify them.",
+    "No major flags found": "No major flags were identified in the extracted information. This does not establish that the lease is fair, lawful, or free of hidden risks.",
+}
+
+
 def review_assessment(report: FinalReport) -> dict[str, str]:
-    """Produce a transparent attention level, not a legal fairness verdict."""
+    """Explain coverage before attention; never equate missing evidence with safety."""
     unknown_count = len(report.costs.unknown_fees)
     conflict_count = len(report.profile.conflicts)
     close_review_count = sum(
         clause_review_reason(clause)[0] in {"review closely", "cost concern"}
         for clause in report.profile.clauses
     )
-    cost_only = clause_review_unavailable(report)
-    score = (
-        (3 if cost_only else 0)
-        + (2 if unknown_count else 0)
-        + (1 if unknown_count > 1 else 0)
-        + min(2, conflict_count * 2)
+    missing = []
+    if report.profile.rent is None:
+        missing.append("monthly rent")
+    if report.profile.term_months is None:
+        missing.append("lease term")
+    degraded = clause_review_unavailable(report) or any(
+        event.tool in {"investigate_core", "semantic_index", "extract_lease"}
+        and event.status in {"timeout", "fallback", "skipped"}
+        for event in report.audit_events
     )
-    if close_review_count >= 2:
-        score += 1
-    if score >= 4:
-        level, tone = "High review attention", "high"
-    elif score >= 2:
-        level, tone = "Moderate review attention", "moderate"
+    if missing:
+        level, tone = "Insufficient information", "incomplete"
+    elif degraded:
+        level, tone = "Review incomplete", "incomplete"
+    elif conflict_count or close_review_count >= 2:
+        level, tone = "Resolve key issues", "high"
+    elif unknown_count or close_review_count or not report.costs.complete:
+        level, tone = "Clarify specific terms", "moderate"
     else:
-        level, tone = "Lower review attention", "lower"
+        level, tone = "No major flags found", "lower"
 
-    parts = [f"This review found {len(report.profile.clauses)} material lease term(s)"]
+    parts = []
+    if missing:
+        parts.append("Missing: " + " and ".join(missing) + ".")
+    if degraded:
+        parts.append("The full review did not finish; some concerns may not have been identified.")
     if unknown_count:
-        parts.append(f"{unknown_count} charge(s) with an unresolved amount")
+        parts.append(f"{unknown_count} charge(s) have an unresolved amount.")
     if conflict_count:
-        parts.append(f"{conflict_count} conflicting field(s)")
-    summary = ", ".join(parts) + "."
-    if cost_only:
-        summary += " The deeper clause review did not finish, so this assessment is incomplete."
-    elif unknown_count or conflict_count or close_review_count:
-        summary += " Clarify the highlighted items with the landlord before signing."
-    else:
-        summary += " No major unresolved cost or conflict signal was found in the extracted fields."
-    return {"level": level, "tone": tone, "summary": summary}
+        parts.append(f"{conflict_count} field(s) contain conflicting information.")
+    if close_review_count:
+        parts.append(f"{close_review_count} clause(s) deserve closer attention; see Concerns.")
+    if not report.costs.complete:
+        parts.append("The full cost has not been established; unknown amounts are not zero.")
+    if not parts:
+        parts.append("No major flags were identified in the extracted fields.")
+    return {"level": level, "tone": tone, "summary": " ".join(parts),
+            "meaning": ASSESSMENT_GUIDE[level]}
 
 
 def _inject_theme() -> None:
@@ -663,13 +682,15 @@ def render_report(report: FinalReport) -> None:
         '<div class="rg-summary-title">Overall lease assessment</div>'
         f'<div class="rg-level {escape(assessment["tone"])}">{escape(assessment["level"])}</div>'
         '</div>'
+        f'<p>{escape(assessment["meaning"])}</p>'
         f'<p>{escape(assessment["summary"])}</p>'
         '</div>',
         unsafe_allow_html=True,
     )
-    st.caption(
-        "This attention level is an evidence-based review aid, not a legal opinion or a definitive fairness score."
-    )
+    with st.expander("What does this assessment mean?"):
+        st.caption("Coverage labels take priority over attention labels. These are review aids, not a legal verdict or a measured risk score.")
+        for label, meaning in ASSESSMENT_GUIDE.items():
+            st.markdown(f"**{label}** — {meaning}")
 
     st.subheader("Review details")
     with st.expander("Lease evidence"):

@@ -1,4 +1,5 @@
 from decimal import Decimal
+from pathlib import Path
 
 from rentguard.documents import DocumentParseError
 from rentguard.fixtures import load_final_report
@@ -178,7 +179,7 @@ def test_clause_review_reason_marks_general_fees_as_cost_concern() -> None:
 def test_review_assessment_is_explainable_not_a_fairness_verdict() -> None:
     assessment = review_assessment(load_final_report("hidden-fees"))
 
-    assert assessment["level"] == "Moderate review attention"
+    assert assessment["level"] == "Resolve key issues"
     assert "unresolved amount" in assessment["summary"]
 
 
@@ -199,4 +200,48 @@ def test_clause_review_unavailable_detects_cost_only_fallback() -> None:
     )
 
     assert clause_review_unavailable(report) is True
+
+
+@pytest.mark.parametrize("name", ["hcr_flood", "hcr_consent", "hcr_three_file_bundle"])
+def test_blank_public_forms_cannot_receive_reassuring_assessment(name):
+    # These reports preserve the actual previously observed model outputs.
+    path = Path("evals/results/expanded_public_2026-12-07") / f"{name}.json"
+    report = FinalReport.model_validate_json(path.read_text())
+    assessment = review_assessment(report)
+    assert assessment["level"] == "Insufficient information"
+    assert "Missing:" in assessment["summary"]
+    assert "before relying" in assessment["meaning"]
+
+
+def test_degraded_review_is_not_a_low_risk_label():
+    report = load_final_report("hidden-fees").model_copy(deep=True)
+    report.audit_events.append(AuditEvent(
+        tool="investigate_core", status="timeout", duration_ms=60000,
+    ))
+    assessment = review_assessment(report)
+    assert assessment["level"] == "Review incomplete"
+    assert "Retry" in assessment["meaning"]
+
+
+@pytest.mark.parametrize("count,level", [
+    (0, "No major flags found"),
+    (1, "Clarify specific terms"),
+    (2, "Resolve key issues"),
+])
+def test_attention_labels_explain_the_next_action(count, level):
+    report = FinalReport(
+        profile=LeaseProfile(
+            rent=Decimal("2000"), term_months=12,
+            clauses=[LeaseClause(name="Late fee", summary="Additional fee applies.",
+                                 evidence_ids=["lease-1"]) for _ in range(count)],
+        ),
+        costs=CostBreakdown(complete=True),
+        building=BuildingReport(status=MatchStatus.UNAVAILABLE, data_complete=False),
+        status=ReportStatus.COMPLETE,
+    )
+    assessment = review_assessment(report)
+    assert assessment["level"] == level
+    assert assessment["meaning"]
+    if count == 0:
+        assert "does not establish" in assessment["meaning"]
 
