@@ -90,6 +90,8 @@ See [initial holdout](docs/live_holdout_eval_2026-12-06.md), [post-fix regressio
 
 The [expanded public-document report](docs/expanded_public_eval_2026-12-07.md) preserves all five raw reports and distinguishes passing frozen checks from additional failures. This is not 100% real-lease accuracy. The three-file public bundle passed source preservation, but the separate numeric two-file grader recipe still needs manual acceptance.
 
+The [conditional-fee fix and regression](docs/fee_fix_regression_2026-12-07.md) records the subsequent fix: seven added automated checks and two deployed reruns no longer present fee caps/unit rates as confirmed charges in the targeted cases. The standalone rider rerun used the disclosed agent-timeout fallback; the bundle completed Investigator/Critic review. Original results remain unchanged.
+
 The saved Critic off/on comparison tests one scripted wrong-amount correction. Its other five holdout cases use deterministic costs or HPD checks. It does not establish a live multi-case Gemini quality improvement. Retrieval checks include expected evidence/order; we do not claim a reported precision@k or recall@k benchmark.
 
 ```bash

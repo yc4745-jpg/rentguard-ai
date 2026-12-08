@@ -1,0 +1,353 @@
+{
+  "profile": {
+    "rent": null,
+    "rent_evidence_ids": [],
+    "rent_due_at_move_in": null,
+    "term_months": null,
+    "deposit": null,
+    "deposit_evidence_ids": [],
+    "deposit_due_at_move_in": null,
+    "fixed_monthly_throughout_term": null,
+    "fees": [
+      {
+        "name": "Sub-Metering or other utility services",
+        "amount": null,
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-6585c23318-p12"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Electricity",
+        "amount": null,
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-6585c23318-p12"
+        ],
+        "due_at_move_in": null
+      }
+    ],
+    "clauses": [
+      {
+        "name": "Security Deposit Limitation and Handling",
+        "summary": "Security deposits are limited to a maximum of one month's rent (or the preferential rent, if charged) and must be placed in an interest-bearing New York trust account.",
+        "evidence_ids": [
+          "doc1-6585c23318-p5"
+        ]
+      },
+      {
+        "name": "Renewal Lease Rights and Terms",
+        "summary": "Tenants have the right to a 1- or 2-year renewal lease offer 90 to 150 days before lease expiration, with 60 days to respond, on the same terms and conditions aside from guidelines rent adjustments.",
+        "evidence_ids": [
+          "doc1-6585c23318-p6"
+        ]
+      },
+      {
+        "name": "Permanent and Temporary Rent Increases",
+        "summary": "Lawful rent increases beyond guidelines include Individual Apartment Improvements (IAI), Major Capital Improvements (MCI capped at 2% yearly phase-in), or hardship applications if authorized in the lease.",
+        "evidence_ids": [
+          "doc1-6585c23318-p5",
+          "doc1-6585c23318-p6"
+        ]
+      },
+      {
+        "name": "Subletting and Assignment Rights",
+        "summary": "Tenants may sublet subject to RPL Section 226-b; subletting allows temporary guideline rent increases and a 10% surcharge if fully furnished. Assignments require landlord consent under statutory terms.",
+        "evidence_ids": [
+          "doc1-6585c23318-p8"
+        ]
+      },
+      {
+        "name": "Eviction and Landlord Access Grounds",
+        "summary": "Specifies grounds for eviction during lease term, including nonpayment, nuisance, or unreasonable refusal of owner access for necessary repairs/inspections after at least 5 days' notice.",
+        "evidence_ids": [
+          "doc1-6585c23318-p9"
+        ]
+      },
+      {
+        "name": "Preferential Rent Protections",
+        "summary": "Any preferential rent charged must be maintained throughout renewals, with guidelines adjustments applied to the preferential rate, until a vacancy occurs.",
+        "evidence_ids": [
+          "doc1-6585c23318-p10"
+        ]
+      },
+      {
+        "name": "Permissible and Prohibited Fees",
+        "summary": "Regulates permissible ancillary fees (e.g. late fees capped at lesser of $50 or 5%, $20 background check fee cap, court-ordered legal fees, sub-metering) and strictly prohibits unapproved damage, repair, painting, or cleaning fees.",
+        "evidence_ids": [
+          "doc1-6585c23318-p11",
+          "doc1-6585c23318-p12"
+        ]
+      },
+      {
+        "name": "Appliance and Air Conditioner Surcharges",
+        "summary": "Owners may collect authorized surcharges pursuant to DHCR bulletins for tenant-installed air conditioners, washing machines, dryers, and dishwashers, but electric AC surcharges are prohibited if the tenant pays electric utility service directly.",
+        "evidence_ids": [
+          "doc1-6585c23318-p10",
+          "doc1-6585c23318-p12"
+        ]
+      }
+    ],
+    "unknown_fields": [
+      "rent",
+      "rent_due_at_move_in",
+      "term_months",
+      "deposit",
+      "deposit_due_at_move_in",
+      "fixed_monthly_throughout_term"
+    ],
+    "conflicts": [],
+    "evidence_ids": [
+      "doc1-6585c23318-p1",
+      "doc1-6585c23318-p2",
+      "doc1-6585c23318-p3",
+      "doc1-6585c23318-p4",
+      "doc1-6585c23318-p5",
+      "doc1-6585c23318-p6",
+      "doc1-6585c23318-p7",
+      "doc1-6585c23318-p8",
+      "doc1-6585c23318-p9",
+      "doc1-6585c23318-p10",
+      "doc1-6585c23318-p11",
+      "doc1-6585c23318-p12",
+      "doc1-6585c23318-p13"
+    ]
+  },
+  "costs": {
+    "known_monthly_total": null,
+    "known_term_total": null,
+    "known_move_in_cash": null,
+    "recurring_fees": [],
+    "one_time_fees": [],
+    "refundable_fees": [],
+    "unknown_fees": [
+      {
+        "name": "Sub-Metering or other utility services",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-6585c23318-p12"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Electricity",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-6585c23318-p12"
+        ],
+        "due_at_move_in": null
+      }
+    ],
+    "complete": false,
+    "monthly_is_partial": true,
+    "term_is_partial": true,
+    "move_in_is_partial": true,
+    "assumptions": [
+      "Unresolved Sub-Metering or other utility services: unknown_amount.",
+      "Unresolved Electricity: unknown_amount.",
+      "Term total unavailable: unknown_term.",
+      "Displayed amounts are known subtotals, not complete obligations.",
+      "Move-in cash includes only charges explicitly due at move-in."
+    ],
+    "evidence_ids": [
+      "doc1-6585c23318-p12"
+    ]
+  },
+  "building": {
+    "status": "unavailable",
+    "address": null,
+    "building_id": null,
+    "snapshot_id": null,
+    "as_of": null,
+    "window_start": null,
+    "complaint_count": null,
+    "open_violation_count": null,
+    "open_class_c_count": null,
+    "category_counts": {},
+    "data_complete": false,
+    "evidence_ids": []
+  },
+  "findings": [],
+  "questions": [
+    "What is the exact monthly rent, and when is the first payment due?",
+    "What is the initial lease term and renewal period?",
+    "What security deposit amount is required, and when must it be paid?",
+    "Does the monthly payment stay fixed for the full lease term?",
+    "What is the amount and payment timing for Sub-Metering or other utility services?",
+    "What is the amount and payment timing for Electricity?"
+  ],
+  "evidence": [
+    {
+      "id": "doc1-6585c23318-p1",
+      "source_type": "lease",
+      "source_name": "hcr_stabilized_rider_2026.pdf",
+      "locator": "page 1",
+      "text": "RA-LR1 (06/26)\nPage 1 of 13\nState of New York\nDivision of Housing and Community Renewal\nOffice of Rent Administration\nGertz Plaza\n92-31 Union Hall Street \nJamaica, New York 11433 \nWeb Site: www.hcr.ny.gov\nRevision Date: June 2026\nNew York City LEASE Rider For Rent Stabilized Tenants\nFAILURE BY AN OWNER TO ATTACH A COPY OF THIS RIDER TO THE TENANT’S  \nLEASE WITHOUT CAUSE MAY RESULT IN A FINE OR OTHER SANCTIONS\nNOTICE\nThis Rider has been updated to reflect the changes to the regulations taking effect on October 17, 2024 pertaining to \nIndividual Apartment Improvements (IAIs). For more information, please refer to DHCR Operational Bulletin  \n2024-2.\nThis Rider, with this Notice, must be attached to all vacancy and renewal leases for rent stabilized apartments. This \nRider was prepared pursuant to Section 26-511(d) of the New York City Rent Stabilization Law.\nThis Rider must be in a print size larger than the print size of the lease to which the Rider is attached. The following \nlanguage must appear in bold print upon the face of each lease: “ATTACHED RIDER SETS FORTH RIGHTS \nAND OBLIGATIONS OF TENANTS AND LANDLORDS UNDER THE RENT STABILIZATION LAW.”\nSection 1 (If this is a renewal lease, do not complete Section 1, go to Section 2)\nIf Box A is checked, the owner MUST show how the rental amount provided for in such vacancy lease has been \ncomputed above the previous legal regulated rent by completing the following chart. In addition, the owner \nMUST complete the Notice To Tenant Disclosure of Bedbug Infestation History, as required by the NYC Housing \nMaintenance Code Section 27-2018.1, which is required to be served on the tenant with this Lease Rider.\nANY INCREASE ABOVE THE PREVIOUS LEGAL REGULATED RENT MUST BE IN ACCORDANCE WITH \nADJUSTMENTS PERMITTED BY THE RENT LAWS and RENT STABILIZATION CODE.\nVACANCY LEASE RENT CALCULATION\nStatus of Apartment and Last Tenant (Owner to Check and Complete Appropriate Box - (A), (B), (C), or (D). Choose \nonly one.)\n(A) This apartment was rent stabilized when the last tenant moved out.\nAddress: ___________________________________________________________  Apt.#_____________\n1. Previous Legal Regulated Rent  $_____________\n2. Guideline adjustment based on (1 year) or (2 year) lease. Circle one. (______%)\n(Note: For vacancy leases, a guideline adjustment can only be taken once per \ncalendar year.) \n$_____________\n3. Individual Apartment Improvements (IAI)  \n \nBefore completing this section, please refer to DHCR Operational Bulletin 2024-2, then complete \nthe following. In order to collect rent increase for the IAI, you MUST complete the itemized list and \nenter the increase in 3-H.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-6585c23318-p2",
+      "source_type": "lease",
+      "source_name": "hcr_stabilized_rider_2026.pdf",
+      "locator": "page 2",
+      "text": "RA-LR1 (06/26)\nPage 2 of 13\nIndividual Apartment Improvements (IAI)\n3-A. Bathroom Renovation (check all applicable items)\n☐ Complete Renovation (if this box is checked you are not required to check individual items)\nOR\nIndividual Items (check all applicable items)\n☐ Sink\n☐ Shower Body\n☐ Toilet\n☐ Tub\n☐ Plumbing\n☐ Cabinets\n☐ Vanity\n☐ Floors and/or Wall Tiles\n☐ Other (describe) _______________________________\nTotal Costs for Parts and Labor   3-A. ______________\n3-B. Kitchen Renovation (check all applicable items)\n☐ Complete Renovation (if this box is checked you are not required to check individual items)\nOR\nIndividual Items (check all applicable items)\n☐ Sink\n☐ Stove\n☐ Refrigerator\n☐ Dishwasher\n☐ Cabinets\n☐ Plumbing\n☐ Floors and/or Wall Tiles\n☐ Countertops\n☐ Other (describe) _______________________________\nTotal Costs for Parts and Labor   3-B. ______________\n3-C. Other (check all applicable items)\n☐ Doors\n☐ Windows\n☐ Radiators\n☐ Light Fixtures\n☐ Electrical Work\n☐ Sheetrock\n☐ Other (describe) _______________________________\nTotal Costs for Parts and Labor   3-C. ______________\n3-D. Subtotal Costs for Parts and Labor (sum of 3-A, 3-B and 3-C) 3-D. ______________\n3-E. Total Costs for Parts and Labor for Prior IAIs Collected on or after 6/14/19 \n   (excluding 3-D) 3-E. ______________\nIndividual Apartment Improvement (IAI) Tier Identification\nChoose either Tier 1 or Tier 2. The following improvements and rent increase calculations were made under:\n☐ Tier 1 – Lawful maximum approved IAI costs are $30,000.00\n ☐ Building has 35 or fewer units, the amortization rate is 1/168, maximum rent increase is $178.57.\n ☐ Building has more than 35 apartments, the amortization rate is 1/180, maximum rent increase is $166.67.\n☐ Tier 2 – Lawful maximum approved IAI costs are $50,000.00\n ☐ Building has 35 or fewer units, the amortization rate is 1/144, maximum rent increase is $347.22.\n ☐ Building has more than 35 apartments, the amortization rate is 1/156, maximum rent increase is $320.51.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-6585c23318-p3",
+      "source_type": "lease",
+      "source_name": "hcr_stabilized_rider_2026.pdf",
+      "locator": "page 3",
+      "text": "RA-LR1 (06/26)\nPage 3 of 13\nBased on the IAI Tier Identification, complete either 3-F (1) or 3-F (2).\n3-F (1). Calculating the allowable IAI costs for this Tier 1 installation\n        $30,000 − 3-E. 3-F (1). _______________\n3-F (2). Calculating the allowable IAI costs for this Tier 2 installation\n        $50,000 − 3-E. 3-F (2). _______________\n3-G. For a Tier 1 installation, enter the dollar amount from 3-D or 3-F (1),\n        whichever is less. For a Tier 2 installation, enter the dollar amount from \n3-D or 3-F (2), whichever is less. 3-G. _______________\n3-H. Calculate the lawful IAI rent increase by applying the appropriate amortization\n         rate from the IAI Tier Identification section to the dollar amount in 3-G.  \nTotal IAI Rent Increase 3-H. _______________\n4. New Legal Regulated Rent (sum of 1, 2 and 3-H) $___________________\n4A. Preferential Rent* or Higher Actual Rent** (if charged) $___________________ $__________________\n(enter 4 or 4A)\n5. Air Conditioner Surcharges: $__________________\n6. Appliance Surcharges (Tenant-installed washer, dryer, dishwasher) $__________________\n7. Ancillary Services charged (e.g., garage) $__________________\n8. Other (specify _______________________________) $__________________\n9. New Tenant’s Total Payment $__________________\n* If a “preferential rent” is being charged, please read Provision #17 of this Rider.\n** If a “higher actual rent” is being charged, authorized by a regulatory agreement, please read Provision #14 of this\n     rider.\nTenant Request for Documentation\nCheck the box if you want to request at this time, from the owner, copies of documentation (e.g., bills, \ninvoices, cancelled checks, etc.) that clarify and support the individual apartment improvement(s) cost \ndetailed in this rider. If you do not request it now, you have the lawful right to request it within 60 days \nof the execution of the lease, by certified mail and the owner must then provide the documentation within \n30 days either by certified mail or by personal delivery with a signed acknowledgement receipt by tenant. \n(Refer to Rider Section 3, Provision 4 - Other Rent Increases, Individual Apartment Improvements.)\n(B) This apartment was Rent Controlled at the time the last tenant moved out. This tenant is the first \nrent stabilized tenant and the rent agreed to and stated in the lease to which this Rider is attached is \n$_______________. The owner is entitled to charge a market rent to the first rent stabilized tenant. The \nfirst rent charged to the first rent stabilized tenant becomes the initial legal regulated rent for the apartment \nunder the rent stabilization system. However, if the tenant has reason to believe that this rent exceeds a \n“fair market rent”, the tenant may file a “Fair Market Rent Appeal” with DHCR. The owner is required to \ngive the tenant notice, on DHCR Form RR-1, of the right to file such an appeal. The notice must be served \nby certified mail. A tenant only has 90 days, after such notice was mailed to the tenant by the owner by \ncertified mail, to file an appeal. Otherwise, the rent set forth on the registration form becomes the initial \nlegal regulated rent.\n(C) The rent for this apartment is an Initial or Restructured Rent pursuant to a Government Program. \n(Specify Program _______________________________) $________________\n(D) Other ________________________________________________________ $________________\n(For example: New apartment/first rent or Combined apartments, see Fact Sheet #5)",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-6585c23318-p4",
+      "source_type": "lease",
+      "source_name": "hcr_stabilized_rider_2026.pdf",
+      "locator": "page 4",
+      "text": "RA-LR1 (06/26)\nPage 4 of 13\nSection 2 – This section needs to be completed for vacancy and renewal leases\nNOTICE: If a higher actual rent authorized by a regulatory agreement is being charged, in relation to Section A, B, C \nor D in Section 1 above, or in a renewal lease, DHCR Notice RA-LR3 must be attached to the lease.\nLease Rider for the housing accommodation:\n______________________________________________\n______________________________________________\n(Print Housing Accommodation’s Address and Apartment Number)\nLease Start Date:  _______________________________ Lease End Date: ________________________________\nLease Dated: ___________________________________\nThe tenant named in the lease hereby acknowledges the contemporaneous receipt of the above lease rider for the \nhousing accommodation stated above.\n______________________________________________\nPrint Name of Tenant(s)\n______________________________________________\nSignature(s) and Date\nSubject to penalties provided by law, the owner of the housing accommodation hereby certifies that the above rider \nis hereby contemporaneously provided to the tenant with the signing of the lease and the information provided by \nthe owner herein is true and accurate based on its records.\n______________________________________________\nPrint Name of Owner or Owner’s Agent\n______________________________________________\nSignature and Date\nSection 3 - PROVISIONS  \nINTRODUCTION:\nThis Rider is issued by the New York State Division of Housing and Community Renewal (“DHCR”), pursuant to the \nRent Stabilization Law (“RSL”) and Rent Stabilization Code (“RSC”). It generally informs tenants and owners about \ntheir basic rights and responsibilities under the RSL.\nThis Rider does not contain every rule applicable to rent stabilized apartments. It is only informational and its \nprovisions are not part of and do not modify the lease. However, it must be attached as an addendum to the lease. \nIt does not otherwise replace or modify more exact or complete sections of the RSL, the RSC, any order of DHCR \nor other government agency authorized to fix rents, or any order of the New York City Rent Guidelines Board \nthat govern this tenancy. The owner must comply with all applicable state, federal and local fair housing laws and \nnondiscrimination requirements.\nThe Appendix lists organizations which can provide assistance to tenants and owners who have inquiries, complaints \nor requests relating to subjects covered in this Rider.\nTenants should keep a copy of this Rider and of any lease they sign and carefully review the summary of lawful rent \nincreases described. Any tenant who believes that the rent they are being charged may be unlawful may consider \nrequesting a rent history of their apartment from DHCR (www.hcr.ny.gov). After reviewing the rent history, the \ntenant can make an informed decision whether to file form RA-89 “Tenant’s Complaint of Rent and/or Other Specific \nOvercharges in a Rent Stabilized Apartment.” \n1. RENEWAL LEASES\nThe owner is entitled to increase the rent when a tenant renews a lease (“renewal lease”). Each year, effective October",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-6585c23318-p5",
+      "source_type": "lease",
+      "source_name": "hcr_stabilized_rider_2026.pdf",
+      "locator": "page 5",
+      "text": "RA-LR1 (06/26)\nPage 5 of 13\n1, the New York City Rent Guidelines Board sets the percentage of maximum permissible adjustment over the \nimmediately preceding September 30th rent for leases which will begin during the year for which the guidelines order \nis in effect. The date a lease starts determines which guidelines order applies.\nGuidelines orders provide increases for Renewal Leases. The renewing tenant has the choice of the length of the lease. \nDifferent percentages are set for rent increases for leases of one or two years. For additional information see DHCR \nFact Sheet #26.\n2. VACANCY LEASES\nThe owner is entitled to increase the previous legal regulated rent when a new tenant enters into a lease for the first \ntime and this is referred to as a vacancy lease. The tenant may choose between a one or two-year lease term. The \nallowable adjustment is set by the Rent Guidelines Board. However, no more than one guideline board adjustment \nmay be added per calendar year. Lawful Major Capital Improvement and Individual Apartment Improvements may \nalso be added to the rent.\n3. SECURITY DEPOSITS\nAn owner may collect a security deposit no greater than one month’s rent. When the rent is increased, the owner may \ncharge an additional amount to bring the security deposit up to the full amount of the increased rent to which the \nowner is entitled. If a preferential rent is being charged, the amount of the security deposit collected can be no higher \nthan the preferential rent.\nA security deposit must be deposited in an interest bearing trust account in a banking organization in New York State. \nThe tenant has the option of applying the interest to the rent, leaving the interest in the bank or receiving the interest \nannually. Effective November 15, 2025, changes to Section 7-107 of the General Obligations Law governing security \ndeposits extend certain protections to rent stabilized tenants. For additional information see DHCR Fact Sheet #9.\n4. OTHER RENT INCREASES\nIn addition to guideline increases, the rent may be permanently increased based upon the following:\n(A) Individual Apartment Improvements (IAI) – When an owner installs a new appliance or makes an \nimprovement to an apartment the owner may be entitled to an IAI rent Increase. Tenant written consent \nfor the improvement and rent increase is only required if the apartment is occupied by a tenant. It is not \nrequired for a vacant apartment.\nEffective October 17, 2024 there are two tiers of IAI rent increases. The IAI rent increase is now \npermanent and to obtain it, owners must file DHCR IAI Notification Form RN-19N electronically along \nwith before and after photos. For additional details on IAI requirements, please see DHCR Operational \nBulletin 2024-2.\nThe first tier establishes a $30,000 limit. In a building with 35 or fewer apartments, the rent increase is \n1/168th of the total cost of the improvements and the maximum rent increase is $178.57. If the building \nhas more than 35 apartments the rent increase is 1/180th of the total cost of the improvements and the \nmaximum rent increase is $166.67. In this tier, if a tenant is in occupancy when the improvement is made, \nthe owner is required to obtain the tenant’s written consent on DHCR IAI Tenant’s Informed Consent Form \nRN-19C, which is available for completion in multiple languages. \nThe second tier establishes a $50,000 limit and applies only to work done in vacant apartments and the \nowner must first get certification from DHCR for eligibility. In a building with 35 or fewer apartments, the \nrent increase is 1/144th of the total cost of the improvements and the maximum rent increase is $347.22. If \nthe building has more than 35 apartments the rent increase is 1/156th of the total cost of the improvements \nand the maximum rent increase is $320.51.\nThe DHCR Lease Rider offered to vacancy lease tenants contain notification to the tenant of the right \nto request from the owner by certified mail Individual Apartment Improvements (IAI’s) supporting \ndocumentation at the time the lease is offered or within 60 days of the execution of the lease. The owner \nshall provide such documentation within 30 days of that request in person or by certified mail. A tenant \nwho is not provided with that documentation upon demand may file form RA-90 “Tenant’s Complaint of \nOwner’s Failure to Renew Lease and/or Failure to Furnish a copy of a Signed Lease” to receive a DHCR \nOrder that directs the furnishing of the IAI supporting documentation. (Refer to Rider Section 1, Individual \nApartment Improvements.)\n(B) Major Capital Improvements (MCI) – An owner is permitted a rental increase for building-wide major \ncapital improvements, such as the replacement of a boiler or new plumbing. Major Capital Improvement",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-6585c23318-p6",
+      "source_type": "lease",
+      "source_name": "hcr_stabilized_rider_2026.pdf",
+      "locator": "page 6",
+      "text": "RA-LR1 (06/26)\nPage 6 of 13\nrent increases are prohibited in buildings that contain 35% or fewer rent regulated apartments. The owner \nmust file an application with DHCR and all supporting documentation is audited. \n \nDHCR may issue an order denying the increase or granting it in part or in whole and serve the order on \nthe owner and all tenants in the building. The rent increase approved in the DHCR order is collectible \nprospectively, on the first day of the first month 60 days after issuance. There are no retroactive rent \nincreases. The collection of the increase is limited to a 2% cap/yearly phase-in. The 2% cap also applies \nto MCI rent increases not yet collected that were approved on or after June 14, 2012. Upon vacancy, the \nremaining balance of the increase can be added to the legal rent. In buildings with 35 or fewer units, the \ncost is amortized over a 12-year period. In buildings with more than 35 units, the cost is amortized over \n12 ½ years. The building must be free and clear of any outstanding hazardous and immediately hazardous \nviolations. The MCI rent increase is temporary and it must be removed from the rent in 30 years and the \nlegal rent must be adjusted at that time for guideline adjustments that were previously compounded on a \nrent that included the MCI rent increase. \n \nVacancy lease tenants are to be notified in their lease about pending MCI applications.\n(C) Hardship – An owner may apply to increase the rents of all rent stabilized apartments based on hardship \nwhen:\n1. the rents are not sufficient to enable the owner to maintain approximately the same average annual net \nincome for a current three-year period as compared with the annual net income which prevailed on the \naverage over the period 1968 through 1970, or for the first three years of operation if the building was \ncompleted since 1968, or for the first three years the owner owned the building if the owner cannot \nobtain records for the years 1968-1970; or\n2. where the annual gross rental income does not exceed the annual operating expenses by a sum equal to \nat least 5% of such gross income.\nIf an application for a rent increase based on a major capital improvement or hardship is granted, the owner may \ncharge the increase during the term of an existing lease only if the lease contains a clause specifically authorizing the \nowner to do so.\n5. RENT REGISTRATION\n(A)  Initial \nAn owner must register an apartment’s rent and services with DHCR when the building first becomes subject \nto the RSL and in adherence to any related regulatory agreements and/or tax benefit programs. \n(B)  Annual \nThe annual registration must be filed with DHCR no earlier than April 1st of each year. At the time of such \nfiling, the owner must provide each tenant with the tenant’s copy. \n(C)  Penalties \nFailure to register in a timely manner shall result in penalties, rent reductions, and other remedies as permitted \nby law.\n6. RENEWAL LEASES\nA tenant has a right to a renewal lease, with certain exceptions (see Provision 10 of this Rider, “When An Owner May \nRefuse To Renew A Lease”).\nAt least 90 days and not more than 150 days before the expiration of a lease, the owner is required to notify the tenant \nin writing that the lease will soon expire. That notice must also offer the tenant the choice of a one or two-year lease at \nthe permissible guidelines adjustment. After receiving the notice, the tenant always has 60 days to accept the owner’s \noffer, whether or not the offer is made within the above time period, or even beyond the expiration of the lease term.\nAny renewal lease, except for the amount of rent and duration of its term, is required to be on the same terms and \nconditions as the expired lease, and a fully executed copy of the same must be provided to the tenant within\n30 days from the owner’s receipt of the renewal lease or renewal form signed by the tenant. If the owner does not \nreturn a copy of such fully executed Renewal Lease Form to the tenant within 30 days of receiving the signed renewal \nlease from the tenant, the tenant is responsible for payment of the new lease rent and may file a “Tenant’s Complaint \nof Owner’s Failure to Renew Lease and/or Failure to Furnish a Copy of a Signed Lease” (DHCR Form RA-90). \nDHCR shall order the owner to furnish the copy of the renewal lease or form. If the owner does not comply within \n20 days of such order, the owner shall not be entitled to collect a rent guideline adjustment until the lease or form is \nprovided.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-6585c23318-p7",
+      "source_type": "lease",
+      "source_name": "hcr_stabilized_rider_2026.pdf",
+      "locator": "page 7",
+      "text": "RA-LR1 (06/26)\nPage 7 of 13\nIt is illegal for an owner to require a rent stabilized tenant to provide immigration status information or a Social \nSecurity number as a condition to renewing the lease. (For additional information on the rights of foreign-born tenants \nsee DHCR Fact Sheet #45.)\nIf a tenant wishes to remain in occupancy beyond the expiration of the lease, the tenant may not refuse to sign a \nproper renewal lease. If the tenant does refuse to sign a proper renewal lease, he or she may be subject to an eviction \nproceeding.\nAn owner may add to a renewal lease the following clauses even if such clauses were not included in the tenant’s \nprior lease:\n(A)  the rent may be adjusted by the owner on the basis of Rent Guidelines Board or DHCR Orders or orders of \nother government agencies authorized to fix rents;\n(B)  if the owner or the lease grants permission to sublet or assign, the owner may charge a sublet allowance for \na sub-tenant or assignee, provided the prime lease is a renewal lease. However, this sublet allowance may be \ncharged even if such clause is not added to the renewal lease. (Subletting is discussed in Provision 9 of this \nRider);\n(C)  (1) if the building in which the apartment is located is receiving 421-a (1-15) tax benefits, a clause may be \nadded providing for an annual or other periodic rent increase over the initial rent at an average rate of not more \nthan 2.2 % of the amount of such initial rent per annum not to exceed nine 2.2 percent increases. Such charge \nshall not become part of the legal regulated rent; however, the cumulative 2.2 percent increases charged prior \nto the termination of tax benefits may continue to be collected as a separate charge;\n(2) provisions for rent increases if authorized under Section 423 of the Real Property Tax Law: a clause may \nbe added to provide for an annual or other periodic rent increase over the legal regulated rent if authorized by \nSection 423 of the Real Property Tax Law.\n7. RENEWAL LEASE SUCCESSION RIGHTS\nIn the event that the tenant has permanently vacated the apartment at the time of the renewal lease offer, family \nmembers who have lived with the tenant in the apartment as a primary residence for at least two years immediately \nprior to such permanent vacating (one year for family members who are senior citizens and disabled persons), or \nfrom the inception of the tenancy or commencement of the relationship, if for less than such periods, are entitled \nto a renewal lease. A tenant shall be considered to have permanently vacated the apartment when the tenant has \npermanently ceased residing in the apartment.\n“Family Member” includes the spouse, son, daughter, stepson, stepdaughter, father, mother, stepfather, stepmother, \nbrother, sister, grandfather, grandmother, grandson, granddaughter, father-in-law, mother-in-law, son-in-law or \ndaughter-in-law of the tenant.\n“Family member” may also include any other person living with the tenant in the apartment as a primary residence \nwho can prove emotional and financial commitment and interdependence between such person and the tenant. \nExamples of evidence which is considered in determining whether such emotional and financial commitment \nand interdependence existed are set forth in the Rent Stabilization Code. Renewal lease succession rights are also \ndiscussed in detail in DHCR Fact Sheet #30.\n8. SERVICES\nWritten notification to the owner or managing agent should be given but is NOT required, before filing a decrease in \nservice complaint with DHCR. Owners who have not received prior written notification from the tenant will however, \nbe given additional time to respond to a complaint filed with DHCR. Applications based on a lack of heat or hot water \nmust be accompanied by a report from the appropriate city agency.\nAll emergency conditions do not require prior written notification. These include but are not limited to: vacate order \n(5 day notification), fire (5 day notification), no water apartment wide, no operable toilet, collapsed or collapsing \nceiling or walls, collapsing floor, no heat/hot water apartment wide (violation required), broken or inoperative \napartment front door lock, all elevators inoperable, no electricity apartment wide, window to fire escape (does not \nopen), water leak (cascading water, soaking electrical fixtures), window-glass broken (not cracked), broken/unusable \nfire escapes, air conditioner broken (summer season). Complaints to DHCR on the appropriate DHCR form that cite \nany of these emergency conditions will be treated as first priority and will be processed as quickly as possible. It \nis recommended that tenants use a separate DHCR form for any problematic conditions that are not on this \nemergency condition list.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-6585c23318-p8",
+      "source_type": "lease",
+      "source_name": "hcr_stabilized_rider_2026.pdf",
+      "locator": "page 8",
+      "text": "RA-LR1 (06/26)\nPage 8 of 13\nCertain conditions, examples of which are set forth in the Rent Stabilization Code, which have only a minimal \nimpact on tenants, do not affect the use and enjoyment of the premises, and may exist despite regular maintenance \nof services. These conditions do not rise to the level of a failure to maintain required services. The passage of time \nduring which a disputed service was not provided without complaint may be considered in determining whether a \ncondition is de minimis.  For this purpose, the passage of 4 years or more will be considered presumptive evidence \nthat the condition is de minimis.\nThe amount of any rent reduction ordered by DHCR shall be reduced by any credit, abatement or offset in rent which \nthe tenant has received pursuant to Sec. 235-b of the Real Property Law (“Warranty of Habitability”) that relates to \none or more conditions covered by the DHCR Order. For additional information see DHCR Fact Sheets #3, #14 and \n#37.\n9. SUBLETTING AND ASSIGNMENT\nA tenant has the right to sublet his/her apartment, even if subletting is prohibited in the lease, provided that the tenant \ncomplies strictly with the provisions of Real Property Law Section 226-b. Tenants who do not comply with these \nrequirements may be subject to eviction proceedings. Compliance with Section 226-b is not determined by DHCR, \nbut by a court of competent jurisdiction. If a tenant in occupancy under a renewal lease sublets his/her apartment, \nthe owner may temporarily increase the rent by the current rent guidelines board adjustment, regardless of whether \nthe owner has increased the rent by the guidelines board amount within the prior twelve months. This charge may be \npassed on to the sub-tenant. However, upon termination of the sublease, the Legal Regulated Rent shall revert to the \nLegal Regulated Rent without such temporary increase. The rent increase is the allowance provided by the NYC Rent \nGuidelines Board available when the tenant’s lease commenced, and it takes effect when the subletting takes place.\nA tenant who sublets his/her apartment is entitled to charge the sub-tenant the rent permitted under the Rent \nStabilization Law, and may charge a 10% surcharge payable to the tenant only if the apartment sublet is fully \nfurnished. Where the tenant charges the sub-tenant any additional rent above such surcharge and sublet allowance, if \napplicable, the tenant shall be required to pay to the sub-tenant a penalty of three times the rent overcharge, and may \nalso be required to pay interest and attorney’s fees. The tenant may also be subject to an eviction proceeding.\nAssignment of Leases\nIn an assignment, a tenant transfers the entire remainder of his or her lease to another person (the assignee), and gives \nup all of his/her rights to reoccupy the apartment.\nPursuant to the provisions of Real Property Law Section 226-b, a tenant may not assign his/her lease without the \nwritten consent of the owner, unless the lease expressly provides otherwise. If the owner consents to the assignment \nof the lease, the owner may increase the rent as if the assignee was entering into a new lease following permanent \nvacancy. Such increase shall remain part of the Legal Regulated Rent for any subsequent renewal lease. \nAn owner is not required to have reasonable grounds to refuse to consent to the assignment. However, if the owner \nunreasonably refuses consent, the owner must release the tenant from the remainder of the lease, if the tenant, upon 30 \ndays’ notice to the owner, requests to be released.\nIf the owner refuses to consent to an assignment and does have reasonable grounds for withholding consent, the \ntenant cannot assign and the owner is not required to release the tenant from the lease.  For additional information see, \nDHCR Fact Sheet #7.\n10. WHEN AN OWNER MAY REFUSE TO RENEW A LEASE\nAs long as a tenant pays the lawful rent to which the owner is entitled, the tenant, except for the specific grounds \nstated in the Rent Stabilization Law and Rent Stabilization Code, is entitled to remain in the apartment. An owner may \nnot harass a tenant by engaging in an intentional course of conduct intended to make the tenant move from his/her \napartment.\nBelow are listed some but not all grounds for eviction:\nWithout DHCR consent, the owner may refuse to renew a lease and bring an eviction action in Civil Court at the \nexpiration of the lease on any of the following grounds:\n(A) the tenant refuses to sign a proper renewal lease offered by the owner;\n(B) the owner, because of immediate and compelling necessity, seeks to recover the apartment in good faith \nfor personal use and occupancy as a primary residence or for the personal use and occupancy as a primary \nresidence of members of the owner’s immediate family; Note that the owner is only permitted to do this for \none apartment in a building subject to regulation.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-6585c23318-p9",
+      "source_type": "lease",
+      "source_name": "hcr_stabilized_rider_2026.pdf",
+      "locator": "page 9",
+      "text": "RA-LR1 (06/26)\nPage 9 of 13\n(C) the tenant does not occupy the apartment as his or her primary residence. The owner must notify the tenant in \nwriting at least 90 and not more than 150 days prior to the expiration of the lease term of the owner’s intention \nnot to renew the lease. However, the rent regulations and the Social Services Law provide added protection for \nvictims of domestic violence.\nWith DHCR consent, the owner may refuse to renew a lease upon any of the following grounds:\n(A) the owner seeks in good faith to recover possession of the apartment for the purpose of demolishing the \nbuilding and constructing a new building; or\n(B) the owner requires the apartment or the land for the owner’s own use in connection with a business which the \nowner owns and operates.\nA tenant will be served with a copy of the owner’s application and has a right to object. If the owner’s application is \ngranted, the owner may bring an eviction action in Civil Court.\n11. EVICTION WHILE THE LEASE IS IN EFFECT\nThe owner may bring an action in Civil Court to evict a tenant during the term of the lease for the grounds stated in \nthe Rent Stabilization Law and Rent Stabilization Code.\nBelow are listed some but not all grounds for eviction:\n(A) does not pay rent; \n(B) is violating a substantial obligation of the tenancy; \n(C) is committing or permitting a nuisance; \n(D) is illegally using or occupying the apartment; \n(E) has unreasonably refused the owner access to the apartment for the purpose of making necessary repairs or \nimprovements required by law or authorized by DHCR, or for the purpose of inspection or showing. The \ntenant must be given at least 5 days’ notice of any such inspection or showing, to be arranged at the mutual \nconvenience of the tenant and owner, so to enable the tenant to be present at the inspection or showing. A \ntenant cannot be required to permit access for inspection or showing if such requirement would be contrary to \nthe lease.\nTenants are cautioned that causing violations of health, safety, or sanitation standards of housing maintenance laws, or \npermitting such violations by a member of the family or of the household or by a guest, may be the basis for a court \naction by the owner.\n12. COOPERATIVE AND CONDOMINIUM CONVERSION\nTenants who do not purchase their apartments under a Non-Eviction Conversion Plan continue to be protected by Rent \nStabilization. Conversions are regulated by the New York State Attorney General. Any cooperative or condominium \nconversion plan accepted for filing by the New York State Attorney General’s Office will include specific information \nabout tenant rights and protections. An informational booklet about the general subject of conversion is available from \nthe New York State Attorney General’s Office.\n13. SENIOR CITIZENS AND DISABILITY RENT INCREASE EXEMPTION PROGRAM\nAs of July 1, 2026, the total household income for a Senior Citizen Rent Increase Exemption (SCRIE) or \nDisability Rent Increase Exemption (DRIE) cannot exceed $75,000. For SCRIE and DRIE, more than 1/3 of the \ntotal household income must be paid toward rent. For SCRIE, the tenant or tenant’s spouse must be 62 years \nof age or older. For more information, tenants in New York City can visit nyc.gov or call 311. Please refer to \nDHCR Fact Sheets #20 and #21.\nWhen a senior citizen or person with a disability is granted a rent increase exemption, the owner may obtain a real \nestate tax credit from New York City equal to the amount of the tenant’s exemption. Notwithstanding any of the \nabove, a senior citizen or person with a disability who receives a rent increase exemption is still required to pay a full \nmonth’s rent as a security deposit.\n14. SPECIAL CASES AND EXCEPTIONS\nSome special rules relating to stabilized rents and required services may apply to newly constructed buildings subject",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-6585c23318-p10",
+      "source_type": "lease",
+      "source_name": "hcr_stabilized_rider_2026.pdf",
+      "locator": "page 10",
+      "text": "RA-LR1 (06/26)\nPage 10 of 13\nto regulatory agreement and/or which receive tax abatement or exemption, and to buildings rehabilitated under certain \nNew York City, New York State, federal financing, mortgage insurance programs, or project based vouchers. The \nsupervising government agency that sets initial legal rents may also set preferential rents. Regulatory agreements \nissued and approved by a state or municipal agency or other designated party may provide for actual rents that are \nhigher than legal rents and preferential rents, as long as a government program provides rental assistance for the \napartment. The tenant share is governed by the agency providing rental assistance and the regulatory agreement. \nThe actual rent must also be separately registered. When the rental assistance ends, either during a tenancy or upon \nvacancy, the lesser of the lower legal rent or preferential rent plus any lawful adjustments or a lower rent established \nby the regulatory agreement must be charged. This requirement is stated in plain language in DHCR Notice RA-LR3, \nwhich must be attached to all leases when higher actual rents are being charged. The rules mentioned in this Rider \ndo not necessarily apply to rent stabilized apartments located in hotels or permanent housing accommodations with \ngovernment contracted services to vulnerable individuals or individuals with disabilities who are or were homeless or \nat risk of homelessness. A separate Hotel Rights Notice informing permanent hotel tenants and owners of their basic \nrights and responsibilities under the Rent Stabilization Law is available from DHCR.\n15. AIR CONDITIONER SURCHARGES\nOwners are authorized to collect surcharges from rent stabilized tenants for the use of air conditioners. DHCR issues \nan annual update to an Operational Bulletin in which the lawful surcharges are established for the year. A surcharge \namount is established for tenants in buildings where electricity is included in the rent. These surcharges shall not \nbecome part of the legal regulated rent. Surcharges for tenants in buildings where the tenant pays for the electric \nutility service are prohibited. (See Operational Bulletin 84-4 and Fact Sheet #27).\n16. SURCHARGES FOR TENANT INSTALLED WASHING MACHINES, DRYERS AND DISHWASHERS\nUnless a lease provides otherwise, owners are not required to allow tenants to install washing machines, dryers or \ndishwashers. Where a tenant requests permission from the owner to install such appliance or appliances, whether \npermanently installed or portable, and the owner consents, the owner may collect a surcharge or surcharges. DHCR \nissues periodic updates to an Operational Bulletin that sets forth surcharges for washing machines, dryers and \ndishwashers. One set of surcharges is established for tenants in buildings where electricity is included in the rent. \nAnother set of surcharges is established for tenants who pay their own electricity. Such surcharges shall not become \npart of the rent. (See Operational Bulletin 2005-1).\n17. PREFERENTIAL RENT\nA preferential rent is a rent which an owner agrees to charge that is lower than the legal regulated rent that the owner \ncould lawfully collect. The legal regulated rent is required to be written into the vacancy lease and all subsequent \nrenewal leases in order to be preserved. The HSTPA effective June 14, 2019 while continuing to allow for both \npreferential and legal rents to be raised at the time of a lease renewal additionally requires that any preferential rent \nalready being collected must continue to be offered at the time of a lease renewal. The rent increase to be collected at \na lease renewal on the preferential rent must be set by applying the applicable guideline adjustment to the preferential \nrent. The legal rent cannot be collected until a vacancy occurs and can be offered to the next new vacancy lease tenant, \nprovided that both the legal rent and the preferential rent are listed in the initial lease offering the preferential rent and \nevery subsequent lease offering the preferential rent until the vacancy. Exceptions to these requirements may apply to \npreferential rents established by regulatory agreements.\n \n18. LANGUAGE ACCESS\nCopies of the Rider are available for informational purposes only, in languages required by DHCR’s Language Access \nPlan and can be viewed at www.hcr.ny.gov. However, the Rider is required to be offered and executed in English only, \nat the issuance of a vacancy lease or renewal lease. The DHCR RTP-8 Renewal Lease Form is also required to be \noffered and executed in English only.\nCopias de la Cláusula están disponibles con fines informativos en los idiomas requeridos por el Plan de Acceso \nLingüístico de la DHCR y se pueden ver en www.hcr.ny.gov. Sin embargo, se requiere que la Cláusula se ofrezca y \nejecute en inglés solamente, en la emisión de un contrato de arrendamiento por desocupación o contrato de renovación \nde arrendamiento. El Formulario del Contrato de Renovación de Arrendamiento RTP-8 de la DHCR también se debe \nofrecer y ejecutar en inglés solamente.\nKopi Dokiman Siplemantè a disponib pou bay enfòmasyon sèlman, nan lang ki obligatwa dapre Plan Aksè nan Lang \nDHCR epi ou kapab wè yo sou sitwèb www.hcr.ny.gov. Men, yo fèt pou bay ak egzekite Dokiman Siplemantè a nan \nlang Anglè sèlman, lè y ap bay yon nouvo kontra lwaye oswa yon renouvèlman kontra lwaye. Pwopriyetè kayla gen \nobligasyon tou pou bay ak egzekite Fòm Renouvèlman Kontra Lwaye DHCR RTP-8 nan lang Anglè sèlman.\nCopie della postilla sono disponibili per finalità esclusivamente informative nelle lingue previste dal Piano di assistenza \nlinguistica (Language Access Plan) del DHCR e sono consultabili sul sito www.hcr.ny.gov. La postilla, tuttavia, va \npresentata e resa esecutiva solo in lingua inglese, alla stipula di un contratto di locazione di immobile libero o di rinnovo. \nAnche il modulo del contratto di rinnovo RTP-8 del DHCR va presentato e perfezionato solo in lingua inglese.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-6585c23318-p11",
+      "source_type": "lease",
+      "source_name": "hcr_stabilized_rider_2026.pdf",
+      "locator": "page 11",
+      "text": "RA-LR1 (06/26)\nPage 11 of 13\nКопии данного Приложения доступны исключительно в информационных целях на языках, предусмотренных \nПрограммой языкового доступа (Language Access Plan) Жилищно-коммунальной администрации на сайте \nwww.hcr.ny.gov. Однако настоящее Приложение должно быть предложено и подписано исключительно на \nанглийском языке при подписании вновь заключенного договора аренды или договора о продлении срока \nаренды. Форма продления срока аренды RTP-8 Жилищно-коммунальной администрации также должна быть \nпредложена и подписана исключительно на английском языке.\n附加條款副本僅供參考，其語言格式以 DHCR 「語言服務計畫」之規定為準，且可於 www.hcr.ny.gov  \n查看。不過，於交付空房租約或續期租約時，本附加條款之版本與履行效力仍以英文版為主。房東亦須提  \n供英文版的「DHCR RTP-8 續期租約表」，且履行效力同樣以英文版為主。\n본 특약서의 사본은 DHCR의 언어 액세스 계획(Language Access Plan)에서 요구하는 언어로 정보  \n제공의 목적으로만 제공되며, www.hcr.ny.gov 에서 볼 수 있습니다. 하지만 본 특약서는 공실 임대  \n계약서 또는 갱신 임대 계약서 발행 시에 는 영어로만 제공 및 작성해야 합니다. DHCR RTP-8 갱신  \n임대 계약서(Renewal Lease Form)도 영어로만 제공 및 작성해야 합니다.\nক্রো�োড়পত্রে�র কপিপ শুধুুমাো� তথ্যযমাূলক উদ্দে�দ্দে�যর জন্যয, DHCR-এর ভাোষাো প্রদ্দে��োধিধুকোর পধিরকল্পন্যোয় প্রজন্যীয় ভাোষাোগুদ্দেলোদ্দেত উপলব্ধ  \nএ�ং www.hcr.ny.gov-এ দে�খদ্দেত পোওয়ো দে�দ্দেত পোদ্দের। তদ্দে�, ক্রো�োড়প�টি� একটি� খোপিল জোয়গাো �ো পুন্যন্যন�ীকরণ পিলজ জোধির করোয়, শুধুুমাো� \nইংংদ্দেরধিজদ্দেত প্রস্তাোধি�ত ও সম্পন্ন করো প্রদ্দেয়োজন্য। DHCR RTP-8 পুন্যন্যন�ীকরণ পিলজ ফমানও শুধুুমাো� ইংংদ্দেরধিজদ্দেত প্রস্তাোধি�ত ও সম্পন্ন করো \nপ্রদ্দেয়োজন্য।\n ס’DHCR  אין שפראכן פארלאנגט דורך,קאפיעס פונעם ריידער זענען אוועילעבל  בלויז פאר אינפארמאציע צוועקן\n דער ריידער איז פארלאנגט צו ווערן , אבער.www.hcr.ny.gov שפראך צוטריט פלאן און קענען געזען ווערן אויף\n DHCR  דער. ביים ארויסגעבן א וועיקענסי ליעס אדער באנייאונג ליעס,צוגעשטעלט און אויסגעפירט נאר אין ענגליש\n.באנייאונג ליעס בויגן איז אויך פארלאנגט צו ווערן צוגעשטעלט און אויסגעפירט נאר אין ענגליש RTP-8\nKopie Aneksu są dostępne wyłącznie w celach informacyjnych, w językach wymaganych przez Plan Dostępu Języko-\nwego DHCR (DHCR’s Language Access Plan) i można się z nimi zapoznać na stronie www.hcr.ny.gov. Wymaga się \njednak, aby Aneks był oferowany i zawierany wyłącznie w języku angielskim, przy zawieraniu umowy najmu na czas \nnieokreślony lub przedłużaniu umowy najmu. Wymaga się, aby Formularz przedłużenia umowy najmu DHCR RTP-8 \nbył również oferowany i zawierany wyłącznie w języku angielskim.\n (DHCR) ، باللغات التي تتطلبها خطة الإتاحة اللغوية لشعبة الإسكان وتجديد المجتمعتتوفر نسخ من الملحق لأغراض تقديم المعلومات فقط\n. ومع ذلك، يجب عرض الملحق واستكماله باللغة الإنجليزية فقط، عند إصدار عقد www.hcr.ny.gov ومن الممكن عرضها من خلال الموقع\n لشعبة الإسكان وتجديد المجتمع RTP-8 تأجير الشقة الشاغرة أو عقد تجديد الإيجار. يطلب أيضًًا تقديم واستكمال نموذج عقد تجديد الإيجار\n باللغة الإنجليزية فقط.(DHCR)\nDes copies de l’avenant sont disponibles à titre d’information uniquement, dans les langues requises par le Plan \nd’accès aux langues de la DHCR et peuvent être consultées sur www.hcr.ny.gov. Toutefois, l’avenant doit être \nproposé et signé en anglais uniquement, lors de la délivrance d’un bail vacant ou de renouvellement. Le formulaire de \nrenouvellement de bail DHCR RTP-8 doit également être offert et signé en anglais uniquement.\n www.hcr.ny.gov ں اورياب ہيے دستي کے لمعلوماتی مقاصدں يکسس پلان کے مطابق درکار زبانوں ميج اينگوي کے لDHCR اںيسوار کی کاپ\nش کش اور عمل درآمد کی ضرورت ہوتی ہے۔ يز کے اجراء پر پيد ليا تجديز يں، خالی ليزی ميڈر کو صرف انگريں۔ تاہم، رائيی جا سکتی ہهکيپر د\nنے کی ضرورت ہے۔يش کرنے اور انجام ديں پيزی ميی صرف انگرهز فارم کو بيد لي تجدDHCR RTP-8\n19. FEES\nThere are certain fees that owners may charge tenants separate and apart from the rent for the apartment. However, \nfees of any kind do not become part of the legal rent or preferential rent and cannot be added to it for the purpose of \ncalculating lease renewal increases.\nLawful fees:\nLate fees where a clause in the initial vacancy lease allows for them to be charged by a certain specific date \nand the late fees are no more than the lesser of $50 or 5% of the monthly rent currently being charged and \ncollected. Preferential rents, which may also be referred to as “on-time rent,” that are conditioned on prompt \npayment of rent or terminate upon late payment of rent are not allowed.\nLegal fees can only be collected if ordered by a judge in court.\nReasonable fees for a background check when applying to be a tenant which cannot exceed $20 per tenant \nsubject to the background check.\nFees for window guards ($10 per guard) are detailed in DHCR Fact Sheet #25.\nFees for smoke alarms, carbon monoxide detectors and natural gas detectors are established by the local \nmunicipality.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-6585c23318-p12",
+      "source_type": "lease",
+      "source_name": "hcr_stabilized_rider_2026.pdf",
+      "locator": "page 12",
+      "text": "RA-LR1 (06/26)\nPage 12 of 13\nActual fees/charges incurred for insufficient funds for a tenant’s rent check that did not clear (bounced checks), \nif this was provided for in the initial lease.\nFees imposed by the NYC agency (Ex-HPD, HDC) that has oversight authority pursuant to a regulatory \nagreement.\nFees for Air Conditioners and Tenant-installed Washing Machines, Dryers and Dishwashers are detailed in \nDHCR’s Operational Bulletin 84-4, Fact Sheet #27, and DHCR Operational Bulletin 2005-1.\nFees for Sub-Metering or other utility services. Fees for Sub-Metering are detailed in DHCR Operational \nBulletin 2014-1.\nUnlawful Fees:\nFees for background checks on rent stabilized tenants in occupancy.\nFees cannot be charged to the tenant for a background check on a prospective roommate or additional\nfamily member.\nPet security deposit or fees proposed for a service animal or that are in violation of fair housing law. \nEffective November 21, 2022, fees (surcharges) for tenant-installed air conditioning units if the tenant pays for \nthe electric utility service.\nFees for owner installed air conditioner brackets are prohibited.\nFees including but not limited to damage fees, repair fees of any kind including those incurred for removal \nof municipal violations, painting fees, cleaning fees and other fees not established by or in excess of the \namount allowed by the rent regulations or other municipal regulations are prohibited. Please note that the \ninappropriateness of imposing these fees through the lease may not necessarily prevent an owner from \nindependently seeking other relief in court for objectionable conduct or damages.\nThe $20 fee that must be paid by owners to the municipality for each stabilized apartment can not\nbe passed along as a fee to the tenant.\nTenants who have been billed for fees and/or surcharges that they may believe are unlawful or untimely, have the right \nto file a complaint of rent overcharge on DHCR form RA-89 and/or pursue remedies in court.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-6585c23318-p13",
+      "source_type": "lease",
+      "source_name": "hcr_stabilized_rider_2026.pdf",
+      "locator": "page 13",
+      "text": "RA-LR1 (06/26)\nPage 13 of 13\nAppendix\nSome agencies which can provide assistance\nNew York State Division of Housing and Community Renewal (DHCR)\nDHCR is a state agency empowered to administer and enforce the Rent Laws. Tenants can contact DHCR at our \nwebsite: www.hcr.ny.gov or by visiting one of our Public Information Offices listed below for assistance.\n \nQueens\n92-31 Union Hall Street\nJamaica, NY 11433\nBronx\nOne Fordham Plaza\nBronx, NY 10458\nLower Manhattan\n25 Beaver Street\nNew York, NY 10004\nBrooklyn\n55 Hanson Place\nBrooklyn, NY 11217\nUpper Manhattan \n163 West 125th Street \nNew York, NY 10027\nWestchester\n75 South Broadway\nWhite Plains, NY 10601\nAttorney General of the State of New York - Find your regional office at www.ag.ny.gov\nConsumer Frauds and Protection Bureau\n- investigates and enjoins illegal or fraudulent business practices, including the overcharging of rent and \nmishandling of rent security deposits by owners.\nReal Estate Financing Bureau\n- administers and enforces the laws governing cooperative and condominium conversions. Investigates \ncomplaints from tenants in buildings undergoing cooperative or condominium conversion concerning \nallegations of improper disclosure, harassment, and misleading information.\nVarious New York City Agencies such as Housing Preservation and Development, Finance and Buildings can be \ncontacted at 311.\nDHCR has approved this form and font size as in compliance with RSC section 2522.5(c).",
+      "url": null,
+      "as_of": null
+    }
+  ],
+  "audit_events": [
+    {
+      "tool": "parse_documents",
+      "status": "passed",
+      "duration_ms": 1017,
+      "detail": "13 evidence items"
+    },
+    {
+      "tool": "extract_lease",
+      "status": "passed",
+      "duration_ms": 17385,
+      "detail": "structured LeaseProfile validated"
+    },
+    {
+      "tool": "calculate_cost",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "Decimal arithmetic completed"
+    },
+    {
+      "tool": "load_building_snapshot",
+      "status": "unavailable",
+      "duration_ms": 0,
+      "detail": "address unavailable; contract-only mode"
+    },
+    {
+      "tool": "semantic_index",
+      "status": "passed",
+      "duration_ms": 1007,
+      "detail": "30 chunks indexed"
+    },
+    {
+      "tool": "investigate_core",
+      "status": "timeout",
+      "duration_ms": 60003,
+      "detail": "timed out after 60 seconds"
+    },
+    {
+      "tool": "publication_gate",
+      "status": "recorded",
+      "duration_ms": 0,
+      "detail": "Model review timed out; deterministic authoritative fallback used"
+    }
+  ],
+  "usage": {
+    "model": "gemini-3.8-flash",
+    "input_tokens": 14079,
+    "cached_input_tokens": 0,
+    "output_tokens": 1381,
+    "embedding_tokens": 12137
+  },
+  "status": "partial"
+}
