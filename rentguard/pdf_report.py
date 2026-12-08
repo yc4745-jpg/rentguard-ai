@@ -178,7 +178,7 @@ def build_report_pdf(report: FinalReport, *, generated_at: datetime | None = Non
         ("Lease term", lease_term(report.profile.term_months)),
         ("Security deposit", money(report.profile.deposit)),
         ("Known monthly subtotal", money(report.costs.known_monthly_total)),
-        ("Known over lease", money(report.costs.known_term_total)),
+        ("Known over initial term", money(report.costs.known_term_total)),
         ("Known at move-in", money(report.costs.known_move_in_cash)),
         ("Cost calculation complete", "Yes" if report.costs.complete else "No - some costs or timing remain unresolved"),
     ])

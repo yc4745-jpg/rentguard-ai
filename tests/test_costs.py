@@ -102,6 +102,20 @@ class CostTests(unittest.TestCase):
                 self.assertIsNone(result.known_nonrefundable_term_cost)
                 self.assertEqual(result.term_total_unavailable_reason, "monthly_schedule_not_verified")
 
+    def test_triggered_and_renewal_fees_do_not_inflate_initial_term(self):
+        calculated = calculate_cost(CostProfile(12, (
+            line("Base rent", "rent", "2400", "rent", due=True),
+            line("Move-in fee", "one_time_fee", "100", "move-in", due=True),
+            line("Returned check charge", "one_time_fee", "75", "check", due=False),
+            line("Renewal fee", "one_time_fee", "150", "renewal"),
+        ), fixed_monthly_throughout_term=True))
+        self.assertEqual(calculated.known_nonrefundable_term_cost, Decimal("28900.00"))
+        self.assertTrue(calculated.term_is_partial)
+        report = to_cost_breakdown(calculated)
+        self.assertEqual({fee.name for fee in report.one_time_fees},
+                         {"Move-in fee", "Returned check charge", "Renewal fee"})
+        self.assertTrue(any("excluded" in note for note in report.assumptions))
+
     def test_conflicting_due_date_is_excluded(self):
         result = calculate_cost(CostProfile(12, (
             line("Base rent", "rent", "2800", "lease", due=True),

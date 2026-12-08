@@ -18,6 +18,8 @@ Limits: four files, 20 MB per file, 50 pages per PDF, and 200,000 extracted char
 
 Before model calls, RentGuard checks each readable file for residential rental content. Unrelated or unidentifiable files stop the entire bundle with a filename-specific correction message; duplicates are rejected. Related attachments/excerpts can receive a limited review, with a prompt to add the main lease. This rule-based check primarily supports English and is not proof of document authenticity. See [upload protection and validation](docs/upload_protection_2026-12-07.md).
 
+When an explicit property state outside New York is found, the app skips NYC HPD lookup and flags the jurisdiction limit. If the lease references riders or attachments, it asks the renter to confirm they have them. Conditional one-time charges remain listed, but only fees explicitly due at move-in enter the initial-term subtotal.
+
 ## Three grader tasks
 
 No API key needs to be entered in the app. For each new task, use **Review another lease**. Live processing can take longer than the saved samples; allow up to the assignment's five-minute task window.
@@ -143,7 +145,7 @@ export EMBEDDING_MODEL="gemini-embedding-001"
 export EMBEDDING_LOCATION="us-central1"
 ```
 
-Extraction defaults to LOW thinking, Investigator MEDIUM, and Critic HIGH. Code-default limits are 35 seconds for primary extraction, 15 for smaller model recovery, and 180 seconds (3 minutes) for the combined agent review, controlled by `AGENT_TIMEOUT_SECONDS`. Failed extraction can recover a limited profile deterministically; that cost-only path skips deeper semantic/agent review and is labeled partial. Agent failures preserve supported facts and generated clarification questions. Per-stage limits are not an end-to-end latency guarantee.
+Extraction defaults to LOW thinking, Investigator MEDIUM, and Critic HIGH. Code-default limits are 70 seconds for primary extraction, 25 for smaller model recovery, 30 for semantic indexing, 40 for HPD lookup, and 120 for the combined agent review. Environment variables can override the extraction and agent limits. If full extraction fails but quick extraction succeeds, retrieval and agent review may still run; the report remains partial because the full clause profile is missing. If both extractors fail, only conservative local facts are shown, and deeper review is skipped. Per-stage limits are not an end-to-end latency guarantee.
 
 The Dockerfile packages application code, sample fixtures, policies, and dated HPD snapshots. GitHub changes to `main` trigger Cloud Build and Cloud Run deployment. Keep the service running until grades are released.
 
