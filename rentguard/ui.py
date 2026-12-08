@@ -138,6 +138,8 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
 .rg-status-icon { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #fff; font-weight: 800; flex: 0 0 auto; }
 .stDownloadButton > button { border-radius: 999px !important; border-color: #aeb9b2 !important; background: var(--rg-card) !important; color: var(--rg-forest-dark) !important; font-weight: 700 !important; }
 .stDownloadButton > button p, .stDownloadButton > button span { color: var(--rg-forest-dark) !important; }
+.st-key-rg-export-actions { max-width: 340px; gap: .625rem; margin: .5rem 0 1.5rem; }
+.st-key-rg-export-actions [data-testid="stVerticalBlock"] { gap: .625rem; }
 [data-testid="stMetric"] { background: var(--rg-card); border: 1px solid var(--rg-line); border-radius: 18px; padding: 1rem 1.05rem; box-shadow: 0 7px 20px rgba(32, 47, 39, .04); }
 [data-testid="stMetricLabel"] { color: var(--rg-muted); }
 [data-testid="stMetricValue"] { color: var(--rg-ink); font-family: Georgia, serif; letter-spacing: -.035em; }
@@ -409,8 +411,7 @@ def render_report(report: FinalReport) -> None:
             "still shown below. You can retry later for the full Investigator and Critic pass."
         )
 
-    pdf_column, json_column, _ = st.columns([1.4, 1.25, 2])
-    with pdf_column:
+    with st.container(key="rg-export-actions"):
         try:
             # Session-local only: never put private lease text/PDFs in a shared cache.
             fingerprint = sha256(report.model_dump_json().encode()).hexdigest()
@@ -421,14 +422,15 @@ def render_report(report: FinalReport) -> None:
             st.download_button(
                 "Download detailed report · PDF", data=cached_pdf[1],
                 file_name="rentguard_report.pdf", mime="application/pdf",
+                use_container_width=True,
             )
         except Exception as exc:
             logger.error("PDF export failed: %s", type(exc).__name__)
             st.warning("The PDF couldn't be prepared. Your review and JSON download are still available.")
-    with json_column:
         st.download_button(
             "Download full report · JSON", data=report.model_dump_json(indent=2),
             file_name="rentguard_report.json", mime="application/json",
+            use_container_width=True,
         )
 
     st.subheader("1 · Basic lease information")
