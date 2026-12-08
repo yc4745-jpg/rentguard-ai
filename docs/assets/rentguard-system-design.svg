@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1680" viewBox="0 0 1800 1680" role="img" aria-labelledby="title desc">
+<title id="title">RentGuard system architecture</title>
+<desc id="desc">The Cloud Run application parses lease files, extracts structured facts, computes required costs, prepares semantic and optional HPD tools, runs Investigator and Critic review, validates claims, and displays results with exports and grounded follow-up chat. Failures preserve supported partial results.</desc>
+<rect width="1800" height="1680" fill="#faf9f5"/>
+<text x="65" y="76.56" font-family="Arial,Helvetica,sans-serif" font-size="43" font-weight="700" fill="#233a31" text-anchor="start">RentGuard / System design</text>
+<text x="65" y="121.0" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="400" fill="#607369" text-anchor="start">Evidence-backed lease review, with bounded agent decisions and deterministic cost arithmetic.</text>
+<rect x="35" y="155" width="1730" height="1450" rx="25" fill="#ffffff" stroke="#d6dfd8" stroke-width="2"/>
+<text x="65" y="188.4" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" fill="#607369" text-anchor="start">ONE CLOUD RUN APPLICATION · Streamlit + Python modules</text>
+<polyline points="900,300 900,345" fill="none" stroke="#607369" stroke-width="3"/>
+<polygon points="900.0,345.0 894.0,334.6 906.0,334.6" fill="#607369"/>
+<polyline points="900,435 900,480" fill="none" stroke="#607369" stroke-width="3"/>
+<polygon points="900.0,480.0 894.0,469.6 906.0,469.6" fill="#607369"/>
+<polyline points="900,580 900,625" fill="none" stroke="#607369" stroke-width="3"/>
+<polygon points="900.0,625.0 894.0,614.6 906.0,614.6" fill="#607369"/>
+<polyline points="900,725 900,790" fill="none" stroke="#607369" stroke-width="3"/>
+<polygon points="900.0,790.0 894.0,779.6 906.0,779.6" fill="#607369"/>
+<polyline points="900,900 900,960" fill="none" stroke="#607369" stroke-width="3"/>
+<polygon points="900.0,960.0 894.0,949.6 906.0,949.6" fill="#607369"/>
+<polyline points="900,1060 900,1130" fill="none" stroke="#607369" stroke-width="3"/>
+<polygon points="900.0,1130.0 894.0,1119.6 906.0,1119.6" fill="#607369"/>
+<polyline points="900,1230 900,1300" fill="none" stroke="#607369" stroke-width="3"/>
+<polygon points="900.0,1300.0 894.0,1289.6 906.0,1289.6" fill="#607369"/>
+<polyline points="620,390 290,390 290,535" fill="none" stroke="#607369" stroke-width="3"/>
+<polygon points="290.0,535.0 284.0,524.6 296.0,524.6" fill="#607369"/>
+<polyline points="290,660 290,790" fill="none" stroke="#607369" stroke-width="3"/>
+<polygon points="290.0,790.0 284.0,779.6 296.0,779.6" fill="#607369"/>
+<polyline points="620,822 510,822" fill="none" stroke="#285c49" stroke-width="3" stroke-dasharray="9 7"/>
+<polygon points="510.0,822.0 520.4,816.0 520.4,828.0" fill="#285c49"/>
+<polyline points="510,868 620,868" fill="none" stroke="#285c49" stroke-width="3" stroke-dasharray="9 7"/>
+<polygon points="620.0,868.0 609.6,874.0 609.6,862.0" fill="#285c49"/>
+<polyline points="1180,255 1750,255 1750,687 1730,687" fill="none" stroke="#607369" stroke-width="3"/>
+<polygon points="1730.0,687.0 1740.4,681.0 1740.4,693.0" fill="#607369"/>
+<polyline points="1510,750 1510,790" fill="none" stroke="#607369" stroke-width="3"/>
+<polygon points="1510.0,790.0 1504.0,779.6 1516.0,779.6" fill="#607369"/>
+<polyline points="1180,822 1290,822" fill="none" stroke="#285c49" stroke-width="3" stroke-dasharray="9 7"/>
+<polygon points="1290.0,822.0 1279.6,828.0 1279.6,816.0" fill="#285c49"/>
+<polyline points="1290,868 1180,868" fill="none" stroke="#285c49" stroke-width="3" stroke-dasharray="9 7"/>
+<polygon points="1180.0,868.0 1190.4,862.0 1190.4,874.0" fill="#285c49"/>
+<polyline points="1180,530 1240,530 1240,460 1290,460" fill="none" stroke="#91612f" stroke-width="3" stroke-dasharray="9 7"/>
+<polygon points="1290.0,460.0 1279.6,466.0 1279.6,454.0" fill="#91612f"/>
+<polyline points="1180,1010 1290,1010" fill="none" stroke="#285c49" stroke-width="3" stroke-dasharray="9 7"/>
+<polygon points="1290.0,1010.0 1279.6,1016.0 1279.6,1004.0" fill="#285c49"/>
+<polyline points="1510,1060 1510,1100 1240,1100 1240,1180 1180,1180" fill="none" stroke="#285c49" stroke-width="3" stroke-dasharray="9 7"/>
+<polygon points="1180.0,1180.0 1190.4,1174.0 1190.4,1186.0" fill="#285c49"/>
+<polyline points="620,885 550,885 550,1095 290,1095 290,1130" fill="none" stroke="#91612f" stroke-width="3" stroke-dasharray="9 7"/>
+<polygon points="290.0,1130.0 284.0,1119.6 296.0,1119.6" fill="#91612f"/>
+<polyline points="620,1010 550,1010 550,1095 290,1095 290,1130" fill="none" stroke="#91612f" stroke-width="3" stroke-dasharray="9 7"/>
+<polygon points="290.0,1130.0 284.0,1119.6 296.0,1119.6" fill="#91612f"/>
+<polyline points="510,1180 550,1180 550,1350 620,1350" fill="none" stroke="#91612f" stroke-width="3" stroke-dasharray="9 7"/>
+<polygon points="620.0,1350.0 609.6,1356.0 609.6,1344.0" fill="#91612f"/>
+<polyline points="900,1400 900,1440 290,1440 290,1480" fill="none" stroke="#607369" stroke-width="3"/>
+<polygon points="290.0,1480.0 284.0,1469.6 296.0,1469.6" fill="#607369"/>
+<polyline points="900,1400 900,1480" fill="none" stroke="#607369" stroke-width="3"/>
+<polygon points="900.0,1480.0 894.0,1469.6 906.0,1469.6" fill="#607369"/>
+<polyline points="900,1440 1510,1440 1510,1480" fill="none" stroke="#607369" stroke-width="3"/>
+<polygon points="1510.0,1480.0 1504.0,1469.6 1516.0,1469.6" fill="#607369"/>
+<rect x="620" y="210" width="560" height="90" rx="18" fill="#fffefa" stroke="#ccd6cf" stroke-width="2"/>
+<text x="900.0" y="249.42000000000002" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Streamlit upload</text>
+<text x="900.0" y="282.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Lease + addenda; optional NYC address</text>
+<rect x="620" y="345" width="560" height="90" rx="18" fill="#fffefa" stroke="#ccd6cf" stroke-width="2"/>
+<text x="900.0" y="384.42" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Parse + screen documents</text>
+<text x="900.0" y="417.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">PDF / TXT → cited evidence; reject unrelated files</text>
+<rect x="620" y="480" width="560" height="100" rx="18" fill="#fffefa" stroke="#ccd6cf" stroke-width="2"/>
+<text x="900.0" y="524.42" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Gemini structured extraction</text>
+<text x="900.0" y="557.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Typed lease facts, clauses, conflicts and fee triggers</text>
+<rect x="620" y="625" width="560" height="100" rx="18" fill="#fffefa" stroke="#ccd6cf" stroke-width="2"/>
+<text x="900.0" y="669.42" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Deterministic cost calculator</text>
+<text x="900.0" y="702.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Decimal totals + authoritative source bindings</text>
+<rect x="620" y="790" width="560" height="110" rx="18" fill="#edf5ee" stroke="#285c49" stroke-width="2"/>
+<text x="900.0" y="839.42" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#285c49" text-anchor="middle">Investigator agent</text>
+<text x="900.0" y="872.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Chooses retrieval / housing calls when needed</text>
+<rect x="620" y="960" width="560" height="100" rx="18" fill="#edf5ee" stroke="#285c49" stroke-width="2"/>
+<text x="900.0" y="1004.42" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#285c49" text-anchor="middle">Critic agent</text>
+<text x="900.0" y="1037.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Reviews candidate claims against supplied evidence</text>
+<rect x="620" y="1130" width="560" height="100" rx="18" fill="#fffefa" stroke="#ccd6cf" stroke-width="2"/>
+<text x="900.0" y="1174.42" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Publication guardrails</text>
+<text x="900.0" y="1207.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Check evidence IDs, exact totals and building match</text>
+<rect x="620" y="1300" width="560" height="100" rx="18" fill="#fffefa" stroke="#ccd6cf" stroke-width="2"/>
+<text x="900.0" y="1344.42" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Final report</text>
+<text x="900.0" y="1377.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Facts · required / potential fees · concerns · questions</text>
+<rect x="70" y="535" width="440" height="125" rx="18" fill="#edf2f6" stroke="#b5c7d3" stroke-width="2"/>
+<text x="290.0" y="577.92" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Semantic evidence index</text>
+<text x="290.0" y="611.24" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Document chunks + Gemini embeddings</text>
+<text x="290.0" y="639.24" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">In-memory, per review</text>
+<rect x="70" y="790" width="440" height="110" rx="18" fill="#edf2f6" stroke="#b5c7d3" stroke-width="2"/>
+<text x="290.0" y="839.42" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Retrieval tool</text>
+<text x="290.0" y="872.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Query embedding → cosine top-5 evidence</text>
+<rect x="1290" y="625" width="440" height="125" rx="18" fill="#edf2f6" stroke="#b5c7d3" stroke-width="2"/>
+<text x="1510.0" y="667.92" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Optional HPD lookup</text>
+<text x="1510.0" y="701.24" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Live NYC Open Data; exact address</text>
+<text x="1510.0" y="729.24" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Verified dated snapshot fallback</text>
+<rect x="1290" y="790" width="440" height="110" rx="18" fill="#edf2f6" stroke="#b5c7d3" stroke-width="2"/>
+<text x="1510.0" y="839.42" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Housing tool</text>
+<text x="1510.0" y="872.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Returns prepared building context</text>
+<rect x="1290" y="380" width="440" height="165" rx="18" fill="#fff3e5" stroke="#cba675" stroke-width="2"/>
+<text x="1510.0" y="428.92" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Extraction recovery</text>
+<text x="1510.0" y="462.24" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Quick facts + cited clause recovery</text>
+<text x="1510.0" y="490.24" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Continue normal path when available</text>
+<text x="1510.0" y="518.24" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Both extractors fail → local partial facts</text>
+<rect x="1290" y="960" width="440" height="100" rx="18" fill="#edf5ee" stroke="#285c49" stroke-width="2"/>
+<text x="1510.0" y="1004.42" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#285c49" text-anchor="middle">Investigator revision</text>
+<text x="1510.0" y="1037.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">At most once; findings only, no tools</text>
+<rect x="70" y="1130" width="440" height="100" rx="18" fill="#fff3e5" stroke="#cba675" stroke-width="2"/>
+<text x="290.0" y="1174.42" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Partial-result fallback</text>
+<text x="290.0" y="1207.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Supported facts; unfinished review disclosed</text>
+<rect x="70" y="950" width="440" height="125" rx="18" fill="#fff3e5" stroke="#cba675" stroke-width="2"/>
+<text x="290.0" y="992.92" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Shared async budget</text>
+<text x="290.0" y="1026.24" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">270 seconds across workflow stages</text>
+<text x="290.0" y="1054.24" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Agent review: up to 180 seconds</text>
+<rect x="70" y="1480" width="440" height="100" rx="18" fill="#fffefa" stroke="#ccd6cf" stroke-width="2"/>
+<text x="290.0" y="1524.42" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Downloadable reports</text>
+<text x="290.0" y="1557.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Expanded PDF + structured JSON</text>
+<rect x="620" y="1480" width="560" height="100" rx="18" fill="#fffefa" stroke="#ccd6cf" stroke-width="2"/>
+<text x="900.0" y="1524.42" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">On-page review</text>
+<text x="900.0" y="1557.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Expandable details, evidence and audit trail</text>
+<rect x="1290" y="1480" width="440" height="100" rx="18" fill="#fffefa" stroke="#ccd6cf" stroke-width="2"/>
+<text x="1510.0" y="1510.42" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#233a31" text-anchor="middle">Optional follow-up chat</text>
+<text x="1510.0" y="1543.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">One grounded Gemini call</text>
+<text x="1510.0" y="1571.74" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#607369" text-anchor="middle">Report + evidence; no autonomous loop</text>
+<text x="565" y="811.64" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#285c49" text-anchor="middle">query</text>
+<text x="565" y="887.64" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#285c49" text-anchor="middle">top-5</text>
+<text x="1235" y="811.64" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#285c49" text-anchor="middle">request</text>
+<text x="1235" y="887.64" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#285c49" text-anchor="middle">context</text>
+<text x="1450" y="293.4" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#607369" text-anchor="start">Optional address</text>
+<text x="1192" y="994.56" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="#285c49" text-anchor="start">revise</text>
+<text x="925" y="1102.48" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#285c49" text-anchor="start">pass</text>
+<text x="80" y="1116.56" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="#91612f" text-anchor="start">Agent timeout / error</text>
+<text x="65" y="1653.4" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#607369" text-anchor="start">Solid arrows: data flow. Dashed arrows: optional tool calls, recovery or revision. Boxes are modules, not separate services.</text>
+</svg>

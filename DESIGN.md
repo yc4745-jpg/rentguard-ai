@@ -7,6 +7,10 @@ Sometimes rental contracts are hard to understand, and searching online cannot s
 
 ## Design
 
+![RentGuard system architecture](docs/assets/rentguard-system-design.png)
+
+Green boxes are agent calls; blue boxes are read-only evidence tools. [Vector diagram](docs/assets/rentguard-system-design.svg) · [Editable Mermaid](docs/assets/rentguard-system-design.mmd).
+
 After the user uploads the lease and any addenda, RentGuard extracts cited structured facts, separates required costs from conditional penalties and optional services, and calculates normal costs using Decimal arithmetic. Required one-time charges count even when due later; refundable deposits are cash requirements rather than spending. Unclear amounts or applicability stay unresolved. RentGuard can also search for the corresponding HPD record through the standardized address. Investigator can analyze the tenant's problems based on the existing information and conduct further searches if necessary.
 And then the Critic will check whether the conclusion is supported by sufficient evidence and put forward revision suggestions. The investigator can be adjusted based on feedback. Afterwards, the system will delete the content that lacks sufficient evidence to support it in accordance with the rules and finally display the report to the user through Streamlit.
 

@@ -1,0 +1,50 @@
+flowchart TB
+  subgraph cloudRun["Cloud Run application: Streamlit and Python modules"]
+    upload["Upload lease and addenda; optional NYC address"]
+    parse["Parse and screen PDF or TXT; retain evidence IDs"]
+    extract["Gemini structured extraction: typed facts, clauses and fee applicability"]
+    costs["Decimal calculator: required costs and authoritative source bindings"]
+    index["Semantic index: document chunks and Gemini embeddings"]
+    retrieve["Retrieval tool: query embedding and cosine top-5 evidence"]
+    hpd["Optional HPD lookup: live exact-address match; verified dated fallback"]
+    housing["Housing tool: returns already prepared building context"]
+    investigator["Investigator agent: choose tools or return candidate claims"]
+    critic["Critic agent: inspect claims against supplied evidence"]
+    revision["One Investigator revision: findings only, no tools"]
+    gate["Publication guardrails: citations, authoritative totals and building match"]
+    report["Final report: facts, fee groups, concerns and questions"]
+    recovery["Extraction recovery: quick facts and cited clause pass"]
+    partial["Disclosed partial report: supported facts, no invented totals"]
+    page["On-page review: expandable details, evidence and audit trail"]
+    exports["Expanded PDF and structured JSON downloads"]
+    chat["Optional follow-up: one grounded Gemini call over report and selected evidence"]
+
+    upload --> parse --> extract --> costs --> investigator
+    parse --> index --> retrieve
+    upload -->|"Optional exact NYC address"| hpd --> housing
+    investigator -.->|"Query if needed"| retrieve
+    retrieve -.->|"Top-5 cited evidence"| investigator
+    investigator -.->|"Request if needed"| housing
+    housing -.->|"Prepared building data"| investigator
+    investigator --> critic
+    critic -->|"Pass"| gate
+    critic -.->|"Revise once"| revision
+    revision --> gate
+    gate --> report
+    extract -.->|"Timeout or error"| recovery
+    recovery -.->|"Quick extraction succeeds; report stays partial"| costs
+    recovery -.->|"Both extractors fail; local facts only"| partial
+    investigator -.->|"Agent review timeout or error"| partial
+    critic -.->|"Agent review timeout or error"| partial
+    partial --> report
+    report --> page
+    report --> exports
+    report --> chat
+  end
+
+  classDef agent fill:#edf5ee,stroke:#285c49,color:#233a31
+  classDef tool fill:#edf2f6,stroke:#b5c7d3,color:#233a31
+  classDef fallback fill:#fff3e5,stroke:#cba675,color:#233a31
+  class investigator,critic,revision agent
+  class index,retrieve,hpd,housing tool
+  class recovery,partial fallback
