@@ -254,6 +254,29 @@ def test_reconciliation_does_not_duplicate_existing_utility_fee() -> None:
     assert sum(fee.name == "Electricity" for fee in extracted.fees) == 1
 
 
+def test_reconciliation_preserves_monthly_utility_admin_fee_without_generic_duplicate() -> None:
+    source = Evidence(
+        id="lease-utilities", source_type=SourceType.LEASE,
+        source_name="Synthetic lease", locator="page 2",
+        text=(
+            "Tenant pays Electric and Water. Where utilities are not separately "
+            "metered, the landlord charges the utility cost along with an "
+            "administrative fee on a monthly basis."
+        ),
+    )
+    initial = profile().model_copy(deep=True)
+    for name in ("Electricity", "Water", "Utilities"):
+        initial.fees.append(FeeItem(
+            name=name, amount=None, category=FeeCategory.MONTHLY,
+            evidence_ids=[source.id],
+        ))
+    extracted = asyncio.run(extract_lease(
+        [evidence_item(), source], StaticExtractionProvider(initial),
+    ))
+    assert sum(fee.name == "Utility administrative fee" for fee in extracted.fees) == 1
+    assert all(fee.name != "Utilities" for fee in extracted.fees)
+
+
 def test_included_utility_is_not_added_as_unknown_obligation() -> None:
     evidence = [
         evidence_item(),

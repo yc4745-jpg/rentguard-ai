@@ -161,7 +161,19 @@ def calculate_cost(profile: CostProfile) -> CalculatedCosts:
     monthly_value = monthly if rent_present else None
     monthly_partial = not rent_present or any(line.category in MONTHLY for line in unresolved)
 
-    one_time = sum((line.amount for line in counted if line.category == "one_time_fee"), Decimal("0.00"))
+    # An amount can be specified without the charge being guaranteed: returned
+    # checks, renewals, and other triggered fees are not baseline term costs.
+    # The shared contract records due-at-move-in, but no general applicability
+    # flag. Count only one-time charges explicitly due at move-in; leave all
+    # other one-time amounts visible as potential charges outside this subtotal.
+    one_time = sum((
+        line.amount for line in counted
+        if line.category == "one_time_fee" and line.due_at_move_in is True
+    ), Decimal("0.00"))
+    excluded_one_time = any(
+        line.category == "one_time_fee" and line.due_at_move_in is not True
+        for line in counted
+    )
     if term is None:
         term_reason = "unknown_term"
     elif not rent_present:
@@ -171,7 +183,7 @@ def calculate_cost(profile: CostProfile) -> CalculatedCosts:
     else:
         term_reason = None
     term_value = monthly * term + one_time if term_reason is None else None
-    term_partial = term_value is None or monthly_partial or any(
+    term_partial = term_value is None or monthly_partial or excluded_one_time or any(
         line.category == "one_time_fee" for line in unresolved
     )
 
@@ -301,6 +313,12 @@ def to_cost_breakdown(
         assumptions.append(f"Unresolved {line.label}: {line.reason}.")
     if result.term_total_unavailable_reason:
         assumptions.append(f"Term total unavailable: {result.term_total_unavailable_reason}.")
+    if any(line.category == "one_time_fee" and line.due_at_move_in is not True
+           for line in result.counted_lines):
+        assumptions.append(
+            "One-time fees not explicitly due at move-in are listed but excluded "
+            "from the initial-term subtotal; they may be conditional or due later."
+        )
     if (
         result.monthly_is_partial
         or result.term_is_partial

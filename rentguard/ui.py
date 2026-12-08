@@ -444,7 +444,7 @@ def render_report(report: FinalReport) -> None:
         ("Lease term", lease_term(report.profile.term_months)),
         ("Security deposit", money(report.profile.deposit)),
         ("Known monthly subtotal", money(report.costs.known_monthly_total)),
-        ("Known over lease", money(report.costs.known_term_total)),
+        ("Known over initial term", money(report.costs.known_term_total)),
         ("Known at move-in", money(report.costs.known_move_in_cash)),
     ]
     st.markdown(
@@ -459,6 +459,12 @@ def render_report(report: FinalReport) -> None:
         + '</div>',
         unsafe_allow_html=True,
     )
+    if any(fee.due_at_move_in is not True for fee in report.costs.one_time_fees):
+        st.caption(
+            "The initial-term subtotal includes one-time fees only when they are "
+            "explicitly due at move-in. Other listed fees may apply later or only "
+            "after a specific event."
+        )
 
     rows = fee_rows(report)
     if rows:

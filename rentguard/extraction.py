@@ -501,6 +501,9 @@ _EXCLUDED_RESPONSIBILITY = re.compile(
     r"(?is)\b(?:included in (?:the )?rent|no separate charge|"
     r"tenant (?:is )?not responsible|landlord (?:will )?pay)\b"
 )
+_ADMIN_UTILITY_FEE = re.compile(
+    r"(?is)\butilit(?:y|ies)\b.{0,600}\badministrative fee\b.{0,80}\bmonthly\b"
+)
 _UTILITY_LABELS = (
     ("Utilities", re.compile(r"(?i)\butilities?\b")),
     ("Electricity", re.compile(r"(?i)\b(?:electricity|electric)\b")),
@@ -521,14 +524,41 @@ def _reconcile_unknown_obligations(
     keeps the exact source evidence ID so downstream partial totals are auditable.
     """
     result = profile.model_copy(deep=True)
+    specific_ids = {
+        item_id
+        for fee in result.fees
+        if fee.name.casefold() in {"electric", "electricity", "gas", "water", "heat", "hot water", "internet", "cable", "phone"}
+        for item_id in fee.evidence_ids
+    }
+    result.fees = [
+        fee for fee in result.fees
+        if not (
+            fee.name.casefold() == "utilities" and fee.amount is None
+            and any(item_id in specific_ids for item_id in fee.evidence_ids)
+        )
+    ]
     covered = " ".join(fee.name.casefold() for fee in result.fees)
     for item in evidence:
         text = item.text
         if not _RESPONSIBILITY.search(text) or _EXCLUDED_RESPONSIBILITY.search(text):
             continue
+        if _ADMIN_UTILITY_FEE.search(text) and not any(
+            "admin" in fee.name.casefold() and "utilit" in fee.name.casefold()
+            for fee in result.fees
+        ):
+            result.fees.append(FeeItem(
+                name="Utility administrative fee",
+                amount=None,
+                category=FeeCategory.MONTHLY,
+                evidence_ids=[item.id],
+            ))
+            result.evidence_ids = list(dict.fromkeys([*result.evidence_ids, item.id]))
+            covered += " utility administrative fee"
         matches = [label for label, pattern in _UTILITY_LABELS if pattern.search(text)]
         if "Utilities" in matches:
-            matches = ["Utilities"]
+            # A generic Utilities row duplicates more specific extracted rows.
+            specific = [label for label in matches if label != "Utilities"]
+            matches = specific if any(label.casefold() in covered for label in specific) else ["Utilities"]
         for label in matches:
             if label.casefold() in covered or "utilities" in covered:
                 continue
