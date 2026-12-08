@@ -67,7 +67,7 @@ class InvestigationDependencies:
     snapshot_root: Path = HPD_ROOT
     extraction_timeout_seconds: float = 35.0
     fallback_extraction_timeout_seconds: float = 15.0
-    agent_timeout_seconds: float = 60.0
+    agent_timeout_seconds: float = 180.0
     index_timeout_seconds: float = 30.0
     live_hpd_lookup: Callable[[AddressInput], tuple[BuildingReport, list[Evidence]]] | None = None
     hpd_timeout_seconds: float = 65.0

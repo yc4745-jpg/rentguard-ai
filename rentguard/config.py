@@ -69,7 +69,7 @@ class Settings:
             fallback_extraction_timeout_seconds=float(
                 os.getenv("FALLBACK_EXTRACTION_TIMEOUT_SECONDS", "15")
             ),
-            agent_timeout_seconds=float(os.getenv("AGENT_TIMEOUT_SECONDS", "60")),
+            agent_timeout_seconds=float(os.getenv("AGENT_TIMEOUT_SECONDS", "180")),
         )
 
 

@@ -143,7 +143,7 @@ export EMBEDDING_MODEL="gemini-embedding-001"
 export EMBEDDING_LOCATION="us-central1"
 ```
 
-Extraction defaults to LOW thinking, Investigator MEDIUM, and Critic HIGH. Code-default limits are 35 seconds for primary extraction, 15 for smaller model recovery, and 60 for agent review. Failed extraction can recover a limited profile deterministically; that cost-only path skips deeper semantic/agent review and is labeled partial. Agent failures preserve supported facts and generated clarification questions. Per-stage limits are not an end-to-end latency guarantee.
+Extraction defaults to LOW thinking, Investigator MEDIUM, and Critic HIGH. Code-default limits are 35 seconds for primary extraction, 15 for smaller model recovery, and 180 seconds (3 minutes) for the combined agent review, controlled by `AGENT_TIMEOUT_SECONDS`. Failed extraction can recover a limited profile deterministically; that cost-only path skips deeper semantic/agent review and is labeled partial. Agent failures preserve supported facts and generated clarification questions. Per-stage limits are not an end-to-end latency guarantee.
 
 The Dockerfile packages application code, sample fixtures, policies, and dated HPD snapshots. GitHub changes to `main` trigger Cloud Build and Cloud Run deployment. Keep the service running until grades are released.
 
