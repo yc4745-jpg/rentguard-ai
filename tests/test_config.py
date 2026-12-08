@@ -23,9 +23,9 @@ def test_gemini_defaults(monkeypatch) -> None:
     assert settings.investigator_thinking_level == "MEDIUM"
     assert settings.critic_thinking_level == "HIGH"
     assert settings.embedding_location == "us-central1"
-    assert settings.extraction_timeout_seconds == 35
-    assert settings.fallback_extraction_timeout_seconds == 15
-    assert settings.agent_timeout_seconds == 180
+    assert settings.extraction_timeout_seconds == 70
+    assert settings.fallback_extraction_timeout_seconds == 25
+    assert settings.agent_timeout_seconds == 120
 
 
 def test_invalid_thinking_level_is_rejected(monkeypatch) -> None:

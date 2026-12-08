@@ -355,11 +355,11 @@ def _render_explainer() -> None:
 def _render_status(report: FinalReport) -> None:
     complete = report.status.value == "complete"
     tone = "complete" if complete else "partial"
-    title = "Review complete" if complete else "Review complete, with open items"
+    title = "Review complete" if complete else "Partial review"
     detail = (
         "All supported fields needed for this review were available."
         if complete
-        else "Unknown means the lease did not provide enough evidence—not that the amount is zero."
+        else "Some fields or review steps remain unresolved. Unknown amounts are not zero."
     )
     st.markdown(
         f"""
@@ -392,9 +392,10 @@ def render_report(report: FinalReport) -> None:
         st.markdown(
             """
             <div class="rg-cost-only">
-              <strong>This is a cost-only partial result.</strong>
-              RentGuard recovered high-confidence amounts, but the deeper clause review did not
-              finish. Retry this lease to run Semantic RAG, the Investigator, and the Critic.
+              <strong>Lease extraction is incomplete.</strong>
+              Only the available facts are shown. Some amounts may still be unknown, and the
+              full clause extraction did not finish. Check the audit trail for which later
+              review steps ran, then retry for a full review.
             </div>
             """,
             unsafe_allow_html=True,
@@ -638,6 +639,10 @@ def render_report(report: FinalReport) -> None:
             f"{report.usage.output_tokens:,} output · "
             f"{report.usage.embedding_tokens:,} embedding tokens"
         )
+        if any(event.status in {"timeout", "fallback"} and event.tool in {
+            "extract_lease", "extract_lease_fallback", "investigate_core", "semantic_index"
+        } for event in report.audit_events):
+            st.caption("Recorded usage may omit failed or timed-out model calls; it is not a final bill.")
 
 def render_followup_chat(report: FinalReport) -> None:
     with st.container(key="rg-chat-launcher"):
@@ -766,13 +771,13 @@ def _split_full_street_address(value: str) -> tuple[str, str] | None:
     return match.group(1), remainder
 
 
-def _render_result_toolbar() -> None:
+def _render_result_toolbar(report: FinalReport) -> None:
     source_name = st.session_state.get("rentguard_source_name", "Reviewed lease")
     with st.container(key="rg-result-toolbar"):
         info, action = st.columns([4, 1.25], vertical_alignment="center")
         with info:
             st.markdown(
-                '<div class="rg-result-state">Analysis complete</div>'
+                f'<div class="rg-result-state">{"Analysis complete" if report.status.value == "complete" else "Partial analysis"}</div>'
                 f'<div class="rg-result-file">{escape(source_name)}</div>',
                 unsafe_allow_html=True,
             )
@@ -802,7 +807,7 @@ def render_app() -> None:
     _render_header(result_mode=saved_report is not None)
 
     if saved_report is not None:
-        _render_result_toolbar()
+        _render_result_toolbar(saved_report)
         render_report(saved_report)
         render_followup_chat(saved_report)
         _render_explainer()

@@ -58,6 +58,47 @@ def test_notice_clause_inside_main_lease_does_not_make_it_attachment_only():
     assert not result.limited
 
 
+def test_non_ny_property_skips_nyc_hpd_and_flags_referenced_riders():
+    from rentguard.schemas import AddressInput, LeaseProfile
+
+    document = DocumentFile("lease.txt", (
+        b"Residential lease agreement. Landlord and Tenant agree.\n"
+        b"CITY/STATE/ZIP: SAMPLE CITY / NJ / 07000\n"
+        b"MONTHLY RENT: $2,000.00\nTERM: 12 months\n"
+        b"41. ATTACHMENTS: Move Out Charges rider.\n"
+    ))
+    check = check_upload_content(parse_documents([document]))
+    assert check.property_state == "NJ"
+    assert check.references_attachments
+
+    class Extraction:
+        async def extract(self, evidence):
+            return LeaseProfile(
+                rent=2000, term_months=12, evidence_ids=[item.id for item in evidence],
+                rent_evidence_ids=[evidence[2].id],
+            )
+
+    def fail_hpd(_address):
+        pytest.fail("NYC HPD must not be queried for an NJ property")
+
+    async def model(*_args):
+        return {"findings": []}
+
+    deps = InvestigationDependencies(
+        extraction_provider=Extraction(), embedding_provider=HashEmbeddingProvider(),
+        investigator_model=model, critic_model=model, live_hpd_lookup=fail_hpd,
+    )
+    report = asyncio.run(run_investigation(
+        InvestigationRequest(address=AddressInput(
+            house_number="10", street="SAMPLE STREET", borough="QUEENS", zip_code="11103",
+        ), mode="live"), [document], dependencies=deps, use_critic=False,
+    ))
+    assert report.building.status.value == "unavailable"
+    assert any("outside New York" in question for question in report.questions)
+    assert any("attachments or riders" in question for question in report.questions)
+    assert any("HPD lookup skipped" in (event.detail or "") for event in report.audit_events)
+
+
 def test_attachment_only_pipeline_remains_partial_even_if_model_returns_complete_costs():
     from rentguard.schemas import LeaseProfile, AddressInput
 

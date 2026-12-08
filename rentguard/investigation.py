@@ -65,12 +65,12 @@ class InvestigationDependencies:
     critic_model: Any
     fallback_extraction_provider: ExtractionProvider | None = None
     snapshot_root: Path = HPD_ROOT
-    extraction_timeout_seconds: float = 35.0
-    fallback_extraction_timeout_seconds: float = 15.0
-    agent_timeout_seconds: float = 180.0
+    extraction_timeout_seconds: float = 70.0
+    fallback_extraction_timeout_seconds: float = 25.0
+    agent_timeout_seconds: float = 120.0
     index_timeout_seconds: float = 30.0
     live_hpd_lookup: Callable[[AddressInput], tuple[BuildingReport, list[Evidence]]] | None = None
-    hpd_timeout_seconds: float = 65.0
+    hpd_timeout_seconds: float = 40.0
 
 
 def production_dependencies() -> InvestigationDependencies:
@@ -195,12 +195,18 @@ async def run_investigation(
     costs = to_cost_breakdown(calculated, extra_unknown)
     audit.append(_event("calculate_cost", started, "Decimal arithmetic completed"))
 
-    if request.address is not None:
+    if request.address is not None and upload_check.property_state in {None, "NY"}:
         _stage(stage_callback, "housing")
-    building, building_evidence, building_source = await _building_for_request(
-        request,
-        deps,
-    )
+    if upload_check.property_state not in {None, "NY"}:
+        building = BuildingReport(
+            status=MatchStatus.UNAVAILABLE, address=request.address, data_complete=False,
+        )
+        building_evidence = []
+        building_source = "Property is outside New York; NYC HPD lookup skipped"
+    else:
+        building, building_evidence, building_source = await _building_for_request(
+            request, deps,
+        )
     audit.append(AuditEvent(
         tool="load_building_snapshot",
         status="matched" if building.status == MatchStatus.MATCHED else "unavailable",
@@ -208,7 +214,7 @@ async def run_investigation(
         detail=building_source,
     ))
 
-    if used_extraction_fallback:
+    if fallback_label == "deterministic local extraction" and used_extraction_fallback:
         final_evidence = list(document_evidence) + list(building_evidence)
         bindings = _claim_bindings(calculated, costs, building)
         raw_findings = _authoritative_fallback_findings(
@@ -218,16 +224,11 @@ async def run_investigation(
         )
         findings, questions = _published_output(raw_findings)
         questions.extend(_fallback_questions(profile, costs, building))
-        if fallback_label == "deterministic local extraction":
-            questions.append(
-                "Full model extraction did not finish; high-confidence local fields are shown. "
-                "Retry for clauses, conflicts, Semantic RAG, and Critic review."
-            )
-        else:
-            questions.append(
-                "Only a quick cost extraction completed; retry for clauses, conflicts, "
-                "Semantic RAG, and Critic review."
-            )
+        questions.extend(_scope_questions(upload_check.property_state, upload_check.references_attachments))
+        questions.append(
+            "Full model extraction did not finish; only explicit local fields are shown. "
+            "Retry for clauses, conflicts, Semantic RAG, and Critic review."
+        )
         questions = list(dict.fromkeys(questions))
         if upload_check.limited:
             questions = _merge_questions([
@@ -381,6 +382,15 @@ async def run_investigation(
     findings, questions = _published_output(agent_result["findings"])
     # Missing facts need questions even when the agent returns successfully.
     questions = _merge_questions(_fallback_questions(profile, costs, building), questions)
+    questions = _merge_questions(
+        _scope_questions(upload_check.property_state, upload_check.references_attachments),
+        questions,
+    )
+    if used_extraction_fallback:
+        questions = _merge_questions([
+            "The quick extractor did not review all lease clauses and conflicts. "
+            "Read the original lease and retry for a full clause extraction."
+        ], questions)
     if upload_check.limited:
         questions = _merge_questions([
             "Can you provide the complete main lease and its selected terms, alongside these supporting documents?"
@@ -388,7 +398,8 @@ async def run_investigation(
     usage = _usage(deps, index)
     status = (
         ReportStatus.COMPLETE
-        if costs.complete and building.data_complete and not agent_review_degraded and not upload_check.limited
+        if costs.complete and building.data_complete and not agent_review_degraded
+        and not upload_check.limited and not used_extraction_fallback
         else ReportStatus.PARTIAL
     )
     report = FinalReport(
@@ -404,6 +415,21 @@ async def run_investigation(
     )
     _stage(stage_callback, "complete" if status == ReportStatus.COMPLETE else "partial")
     return report
+
+
+def _scope_questions(property_state: str | None, references_attachments: bool) -> list[str]:
+    questions = []
+    if property_state not in {None, "NY"}:
+        questions.append(
+            "The lease identifies a property outside New York. NYC HPD building data and "
+            "NYC-specific rules do not apply; check the relevant local rules separately."
+        )
+    if references_attachments:
+        questions.append(
+            "The lease references attachments or riders. Do you have all of them, "
+            "including any fee or move-out schedule, to review together?"
+        )
+    return questions
 
 
 async def _building_for_request(

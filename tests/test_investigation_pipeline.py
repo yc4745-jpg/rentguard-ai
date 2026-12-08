@@ -208,7 +208,7 @@ def test_extraction_timeout_returns_safe_partial_report():
     assert stages == ["parse", "check_upload", "extract", "fallback", "calculate", "partial"]
 
 
-def test_quick_extraction_fallback_returns_costs_without_deep_review():
+def test_quick_extraction_fallback_continues_retrieval_and_agent_review():
     slow_investigator = SlowInvestigator()
     deps = InvestigationDependencies(
         extraction_provider=SlowExtraction(),
@@ -240,9 +240,12 @@ def test_quick_extraction_fallback_returns_costs_without_deep_review():
     assert "Deep lease extraction timed out" in report.profile.unknown_fields[-1]
     assert any(event.tool == "extract_lease_fallback" and event.status == "fallback"
                for event in report.audit_events)
-    assert any(event.tool == "investigate_core" and event.status == "skipped"
+    assert any(event.tool == "semantic_index" and event.status == "passed"
                for event in report.audit_events)
-    assert stages == ["parse", "check_upload", "extract", "fallback", "calculate", "partial"]
+    assert any(event.tool == "investigate_core" and event.status == "passed"
+               for event in report.audit_events)
+    assert stages == ["parse", "check_upload", "extract", "fallback", "calculate",
+                      "index", "investigator", "critic", "finalize", "partial"]
 
 
 def test_both_extraction_deadlines_use_deterministic_local_fallback():

@@ -22,6 +22,8 @@ class UploadContentError(DocumentParseError):
 class UploadCheck:
     lease_files: tuple[str, ...]
     supporting_files: tuple[str, ...]
+    property_state: str | None = None
+    references_attachments: bool = False
 
     @property
     def limited(self) -> bool:
@@ -47,6 +49,10 @@ _TERMS = (
     r"\b(?:lease\s+term|term\s+of|commenc|expir|renewal|\d+[- ]month)\w*\b",
     r"\b(?:security\s+deposit|utilities|premises|tenant\s+shall|occupancy)\b",
 )
+_PROPERTY_STATE = re.compile(
+    r"(?im)^\s*city\s*/\s*state\s*/\s*zip\s*:\s*[^\n/]{2,60}\s*/\s*([A-Z]{2})\s*/\s*\d{5}\b"
+)
+_ATTACHMENTS_SECTION = re.compile(r"(?im)^\s*\d{0,3}\.?\s*attachments\s*:")
 
 
 def _kind(text: str) -> str:
@@ -72,10 +78,7 @@ def _kind(text: str) -> str:
         return "unidentified"
     attachment = _ATTACHMENT.search(text[:350])
     main_title = _LEASE_TITLE.search(opening)
-    if attachment and (
-        attachment.group().casefold() in {"addendum", "rider", "disclosure"}
-        or main_title is None or attachment.start() < main_title.start()
-    ):
+    if attachment and (main_title is None or attachment.start() < main_title.start()):
         return "supporting"
     term_count = sum(bool(re.search(pattern, text, re.I)) for pattern in _TERMS)
     if (title and (term_count or len(rental_signals) >= 2)) or term_count >= 3:
@@ -93,11 +96,20 @@ def check_upload_content(evidence: Sequence[Evidence]) -> UploadCheck:
     for item in evidence:
         groups.setdefault(item.id.split("-", 1)[0], []).append(item)
     leases, supporting, rejected = [], [], []
+    property_states: set[str] = set()
+    references_attachments = False
     for items in groups.values():
         name = items[0].source_name
         kind = _kind("\n".join(item.text for item in items))
         if kind == "lease":
             leases.append(name)
+            for item in items[:2]:
+                match = _PROPERTY_STATE.search(item.text)
+                if match:
+                    property_states.add(match.group(1).upper())
+            references_attachments |= any(
+                _ATTACHMENTS_SECTION.search(item.text) is not None for item in items
+            )
         elif kind == "supporting":
             supporting.append(name)
         else:
@@ -116,4 +128,5 @@ def check_upload_content(evidence: Sequence[Evidence]) -> UploadCheck:
             "renewal, or related addendum, then start again. No model review was started. "
             "The current content check primarily supports English documents."
         )
-    return UploadCheck(tuple(leases), tuple(supporting))
+    property_state = next(iter(property_states)) if len(property_states) == 1 else None
+    return UploadCheck(tuple(leases), tuple(supporting), property_state, references_attachments)

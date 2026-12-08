@@ -169,7 +169,7 @@ def build_report_pdf(report: FinalReport, *, generated_at: datetime | None = Non
     p(assessment["meaning"])
     p(assessment["summary"])
     if clause_review_unavailable(report):
-        p("Cost-only partial result: deeper clause extraction and review did not finish. Clauses and conflicts may be missing. Retry for the full review.")
+        p("Partial result: full clause extraction did not finish. Some later review steps may have run, but clauses and conflicts may be missing. Check the audit trail and retry for a full review.")
     p("Unknown does not mean zero. This is an evidence-based review aid, not legal advice or a determination that the lease is fair or lawful.", "small")
 
     p("1 / Basic lease information", "h1")

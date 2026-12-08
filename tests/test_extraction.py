@@ -174,6 +174,40 @@ def test_deterministic_minimum_ignores_unscoped_duration() -> None:
     assert profile.term_months is None
 
 
+def test_deterministic_minimum_recovers_explicit_leading_page_labels() -> None:
+    # Synthetic text follows a common form layout; no private lease is stored here.
+    evidence = Evidence(
+        id="lease-page-1", source_type=SourceType.LEASE,
+        source_name="Synthetic lease", locator="page 1",
+        text=(
+            "Residential lease agreement\n"
+            "CITY/STATE/ZIP: SAMPLE CITY / NJ / 07000\n"
+            "SECURITY DEPOSIT AMOUNT: $2,400.00\n"
+            "TERM: 12 TYPE OF ACCOUNT: checking\n"
+            "BEGINNING: 07/01/2025\nENDING: 06/30/2026\n"
+            "MONTHLY RENT: $2,400.00\n"
+        ),
+    )
+    profile = extract_deterministic_minimum([evidence])
+    assert (profile.rent, profile.deposit, profile.term_months) == (
+        Decimal("2400.00"), Decimal("2400.00"), 12,
+    )
+    assert profile.rent_evidence_ids == profile.deposit_evidence_ids == [evidence.id]
+    assert profile.evidence_ids == [evidence.id]
+    assert profile.fixed_monthly_throughout_term is None
+
+
+def test_deterministic_minimum_refuses_conflicting_rent_labels() -> None:
+    evidence = Evidence(
+        id="lease-page-1", source_type=SourceType.LEASE,
+        source_name="Synthetic lease", locator="page 1",
+        text="MONTHLY RENT: $2,400.00\nMONTHLY RENT: $2,500.00",
+    )
+    profile = extract_deterministic_minimum([evidence])
+    assert profile.rent is None
+    assert "rent" in profile.unknown_fields
+
+
 def test_unknown_tenant_paid_electricity_is_reconciled_and_marks_cost_partial() -> None:
     evidence = [
         evidence_item(),
