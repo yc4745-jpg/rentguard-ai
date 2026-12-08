@@ -170,13 +170,21 @@ def parse_documents(files: Iterable[DocumentFile | Path | BinaryIO]) -> list[Evi
         raise DocumentParseError("At most four documents can be read together.")
 
     evidence: list[Evidence] = []
+    seen_content: set[str] = set()
     for index, value in enumerate(items, 1):
         item = _read_file(value)
+        full_digest = sha256(item.content).hexdigest()
+        if full_digest in seen_content:
+            raise DocumentParseError(
+                f"{item.name}: this file was uploaded more than once. "
+                "Remove the duplicate so the same charges are not reviewed twice."
+            )
+        seen_content.add(full_digest)
         is_pdf = item.name.lower().endswith(".pdf")
         segments = _pdf_pages(item) if is_pdf else _txt_lines(item)
         if sum(len(text) for _, text in segments) > MAX_TEXT_CHARS:
             raise DocumentParseError(f"{item.name}: extracted text exceeds the 200,000-character limit.")
-        digest = sha256(item.content).hexdigest()[:10]
+        digest = full_digest[:10]
         for segment_number, text in segments:
             locator = f"page {segment_number}" if is_pdf else f"line {segment_number}"
             segment_id = f"p{segment_number}" if is_pdf else f"l{segment_number}"

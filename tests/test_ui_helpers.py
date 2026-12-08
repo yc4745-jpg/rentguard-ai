@@ -223,6 +223,23 @@ def test_degraded_review_is_not_a_low_risk_label():
     assert "Retry" in assessment["meaning"]
 
 
+def test_attachment_only_cannot_receive_full_assessment_even_with_known_amounts():
+    report = load_final_report("hidden-fees").model_copy(deep=True)
+    report.audit_events.append(AuditEvent(
+        tool="check_upload", status="limited", duration_ms=0,
+    ))
+    assessment = review_assessment(report)
+    assert assessment["level"] == "Insufficient information"
+    assert "complete main lease" in assessment["summary"]
+
+
+def test_nonlease_error_does_not_blame_the_model_service():
+    from rentguard.upload_check import UploadContentError
+    message = review_error_message(UploadContentError("Remove resume.pdf and upload your lease."))
+    assert message == "Remove resume.pdf and upload your lease."
+    assert "model service" not in message
+
+
 @pytest.mark.parametrize("count,level", [
     (0, "No major flags found"),
     (1, "Clarify specific terms"),

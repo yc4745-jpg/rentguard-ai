@@ -32,6 +32,7 @@ from .housing import (
     resolve_preset_address,
 )
 from .models import GeminiJsonModel, ModelResponseError
+from .upload_check import check_upload_content
 from .retrieval import (
     EmbeddingProvider,
     GeminiEmbeddingProvider,
@@ -104,6 +105,17 @@ async def run_investigation(
     started = perf_counter()
     document_evidence = parse_documents(files)
     audit.append(_event("parse_documents", started, f"{len(document_evidence)} evidence items"))
+
+    _stage(stage_callback, "check_upload")
+    started = perf_counter()
+    upload_check = check_upload_content(document_evidence)
+    audit.append(_event(
+        "check_upload", started,
+        ("Only related attachments or excerpts were identified; upload the main lease for a full review."
+         if upload_check.limited else
+         f"{len(upload_check.lease_files)} lease document(s), {len(upload_check.supporting_files)} supporting document(s); rule-based content check"),
+        status="limited" if upload_check.limited else "passed",
+    ))
 
     _stage(stage_callback, "extract")
     started = perf_counter()
@@ -217,6 +229,10 @@ async def run_investigation(
                 "Semantic RAG, and Critic review."
             )
         questions = list(dict.fromkeys(questions))
+        if upload_check.limited:
+            questions = _merge_questions([
+                "Can you provide the complete main lease and its selected terms, alongside these supporting documents?"
+            ], questions)
         audit.extend([
             AuditEvent(
                 tool="semantic_index",
@@ -365,10 +381,14 @@ async def run_investigation(
     findings, questions = _published_output(agent_result["findings"])
     # Missing facts need questions even when the agent returns successfully.
     questions = _merge_questions(_fallback_questions(profile, costs, building), questions)
+    if upload_check.limited:
+        questions = _merge_questions([
+            "Can you provide the complete main lease and its selected terms, alongside these supporting documents?"
+        ], questions)
     usage = _usage(deps, index)
     status = (
         ReportStatus.COMPLETE
-        if costs.complete and building.data_complete and not agent_review_degraded
+        if costs.complete and building.data_complete and not agent_review_degraded and not upload_check.limited
         else ReportStatus.PARTIAL
     )
     report = FinalReport(

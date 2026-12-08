@@ -16,6 +16,8 @@ The Streamlit app runs on Google Cloud Run with continuous deployment from `main
 
 Limits: four files, 20 MB per file, 50 pages per PDF, and 200,000 extracted characters per file. Scanned PDFs require OCR before upload. No user accounts, persistent memory, building ranking, or automatic legal verdicts are implemented.
 
+Before model calls, RentGuard checks each readable file for residential rental content. Unrelated or unidentifiable files stop the entire bundle with a filename-specific correction message; duplicates are rejected. Related attachments/excerpts can receive a limited review, with a prompt to add the main lease. This rule-based check primarily supports English and is not proof of document authenticity. See [upload protection and validation](docs/upload_protection_2026-12-07.md).
+
 ## Three grader tasks
 
 No API key needs to be entered in the app. For each new task, use **Review another lease**. Live processing can take longer than the saved samples; allow up to the assignment's five-minute task window.

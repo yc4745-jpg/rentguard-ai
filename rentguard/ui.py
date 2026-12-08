@@ -11,6 +11,7 @@ import re
 import streamlit as st
 
 from .documents import DocumentFile, DocumentParseError
+from .upload_check import UploadContentError
 from .fixtures import run_investigation as run_fixture_investigation
 from .followup import answer_followup
 from .investigation import run_investigation as run_live_investigation
@@ -32,6 +33,7 @@ PRESETS = {
 
 STAGE_LABELS = {
     "parse": "Document parser · Reading uploaded files",
+    "check_upload": "Upload check · Checking for a lease or related documents",
     "extract": "Lease extraction · Extracting rent, fees, and obligations",
     "fallback": "Extraction recovery · Recovering essential lease facts",
     "calculate": "Cost calculator · Calculating supported totals",
@@ -268,6 +270,8 @@ class AddressInputError(ValueError):
 
 def review_error_message(error: Exception) -> str:
     """Return actionable copy without exposing unexpected service details."""
+    if isinstance(error, UploadContentError):
+        return str(error)
     if isinstance(error, DocumentParseError):
         detail = str(error)
         if "no extractable text" in detail or "has no extractable text" in detail:
@@ -366,6 +370,10 @@ def review_assessment(report: FinalReport) -> dict[str, str]:
         for clause in report.profile.clauses
     )
     missing = []
+    supporting_only = any(
+        event.tool == "check_upload" and event.status == "limited"
+        for event in report.audit_events
+    )
     if report.profile.rent is None:
         missing.append("monthly rent")
     if report.profile.term_months is None:
@@ -375,7 +383,7 @@ def review_assessment(report: FinalReport) -> dict[str, str]:
         and event.status in {"timeout", "fallback", "skipped"}
         for event in report.audit_events
     )
-    if missing:
+    if missing or supporting_only:
         level, tone = "Insufficient information", "incomplete"
     elif degraded:
         level, tone = "Review incomplete", "incomplete"
@@ -387,6 +395,8 @@ def review_assessment(report: FinalReport) -> dict[str, str]:
         level, tone = "No major flags found", "lower"
 
     parts = []
+    if supporting_only:
+        parts.append("Only supporting documents or excerpts were identified; the complete main lease is needed.")
     if missing:
         parts.append("Missing: " + " and ".join(missing) + ".")
     if degraded:
@@ -474,6 +484,13 @@ def render_report(report: FinalReport) -> None:
         unsafe_allow_html=True,
     )
     _render_status(report)
+
+    if any(event.tool == "check_upload" and event.status == "limited"
+           for event in report.audit_events):
+        st.info(
+            "This is a limited review of related attachments or excerpts. "
+            "Upload the complete main lease with these documents to review the agreed terms together."
+        )
 
     if clause_review_unavailable(report):
         st.markdown(
@@ -1003,6 +1020,9 @@ def render_app() -> None:
                         uploaded_document_files(uploaded),
                         stage_callback=update_stage,
                     ))
+                except UploadContentError:
+                    progress.update(label="Please check your uploaded documents", state="error")
+                    raise
                 except DocumentParseError:
                     progress.update(label="This document couldn't be read", state="error")
                     raise

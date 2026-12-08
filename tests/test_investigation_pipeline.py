@@ -141,7 +141,7 @@ def test_unified_pipeline_runs_rag_cost_housing_critic_and_guardrails():
     document = DocumentFile(
         "lease.txt",
         (
-            b"Base rent is $2,800 and is due at move-in.\n"
+            b"Residential lease agreement. Base rent is $2,800 and is due at move-in.\n"
             b"Facility fee is $75 per month and is due at move-in.\n"
             b"The 12-month payment schedule is fixed."
         ),
@@ -171,6 +171,7 @@ def test_unified_pipeline_runs_rag_cost_housing_critic_and_guardrails():
     assert report.usage.embedding_tokens == 0
     assert stages == [
         "parse",
+        "check_upload",
         "extract",
         "calculate",
         "housing",
@@ -204,7 +205,7 @@ def test_extraction_timeout_returns_safe_partial_report():
     assert any("timed out" in field.lower() for field in report.profile.unknown_fields)
     assert any(event.tool == "extract_lease" and event.status == "timeout"
                for event in report.audit_events)
-    assert stages == ["parse", "extract", "fallback", "calculate", "partial"]
+    assert stages == ["parse", "check_upload", "extract", "fallback", "calculate", "partial"]
 
 
 def test_quick_extraction_fallback_returns_costs_without_deep_review():
@@ -222,7 +223,7 @@ def test_quick_extraction_fallback_returns_costs_without_deep_review():
     document = DocumentFile(
         "lease.txt",
         (
-            b"Base rent is $2,800 and is due at move-in.\n"
+            b"Residential lease agreement. Base rent is $2,800 and is due at move-in.\n"
             b"Facility fee is $75 per month and is due at move-in.\n"
             b"The 12-month payment schedule is fixed."
         ),
@@ -241,7 +242,7 @@ def test_quick_extraction_fallback_returns_costs_without_deep_review():
                for event in report.audit_events)
     assert any(event.tool == "investigate_core" and event.status == "skipped"
                for event in report.audit_events)
-    assert stages == ["parse", "extract", "fallback", "calculate", "partial"]
+    assert stages == ["parse", "check_upload", "extract", "fallback", "calculate", "partial"]
 
 
 def test_both_extraction_deadlines_use_deterministic_local_fallback():
@@ -297,7 +298,7 @@ def test_agent_timeout_publishes_only_authoritative_fallback():
     document = DocumentFile(
         "lease.txt",
         (
-            b"Base rent is $2,800 and is due at move-in.\n"
+            b"Residential lease agreement. Base rent is $2,800 and is due at move-in.\n"
             b"Facility fee is $75 per month and is due at move-in.\n"
             b"The 12-month payment schedule is fixed."
         ),
@@ -327,7 +328,7 @@ def test_agent_timeout_generates_specific_unknown_field_questions():
     )
     report = asyncio.run(run_investigation(
         InvestigationRequest(),
-        [DocumentFile("lease.txt", b"Official form with blank cost fields.")],
+        [DocumentFile("lease.txt", b"Residential lease form with blank rent fields.")],
         dependencies=deps,
     ))
 
@@ -449,7 +450,7 @@ def test_critic_failure_is_identified_without_losing_lease_facts():
         critic_model=failed_critic,
     )
     report = asyncio.run(run_investigation(
-        InvestigationRequest(), [DocumentFile("lease.txt", b"Blank renewal form.")],
+        InvestigationRequest(), [DocumentFile("lease.txt", b"Blank lease renewal form.")],
         dependencies=deps,
     ))
     assert report.status is ReportStatus.PARTIAL
