@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from hashlib import sha256
 from decimal import Decimal
 from html import escape
 import logging
@@ -12,6 +13,11 @@ import streamlit as st
 
 from .documents import DocumentFile, DocumentParseError
 from .upload_check import UploadContentError
+from .pdf_report import build_report_pdf
+from .report_view import (
+    ASSESSMENT_GUIDE, clause_review_reason, clause_review_unavailable,
+    fee_rows, lease_term, money, review_assessment,
+)
 from .fixtures import run_investigation as run_fixture_investigation
 from .followup import answer_followup
 from .investigation import run_investigation as run_live_investigation
@@ -260,8 +266,6 @@ input { color: var(--rg-ink) !important; -webkit-text-fill-color: var(--rg-ink) 
 """
 
 
-def money(value: Decimal | None) -> str:
-    return "Unknown" if value is None else f"${value:,.2f}"
 
 
 class AddressInputError(ValueError):
@@ -289,38 +293,6 @@ def review_error_message(error: Exception) -> str:
     )
 
 
-def clause_review_unavailable(report: FinalReport) -> bool:
-    return any(
-        event.tool == "semantic_index" and event.status == "skipped"
-        for event in report.audit_events
-    )
-
-
-def lease_term(value: int | None) -> str:
-    if value is None:
-        return "Unknown"
-    return f"{value} month{'s' if value != 1 else ''}"
-
-
-def fee_rows(report: FinalReport) -> list[dict[str, str]]:
-    """Return display rows without converting unknown amounts into zero."""
-    rows: list[dict[str, str]] = []
-    for fee in report.profile.fees:
-        if (
-            fee.name.casefold() in {"rent", "base rent", "monthly rent"}
-            and fee.amount == report.profile.rent
-        ):
-            continue
-        timing = fee.category.value.replace("_", " ").title()
-        if fee.due_at_move_in is True:
-            timing += " · due at move-in"
-        rows.append({
-            "name": fee.name,
-            "amount": money(fee.amount),
-            "timing": timing,
-            "status": "Known" if fee.amount is not None else "Amount unclear",
-        })
-    return rows
 
 
 def uploaded_document_files(uploads: list[object]) -> list[DocumentFile]:
@@ -335,84 +307,6 @@ def uploaded_document_files(uploads: list[object]) -> list[DocumentFile]:
     ]
 
 
-def clause_review_reason(clause: LeaseClause) -> tuple[str, str]:
-    text = f"{clause.name} {clause.summary}".casefold()
-    if any(word in text for word in ("waiver", "indemn", "liability", "not liable")):
-        return "review closely", "May shift responsibility or limit remedies available to the tenant."
-    if any(word in text for word in ("automatic renewal", "auto-renew", "termination", "terminate")):
-        return "review closely", "May affect how the lease renews or how the renter can leave."
-    if re.search(r"\bfees?\b", text) or any(word in text for word in ("penalty", "charge")):
-        return "cost concern", "May create an additional or variable cost beyond the headline rent."
-    if any(word in text for word in ("entry", "access", "inspection")):
-        return "review closely", "May affect notice and privacy expectations during the tenancy."
-    if any(word in text for word in ("repair", "maintenance", "damage", "habitability", "heat")):
-        return "responsibility", "May affect who must arrange or pay for repairs and essential services."
-    if any(word in text for word in ("utility", "electric", "gas", "water", "amenity")):
-        return "cost concern", "May add a cost whose amount or billing method needs confirmation."
-    return "important term", "Material lease language worth confirming before signing."
-
-
-ASSESSMENT_GUIDE = {
-    "Insufficient information": "The rent or lease term is missing. Upload the completed lease and relevant addenda before relying on an overall assessment.",
-    "Review incomplete": "Extraction, retrieval, or the independent agent review did not finish. Available facts are shown, but some terms may not have been checked. Retry the review.",
-    "Resolve key issues": "Conflicting terms or several clauses need closer attention. Ask the landlord for written clarification before signing.",
-    "Clarify specific terms": "Some charges or clauses need confirmation. Read the highlighted terms and use the suggested questions to clarify them.",
-    "No major flags found": "No major flags were identified in the extracted information. This does not establish that the lease is fair, lawful, or free of hidden risks.",
-}
-
-
-def review_assessment(report: FinalReport) -> dict[str, str]:
-    """Explain coverage before attention; never equate missing evidence with safety."""
-    unknown_count = len(report.costs.unknown_fees)
-    conflict_count = len(report.profile.conflicts)
-    close_review_count = sum(
-        clause_review_reason(clause)[0] in {"review closely", "cost concern"}
-        for clause in report.profile.clauses
-    )
-    missing = []
-    supporting_only = any(
-        event.tool == "check_upload" and event.status == "limited"
-        for event in report.audit_events
-    )
-    if report.profile.rent is None:
-        missing.append("monthly rent")
-    if report.profile.term_months is None:
-        missing.append("lease term")
-    degraded = clause_review_unavailable(report) or any(
-        event.tool in {"investigate_core", "semantic_index", "extract_lease"}
-        and event.status in {"timeout", "fallback", "skipped"}
-        for event in report.audit_events
-    )
-    if missing or supporting_only:
-        level, tone = "Insufficient information", "incomplete"
-    elif degraded:
-        level, tone = "Review incomplete", "incomplete"
-    elif conflict_count or close_review_count >= 2:
-        level, tone = "Resolve key issues", "high"
-    elif unknown_count or close_review_count or not report.costs.complete:
-        level, tone = "Clarify specific terms", "moderate"
-    else:
-        level, tone = "No major flags found", "lower"
-
-    parts = []
-    if supporting_only:
-        parts.append("Only supporting documents or excerpts were identified; the complete main lease is needed.")
-    if missing:
-        parts.append("Missing: " + " and ".join(missing) + ".")
-    if degraded:
-        parts.append("The full review did not finish; some concerns may not have been identified.")
-    if unknown_count:
-        parts.append(f"{unknown_count} charge(s) have an unresolved amount.")
-    if conflict_count:
-        parts.append(f"{conflict_count} field(s) contain conflicting information.")
-    if close_review_count:
-        parts.append(f"{close_review_count} clause(s) deserve closer attention; see Concerns.")
-    if not report.costs.complete:
-        parts.append("The full cost has not been established; unknown amounts are not zero.")
-    if not parts:
-        parts.append("No major flags were identified in the extracted fields.")
-    return {"level": level, "tone": tone, "summary": " ".join(parts),
-            "meaning": ASSESSMENT_GUIDE[level]}
 
 
 def _inject_theme() -> None:
@@ -515,12 +409,27 @@ def render_report(report: FinalReport) -> None:
             "still shown below. You can retry later for the full Investigator and Critic pass."
         )
 
-    st.download_button(
-        "Download full report · JSON",
-        data=report.model_dump_json(indent=2),
-        file_name="rentguard_report.json",
-        mime="application/json",
-    )
+    pdf_column, json_column, _ = st.columns([1.4, 1.25, 2])
+    with pdf_column:
+        try:
+            # Session-local only: never put private lease text/PDFs in a shared cache.
+            fingerprint = sha256(report.model_dump_json().encode()).hexdigest()
+            cached_pdf = st.session_state.get("rentguard_pdf_export")
+            if cached_pdf is None or cached_pdf[0] != fingerprint:
+                cached_pdf = (fingerprint, build_report_pdf(report))
+                st.session_state["rentguard_pdf_export"] = cached_pdf
+            st.download_button(
+                "Download detailed report · PDF", data=cached_pdf[1],
+                file_name="rentguard_report.pdf", mime="application/pdf",
+            )
+        except Exception as exc:
+            logger.error("PDF export failed: %s", type(exc).__name__)
+            st.warning("The PDF couldn't be prepared. Your review and JSON download are still available.")
+    with json_column:
+        st.download_button(
+            "Download full report · JSON", data=report.model_dump_json(indent=2),
+            file_name="rentguard_report.json", mime="application/json",
+        )
 
     st.subheader("1 · Basic lease information")
     st.markdown(
@@ -871,6 +780,7 @@ def _render_result_toolbar() -> None:
                     "rentguard_report",
                     "rentguard_chat",
                     "rentguard_source_name",
+                    "rentguard_pdf_export",
                     "lease_uploader",
                     "lease_sample",
                 ):

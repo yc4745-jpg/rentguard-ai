@@ -4,6 +4,8 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+/tmp/pdfs/
+/output/pdf/rentguard-*-report.pdf
 .streamlit/secrets.toml
 evals/results/*
 !evals/results/README.md

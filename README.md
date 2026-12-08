@@ -12,7 +12,7 @@ The Streamlit app runs on Google Cloud Run with continuous deployment from `main
 2. Optionally expand **Include NYC building history · optional** and enter the building address, borough, and ZIP. Enter the house number separately or paste the full street address into **Street name or full address**. Leave every address field blank for a lease-only review.
 3. Click **Start lease review**. Progress identifies the parser, extraction, cost calculator, Semantic RAG, Investigator, Critic, and any retrieval or housing tools actually invoked.
 4. Read **Basic lease information**, expand items under **Concerns and hidden rules**, and review the **Overall summary**. Unknown amounts remain unresolved rather than becoming zero. Partial processing is disclosed.
-5. Open **Ask RentGuard** for follow-up questions about the report. Source evidence and the technical audit trail are expandable; the report is downloadable as JSON.
+5. Open **Ask RentGuard** for follow-up questions about the report. Download a fully expanded **PDF** for reading or **JSON** for structured data. The PDF includes detailed concerns, questions, building context, assessment explanations, full source evidence, and the audit trail. Exporting uses the existing result and makes no model calls.
 
 Limits: four files, 20 MB per file, 50 pages per PDF, and 200,000 extracted characters per file. Scanned PDFs require OCR before upload. No user accounts, persistent memory, building ranking, or automatic legal verdicts are implemented.
 
