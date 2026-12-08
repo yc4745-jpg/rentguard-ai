@@ -19,4 +19,6 @@ evals/results/*
 !evals/results/prelaunch_hud_regression_2026-12-06/*.json
 !evals/results/post_fallback_regression_2026-12-06/
 !evals/results/post_fallback_regression_2026-12-06/*.json
+!evals/results/expanded_public_2026-12-07/
+!evals/results/expanded_public_2026-12-07/*.json
 

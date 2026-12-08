@@ -22,7 +22,7 @@ A separate frozen live holdout used four new synthetic leases with the Critic en
 
 Four unmodified government lease forms passed 40/40 frozen checks, although two Critic calls timed out. A later two-case HUD regression initially exposed failed extraction. After recovery changes, both cases passed all 22 checks through the full extraction, RAG, Investigator, and Critic path in about 51–56 seconds. Saved reports retain the earlier failures. Blank fields in these public forms test uncertainty handling rather than real-user accuracy.
 
-Later UI, multi-file, and live-HPD changes have automated coverage, but the final two-file browser task still needs manual acceptance. These small evaluations support a course demo; they do not establish broad reliability. We check retrieval evidence and ordering but have not reported precision@k or recall@k.
+A December 7 expansion ran four new NY public forms and a three-file bundle online. All 45 frozen unknown-field checks passed, and the bundle preserved every source. Additional review found fee caps/per-unit charges displayed as definite fees, reassuring summaries despite missing basic information, one agent fallback, and no bundle clarification questions. These failures were outside the frozen score and remain open. The numeric two-file task still needs acceptance. We check retrieval evidence/order but have not reported precision@k or recall@k.
 
 ## Token cost
 

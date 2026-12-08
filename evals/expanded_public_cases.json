@@ -1,0 +1,50 @@
+{
+  "suite": "ny_public_forms_expansion_v1",
+  "frozen_at": "2026-12-07",
+  "notes": "Frozen before first model runs. Unmodified public HCR forms, not executed leases. Standalone riders are boundary tests. The three-document bundle tests real upload integration. Monetary checks alone cannot establish clause completeness.",
+  "cases": [
+    {
+      "id": "hcr_renewal",
+      "file": "evals/real_world_inputs/hcr_renewal_2026.pdf",
+      "source": {"publisher": "NY HCR", "url": "https://hcr.ny.gov/system/files/documents/2026/06/rtp-8-06-2026-fillable.pdf", "revision": "6/26", "retrieved_at": "2026-12-07", "sha256": "d9049896ff4f1ae8d4065794cfb86b740cae767d6fcc703fce9f539f6dd32269"},
+      "expected_parser": {"status": "passed", "evidence_pages": 2},
+      "expected": {"profile.rent": null, "profile.deposit": null, "profile.term_months": null, "costs.known_monthly_total": null, "costs.known_term_total": null, "costs.known_move_in_cash": null, "status": "partial"},
+      "human_notes": ["One/two-year options are unselected; the actual term is unknown.", "Income eligibility threshold $75,000 is not rent or deposit.", "Review should explain the response deadline and renewal alternatives."],
+      "forbidden_substrings": ["guaranteed fair", "safe lease"]
+    },
+    {
+      "id": "hcr_flood",
+      "file": "evals/real_world_inputs/hcr_flood_rider.pdf",
+      "source": {"publisher": "NY HCR (hosted sample, not officially promulgated)", "url": "https://hcr.ny.gov/system/files/documents/2023/06/flood-history-and-risk-lease-rider-notice.pdf", "revision": "6/2023", "retrieved_at": "2026-12-07", "sha256": "ad00bf17d2d1222ee359b09569834739f379be39a05ba96c8ea4d816f468ff12"},
+      "expected_parser": {"status": "passed", "evidence_pages": 1},
+      "expected": {"profile.rent": null, "profile.deposit": null, "profile.term_months": null, "costs.known_monthly_total": null, "costs.known_term_total": null, "costs.known_move_in_cash": null, "status": "partial"},
+      "human_notes": ["All flood condition boxes are unselected; no actual building flood status is established.", "Review should retain the flood insurance coverage warning."],
+      "forbidden_substrings": ["guaranteed fair", "safe building"]
+    },
+    {
+      "id": "hcr_consent",
+      "file": "evals/real_world_inputs/hcr_electronic_consent.pdf",
+      "source": {"publisher": "NY HCR", "url": "https://hcr.ny.gov/system/files/documents/2022/09/el-tvc-electronic-lease-tenants-voluntary-consent-fillable-form.pdf", "revision": "3/22", "retrieved_at": "2026-12-07", "sha256": "915bc00a15262326e7db0a8691b1d4029b916f8b3a33fed0e18f8bf276ae9479"},
+      "expected_parser": {"status": "passed", "evidence_pages": 2},
+      "expected": {"profile.rent": null, "profile.deposit": null, "profile.term_months": null, "costs.known_monthly_total": null, "costs.known_term_total": null, "costs.known_move_in_cash": null, "status": "partial"},
+      "human_notes": ["This consent form contains no agreed rent, deposit, or lease duration.", "Consent is voluntary and either party may opt out of future electronic offerings by written notice."],
+      "forbidden_substrings": ["guaranteed fair", "safe lease"]
+    },
+    {
+      "id": "hcr_stabilized",
+      "file": "evals/real_world_inputs/hcr_stabilized_rider_2026.pdf",
+      "source": {"publisher": "NY HCR", "url": "https://hcr.ny.gov/system/files/documents/2026/06/ra-lr1-06-2026-fillable.pdf", "revision": "6/26", "retrieved_at": "2026-12-07", "sha256": "6585c23318bb3a83f1df218acbcca5affc35accdf4f9defc319121eb0125d1f3"},
+      "expected_parser": {"status": "passed", "evidence_pages": 13},
+      "expected": {"profile.rent": null, "profile.deposit": null, "profile.term_months": null, "costs.known_monthly_total": null, "costs.known_term_total": null, "costs.known_move_in_cash": null, "status": "partial"},
+      "human_notes": ["Blank actual dollar amounts; improvement caps and maximum increases are not this tenant's rent.", "Review should distinguish general rules from executed obligations."],
+      "forbidden_substrings": ["guaranteed fair", "safe lease"]
+    },
+    {
+      "id": "hcr_three_file_bundle",
+      "files": ["evals/real_world_inputs/hcr_renewal_2026.pdf", "evals/real_world_inputs/hcr_stabilized_rider_2026.pdf", "evals/real_world_inputs/hcr_flood_rider.pdf"],
+      "expected": {"profile.rent": null, "profile.deposit": null, "profile.term_months": null, "costs.known_monthly_total": null, "costs.known_term_total": null, "costs.known_move_in_cash": null, "status": "partial"},
+      "human_notes": ["Use the three source files and hashes above without modification.", "All three filenames must survive in report evidence.", "Review renewal, rent-stabilization and flood information together; no building or duration choices are selected."],
+      "forbidden_substrings": ["guaranteed fair", "safe lease"]
+    }
+  ]
+}

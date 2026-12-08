@@ -1,0 +1,159 @@
+{
+  "profile": {
+    "rent": null,
+    "rent_evidence_ids": [],
+    "rent_due_at_move_in": null,
+    "term_months": null,
+    "deposit": null,
+    "deposit_evidence_ids": [],
+    "deposit_due_at_move_in": null,
+    "fixed_monthly_throughout_term": null,
+    "fees": [],
+    "clauses": [
+      {
+        "name": "Electronic Lease Consent and Opt-Out",
+        "summary": "Use of electronic records and signatures for lease execution is voluntary and cannot be required by the owner. Consent applies to subsequent renewals, but either party can opt out of future electronic lease offerings by providing written notice.",
+        "evidence_ids": [
+          "doc1-915bc00a15-p1"
+        ]
+      },
+      {
+        "name": "Change of Information Notification",
+        "summary": "If either the owner or tenant contact information changes, written notice must be provided to the other party and a new consent form must be completed.",
+        "evidence_ids": [
+          "doc1-915bc00a15-p1"
+        ]
+      },
+      {
+        "name": "Proof of Service and Response Retention",
+        "summary": "Parties executing leases electronically remain bound by regulatory window periods and are required to retain proof of service and response, which may be needed in DHCR or court proceedings.",
+        "evidence_ids": [
+          "doc1-915bc00a15-p1"
+        ]
+      }
+    ],
+    "unknown_fields": [
+      "rent",
+      "term_months",
+      "deposit"
+    ],
+    "conflicts": [],
+    "evidence_ids": [
+      "doc1-915bc00a15-p1",
+      "doc1-915bc00a15-p2"
+    ]
+  },
+  "costs": {
+    "known_monthly_total": null,
+    "known_term_total": null,
+    "known_move_in_cash": null,
+    "recurring_fees": [],
+    "one_time_fees": [],
+    "refundable_fees": [],
+    "unknown_fees": [],
+    "complete": false,
+    "monthly_is_partial": true,
+    "term_is_partial": true,
+    "move_in_is_partial": true,
+    "assumptions": [
+      "Term total unavailable: unknown_term.",
+      "Displayed amounts are known subtotals, not complete obligations.",
+      "Move-in cash includes only charges explicitly due at move-in."
+    ],
+    "evidence_ids": []
+  },
+  "building": {
+    "status": "unavailable",
+    "address": null,
+    "building_id": null,
+    "snapshot_id": null,
+    "as_of": null,
+    "window_start": null,
+    "complaint_count": null,
+    "open_violation_count": null,
+    "open_class_c_count": null,
+    "category_counts": {},
+    "data_complete": false,
+    "evidence_ids": []
+  },
+  "findings": [],
+  "questions": [
+    "What is the exact monthly rent, and when is the first payment due?",
+    "What is the initial lease term and renewal period?",
+    "What security deposit amount is required, and when must it be paid?",
+    "Does the payment schedule change during the lease term?",
+    "Which charges are due at signing or move-in?"
+  ],
+  "evidence": [
+    {
+      "id": "doc1-915bc00a15-p1",
+      "source_type": "lease",
+      "source_name": "hcr_electronic_consent.pdf",
+      "locator": "page 1",
+      "text": "EL-TVC (3/22) Page 1 of 2 \nDIVISION OF HOUSING AND COMMUNITY RENEWAL \n92-31 UNION HALL STREET JAMAICA, NEW YORK  11433\nWeb Site: www.hcr.ny.gov\nElectronic Lease Offer: Tenant’s Voluntary Consent \nGeneral Instructions \nPursuant to Chapter 74 of the Laws of 2022 and Section 309 of the State Technology Law, owners of buildings \nand apartments subject to rent stabilization must obtain the voluntary consent of the tenant prior to the use of \nelectronic records to execute a lease or renewal lease. The use of electronic records and signatures is voluntary \nand cannot be required by an owner. \nThe information entered on the Consent form must be consistent with the information entered in the lease offering \nto the tenant. Inconsistencies in information provided on this form and any future submissions to DHCR may be \nreferred for internal review and appropriate administrative action. \nPlease refer to the Operational Bulletin 2022-1 ( hcr.ny.gov/operational-bulletin-2022-1 ) for additional detailed \ninformation. \nFiling Instructions \nGeneral: \nOwners and tenants choosing to execute leases electronically along with all lawful riders, including but not limited \nto the New York City Rent Stabilized Lease Rider and/or the ETPA Standard Lease Addenda, will still be bound \nby the timeframes stipulated by the regulations pertaining to the window periods to offer and respond to a lease \noffering. Both parties will be required to retain proof of service and response as described in the Operational \nBulletin 2022-1 to the electronic lease offering. Additionally, proof may be required in a proceeding before DHCR \nand/or the courts. For specifics on the window periods, see DHCR Fact Sheet #4: Lease Renewal in Rent \nStabilized Apartments.  \nPlease Note: The consent given in this form will apply to all subsequent lease renewal offers during the tenant’s \ntenancy. Both owners and tenants retain the right to opt out of future electronic lease offerings by providing \nwritten notice to the other party. Should either the owner or tenant information change, both owners and tenants \nare required to provide written notice to the other party, and a new consent form should be completed.  \nBEFORE YOU COMPLETE THE FORM AND SERVE ON TENANT \nOwners: This document should be completed by the owner and provided to the tenant to obtain the tenant’s \nvoluntary consent prior to/or concurrent with the electronic lease offering.  The consent form must be \nsigned by both parties and a copy must be provided to the tenant. Please retain a copy of all documents \nfor your records. The Consent Form is NOT required to be served on the Office of Rent Administration. \nTenants: Please review the information entered by the owner before signing the “Tenant’s Statement of Consent” \nand returning the form to the owner.  For informational purposes only, this form has been translated into \nEspañol (Spanish), 中國 - 傳統 (Chinese - Traditional), Русский (Russian), Italiano (Italian), Kreyòl \nAyisyen (Haitian-Creole), 한국어 (Korean), বাংলা (Bengali), אידיש( Yiddish), Polish (Polski), Arabic \n(اﻟﻌَﺮَﺑِﻲ ,)French (Français) and Urdu (اردو ,)and can be found at the DHCR website: hcr.ny.gov",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-915bc00a15-p2",
+      "source_type": "lease",
+      "source_name": "hcr_electronic_consent.pdf",
+      "locator": "page 2",
+      "text": "EL-TVC (3/22) Page 2 of 2 \nSubject Apartment Address: \nNumber/Street Apt. No         City, State, Zip Code \nLease Offered to Tenant(s):      \n    (print name) \nLease Description: (Please select only one)   □ Vacancy lease □ Renewal lease\nOwner/Owner Representative Contact Information: (Please print) \nName(s):        \nEmail Address:          \nMailing Address: \nDa te Owner/Owner Representative Signature(s) \nTenant Contact Information: (Please print) \nName(s):        \nEmail Address:          \nMailing Address: \n  (If different from subject apartment address) \nTenant’s Statement of Consent \nI hereby affirm that I have read this notice and voluntarily consent to an electronic lease offering and \nexecution by the owner of the subject building and apartment. \n   Tenant Name(s) (Please print) \n  Date Tenant Signature(s) (Ink or Electronic) \nSECTION A (All Fields Must Be Completed by the Owner/Owner Representative) \nSECTION B (All Fields Must Be Completed by the Tenant)",
+      "url": null,
+      "as_of": null
+    }
+  ],
+  "audit_events": [
+    {
+      "tool": "parse_documents",
+      "status": "passed",
+      "duration_ms": 112,
+      "detail": "2 evidence items"
+    },
+    {
+      "tool": "extract_lease",
+      "status": "passed",
+      "duration_ms": 3866,
+      "detail": "structured LeaseProfile validated"
+    },
+    {
+      "tool": "calculate_cost",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "Decimal arithmetic completed"
+    },
+    {
+      "tool": "load_building_snapshot",
+      "status": "unavailable",
+      "duration_ms": 0,
+      "detail": "address unavailable; contract-only mode"
+    },
+    {
+      "tool": "semantic_index",
+      "status": "passed",
+      "duration_ms": 432,
+      "detail": "3 chunks indexed"
+    },
+    {
+      "tool": "investigate_core",
+      "status": "fallback",
+      "duration_ms": 8317,
+      "detail": "RuntimeError; deterministic fallback published"
+    },
+    {
+      "tool": "publication_gate",
+      "status": "recorded",
+      "duration_ms": 0,
+      "detail": "Model review was unavailable; deterministic authoritative fallback used"
+    }
+  ],
+  "usage": {
+    "model": "gemini-3.8-flash",
+    "input_tokens": 5963,
+    "cached_input_tokens": 0,
+    "output_tokens": 465,
+    "embedding_tokens": 983
+  },
+  "status": "partial"
+}

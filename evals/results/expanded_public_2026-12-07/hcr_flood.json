@@ -1,0 +1,131 @@
+{
+  "profile": {
+    "rent": null,
+    "rent_evidence_ids": [],
+    "rent_due_at_move_in": null,
+    "term_months": null,
+    "deposit": null,
+    "deposit_evidence_ids": [],
+    "deposit_due_at_move_in": null,
+    "fixed_monthly_throughout_term": null,
+    "fees": [],
+    "clauses": [
+      {
+        "name": "Flood History and Risk Notice",
+        "summary": "Notice under New York State Real Property Law Section 231-b regarding flood history and risk disclosure, informing the tenant that standard renter's insurance typically does not cover flood damage and that flood insurance is available via FEMA's NFIP.",
+        "evidence_ids": [
+          "doc1-ad00bf17d2-p1"
+        ]
+      }
+    ],
+    "unknown_fields": [
+      "rent",
+      "term_months",
+      "deposit"
+    ],
+    "conflicts": [],
+    "evidence_ids": [
+      "doc1-ad00bf17d2-p1"
+    ]
+  },
+  "costs": {
+    "known_monthly_total": null,
+    "known_term_total": null,
+    "known_move_in_cash": null,
+    "recurring_fees": [],
+    "one_time_fees": [],
+    "refundable_fees": [],
+    "unknown_fees": [],
+    "complete": false,
+    "monthly_is_partial": true,
+    "term_is_partial": true,
+    "move_in_is_partial": true,
+    "assumptions": [
+      "Term total unavailable: unknown_term.",
+      "Displayed amounts are known subtotals, not complete obligations.",
+      "Move-in cash includes only charges explicitly due at move-in."
+    ],
+    "evidence_ids": []
+  },
+  "building": {
+    "status": "unavailable",
+    "address": null,
+    "building_id": null,
+    "snapshot_id": null,
+    "as_of": null,
+    "window_start": null,
+    "complaint_count": null,
+    "open_violation_count": null,
+    "open_class_c_count": null,
+    "category_counts": {},
+    "data_complete": false,
+    "evidence_ids": []
+  },
+  "findings": [],
+  "questions": [
+    "Which flood risk or history disclosure option applies to the leased premises?"
+  ],
+  "evidence": [
+    {
+      "id": "doc1-ad00bf17d2-p1",
+      "source_type": "lease",
+      "source_name": "hcr_flood_rider.pdf",
+      "locator": "page 1",
+      "text": "SAMPLE\nTHIS IS A SAMPLE LEASE RIDER/NOTICE\nFLOOD HISTORY AND RISK LEASE RIDER/NOTICE TO RESIDENTIAL TENANTS\nPursuant to and in accordance with New York State Real Property Law Section 231-b, all residential leases shall \nprovide notice of previous flood history and current flood risk of the leased premises.\nThe owner of    (“Leased Premises”)\nhereby provides such notice by checking one of the following options:\n  Any or all of the Leased Premises is located wholly or partially in a Federal Emergency \nManagement Agency (“FEMA”) designated floodplain.\n  Any or all of the Leased Premises is located wholly or partially in the Special Flood Hazard Area \n(“SFHA”; “100-year floodplain”) according to FEMA’s current Flood Insurance Rate Maps for \nthe leased premises’ area.\n  Any or all of the Leased Premises is located wholly or partially in a Moderate Risk Flood Hazard \nArea (“500-year floodplain”) according to FEMA’s current Flood Insurance Rate Maps for the \nleased premises’ area.\n  The leased premises has experienced any flood damage due to a natural flood event, such as \nheavy rainfall, coastal storm surge, tidal inundation, or river overflow, which is detailed as \nfollows (attach addendum if more space is needed):  \n \n \n \n  None of the above conditions apply to any portion of the Leased Premises.\n \nNOTICE TO TENANT: Flood insurance is available to renters through the Federal Emergency Management \nAgency’s (FEMA’s) National Flood Insurance Program (NFIP) to cover your personal property and contents \nin the event of a flood. A standard renter’s insurance policy does not typically cover flood damage.  You are \nencouraged to examine your policy to determine whether you are covered. \nOwner Name (print) \nOwner Signature  Date:  \nTenant Name (print) \nTenant Signature  Date:  \nThis sample lease rider/notice is not a Homes and Community Renewal officially promulgated document. It is \nintended to serve as a model whose content can be replicated by owners of buildings subject to the requirements \nof the law referenced above. \n(6/2023)\nBuilding Address                                                                       Apartment Number",
+      "url": null,
+      "as_of": null
+    }
+  ],
+  "audit_events": [
+    {
+      "tool": "parse_documents",
+      "status": "passed",
+      "duration_ms": 32,
+      "detail": "1 evidence items"
+    },
+    {
+      "tool": "extract_lease",
+      "status": "passed",
+      "duration_ms": 2718,
+      "detail": "structured LeaseProfile validated"
+    },
+    {
+      "tool": "calculate_cost",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "Decimal arithmetic completed"
+    },
+    {
+      "tool": "load_building_snapshot",
+      "status": "unavailable",
+      "duration_ms": 0,
+      "detail": "address unavailable; contract-only mode"
+    },
+    {
+      "tool": "semantic_index",
+      "status": "passed",
+      "duration_ms": 341,
+      "detail": "1 chunks indexed"
+    },
+    {
+      "tool": "investigate_core",
+      "status": "passed",
+      "duration_ms": 36932,
+      "detail": "0 tool calls; critic=on"
+    },
+    {
+      "tool": "publication_gate",
+      "status": "recorded",
+      "duration_ms": 0,
+      "detail": "Critic: pass"
+    }
+  ],
+  "usage": {
+    "model": "gemini-3.8-flash",
+    "input_tokens": 3880,
+    "cached_input_tokens": 0,
+    "output_tokens": 340,
+    "embedding_tokens": 492
+  },
+  "status": "partial"
+}

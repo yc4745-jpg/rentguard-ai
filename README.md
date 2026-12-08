@@ -84,8 +84,11 @@ These five concepts span four groups. The Investigator can choose tools; parsing
 | Same cases after fixes | 4/4 cases; 33/33 checks | Regression result, not a fresh holdout |
 | Four government lease forms | 4/4 cases; 40/40 checks | Authentic public templates; two Critic timeouts used fallback |
 | Latest targeted HUD rerun | 2/2 cases; 22/22 checks | Full extraction/RAG/Investigator/Critic paths completed in about 51–56 seconds on tested commit `715f6b8` |
+| Expanded NY public forms, Dec 7 | 5/5 cases; 45/45 frozen checks | Four new PDFs plus a three-file bundle; additional review found fee misclassification, misleading low-attention summaries, one agent fallback, and missing bundle questions |
 
 See [initial holdout](docs/live_holdout_eval_2026-12-06.md), [post-fix regression](docs/post_fix_regression_2026-12-06.md), [public-form evaluation](docs/public_form_eval_2026-12-06.md), and [latest HUD regression](docs/post_fallback_regression_2026-12-06.md). These are dated results from the recorded versions, not new measurements of every later UI change. The latest automated test run passed 128 tests; the live two-file grader recipe above still needs final manual acceptance on the latest deployment.
+
+The [expanded public-document report](docs/expanded_public_eval_2026-12-07.md) preserves all five raw reports and distinguishes passing frozen checks from additional failures. This is not 100% real-lease accuracy. The three-file public bundle passed source preservation, but the separate numeric two-file grader recipe still needs manual acceptance.
 
 The saved Critic off/on comparison tests one scripted wrong-amount correction. Its other five holdout cases use deterministic costs or HPD checks. It does not establish a live multi-case Gemini quality improvement. Retrieval checks include expected evidence/order; we do not claim a reported precision@k or recall@k benchmark.
 

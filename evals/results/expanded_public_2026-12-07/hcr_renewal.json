@@ -1,0 +1,261 @@
+{
+  "profile": {
+    "rent": null,
+    "rent_evidence_ids": [],
+    "rent_due_at_move_in": null,
+    "term_months": null,
+    "deposit": null,
+    "deposit_evidence_ids": [],
+    "deposit_due_at_move_in": null,
+    "fixed_monthly_throughout_term": null,
+    "fees": [
+      {
+        "name": "Air conditioner charge",
+        "amount": null,
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-d9049896ff-p1"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Appliances charge",
+        "amount": null,
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-d9049896ff-p1"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "421a charge (2.2%)",
+        "amount": null,
+        "category": "monthly",
+        "evidence_ids": [
+          "doc1-d9049896ff-p1"
+        ],
+        "due_at_move_in": null
+      }
+    ],
+    "clauses": [
+      {
+        "name": "Renewal Acceptance Deadline",
+        "summary": "Tenant must sign and return the renewal form within 60 days of service, or face potential eviction proceedings.",
+        "evidence_ids": [
+          "doc1-d9049896ff-p1",
+          "doc1-d9049896ff-p2"
+        ]
+      },
+      {
+        "name": "Lease Term and Conditions",
+        "summary": "Renewal lease must be based on the same terms and conditions as the expiring lease, offering options for a 1-year or 2-year renewal.",
+        "evidence_ids": [
+          "doc1-d9049896ff-p1",
+          "doc1-d9049896ff-p2"
+        ]
+      },
+      {
+        "name": "Security Deposit Limitation",
+        "summary": "Additional security deposit may be required, but an owner can hold no more than one month security deposit total, with any excess refunded.",
+        "evidence_ids": [
+          "doc1-d9049896ff-p1",
+          "doc1-d9049896ff-p2"
+        ]
+      },
+      {
+        "name": "Rent Adjustment and Guidelines",
+        "summary": "Rent, separate charges, and total payment may be adjusted by orders or annual updates of DHCR, the Rent Guidelines Board, or other authorized government agencies.",
+        "evidence_ids": [
+          "doc1-d9049896ff-p1"
+        ]
+      },
+      {
+        "name": "Late Offer Remedy",
+        "summary": "If the renewal offer is made less than 90 days before expiration, tenant has options regarding the effective commencement date and rent increases.",
+        "evidence_ids": [
+          "doc1-d9049896ff-p2"
+        ]
+      },
+      {
+        "name": "Preferential Rent Retention",
+        "summary": "Tenants paying a preferential rent on or after June 14, 2019 retain it for the life of the tenancy, with allowable increases applied to the preferential rent.",
+        "evidence_ids": [
+          "doc1-d9049896ff-p2"
+        ]
+      },
+      {
+        "name": "Fully Executed Copy Requirement",
+        "summary": "Owner must return a fully executed copy within 30 days of receipt; failure to do so bars the owner from actions based on non-renewal.",
+        "evidence_ids": [
+          "doc1-d9049896ff-p2"
+        ]
+      },
+      {
+        "name": "SCRIE and DRIE Exemption",
+        "summary": "Eligible tenants under SCRIE or DRIE may pay a reduced rent adjusted by program orders, subject to income and age/disability requirements.",
+        "evidence_ids": [
+          "doc1-d9049896ff-p1",
+          "doc1-d9049896ff-p2"
+        ]
+      }
+    ],
+    "unknown_fields": [
+      "rent",
+      "term_months",
+      "deposit",
+      "rent_due_at_move_in",
+      "deposit_due_at_move_in",
+      "fixed_monthly_throughout_term"
+    ],
+    "conflicts": [],
+    "evidence_ids": [
+      "doc1-d9049896ff-p1",
+      "doc1-d9049896ff-p2"
+    ]
+  },
+  "costs": {
+    "known_monthly_total": null,
+    "known_term_total": null,
+    "known_move_in_cash": null,
+    "recurring_fees": [],
+    "one_time_fees": [],
+    "refundable_fees": [],
+    "unknown_fees": [
+      {
+        "name": "Air conditioner charge",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-d9049896ff-p1"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "Appliances charge",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-d9049896ff-p1"
+        ],
+        "due_at_move_in": null
+      },
+      {
+        "name": "421a charge (2.2%)",
+        "amount": null,
+        "category": "unknown",
+        "evidence_ids": [
+          "doc1-d9049896ff-p1"
+        ],
+        "due_at_move_in": null
+      }
+    ],
+    "complete": false,
+    "monthly_is_partial": true,
+    "term_is_partial": true,
+    "move_in_is_partial": true,
+    "assumptions": [
+      "Unresolved Air conditioner charge: unknown_amount.",
+      "Unresolved Appliances charge: unknown_amount.",
+      "Unresolved 421a charge (2.2%): unknown_amount.",
+      "Term total unavailable: unknown_term.",
+      "Displayed amounts are known subtotals, not complete obligations.",
+      "Move-in cash includes only charges explicitly due at move-in."
+    ],
+    "evidence_ids": [
+      "doc1-d9049896ff-p1"
+    ]
+  },
+  "building": {
+    "status": "unavailable",
+    "address": null,
+    "building_id": null,
+    "snapshot_id": null,
+    "as_of": null,
+    "window_start": null,
+    "complaint_count": null,
+    "open_violation_count": null,
+    "open_class_c_count": null,
+    "category_counts": {},
+    "data_complete": false,
+    "evidence_ids": []
+  },
+  "findings": [],
+  "questions": [
+    "What is the new legal rent and monthly payment amount for the 1-year or 2-year renewal lease?",
+    "What are the commencement and expiration dates for the renewal lease term?",
+    "What are the amounts charged for separate fees including air conditioner, appliances, and 421a?",
+    "What additional security deposit is required for a 1-year or 2-year renewal?"
+  ],
+  "evidence": [
+    {
+      "id": "doc1-d9049896ff-p1",
+      "source_type": "lease",
+      "source_name": "hcr_renewal_2026.pdf",
+      "locator": "page 1",
+      "text": "RTP-8 (6/26) \nRENEWAL LEASE FORM\nOwners and Tenants should read INSTRUCTIONS TO OWNER and INSTRUCTIONS TO TENANT \non reverse side before filling out or signing this form\nPART A  - OFFER TO TENANT TO RENEW\nDated:  20\nTenant's Signature(s):\nOwner's Signature(s):\nTHIS IS A NOTICE FOR RENEWAL OF LEASE AND RENEWAL LEASE FORM ISSUED UNDER SECTION 2523.5(a) OF \nTHE RENT STABILIZATION CODE. ALL COPIES OF THIS FORM MUST BE SIGNED BELOW AND RETURNED TO YOUR \nLANDLORD WITHIN 60 DAYS.\nDated:  20\n3.  Security Deposit: \n        Current Deposit:  $______________       Additional Deposit Required - 1 year lease:   $___________\n           Additional Deposit Required - 2 year lease:   $___________\n4.  Specify separate charges, if applicable:\n        a.  Air conditioner :   $___________            c.   421a (2.2%):     $___________         Total separate charges: $_____________\n       b.  Appliances        :   $___________          d.   Other: ________________   $_____________         \n5. Different Rent to be charged, if any.  1 year lease $__________,  2 year lease $__________  Agreement attached:  Yes      No   \n6. Tenant shall pay a monthly rent (enter amount from 2F or 5) of $______________ for a 1 year renewal or $ ___________ for a \n    2 year renewal, plus total separate charges (enter amount from 4) $_____________ for a total monthly payment of  \n    $_____________ for a 1 year renewal  or  $____________ for a 2 year renewal. \n7. This renewal lease shall commence on ____________________, which shall not be less than 90 days nor more than 150 days from the \n    date of mailing or personal delivery of this Renewal Lease Form. This Renewal Lease shall terminate on ___________________ (1 year \n    lease) or ____________________ (2 year lease).\n8. This renewal lease is based on the same terms and conditions as your expiring lease.  (See instructions about additional provisions.)\n9. SCRIE and DRIE. Owner and Tenant acknowledge that, as of the date of this renewal, Tenant is entitled to pay a reduced monthly rent in\n    the amount of $ _______________ under the New York City SCRIE program or the New York City DRIE program. The reduced rent may \n    be adjusted by orders of such program. \n10. Leased premises does  , does not   have an operative sprinkler system. If operative, it was last maintained and inspected \n     on ____________________.\nThis form becomes a binding lease renewal when signed by the owner below and returned to the tenant. A rider setting forth the \nrights and obligations of tenants and owners under the Rent Stabilization Law must be attached to this lease when signed by the \nowner and returned to the tenant. The rent, separate charges and total payment provided for in this renewal lease may be increased \nor decreased by order or annual updates of the Division of Housing and Community Renewal (DHCR), the Rent Guidelines Board \n(RGB), or other government agency authorized to fix rents. \nPART B - TENANT'S RESPONSE TO OWNER\nTenant: Check and complete where indicated one of three responses below after reading instructions on reverse side. Then date and sign \nyour response below. You must return this Renewal Lease Form to the owner in person or by regular mail, within 60 days of the date this \nNotice was served upon you by the owner. Your failure to do so may be grounds for the commencement of an action by the owner to evict \nyou from your apartment.\n \n        I (we), the undersigned Tenant(s), accept the offer of a one (1) year renewal lease at a monthly rent of $______________, plus\n separate charges of $______________ for a total monthly payment of $______________.\n       I (we), the undersigned Tenants(s), accept the offer of a two (2) year renewal lease at a monthly rent of $______________, plus\n separate charges of $______________ for a total monthly payment of $______________. \n        I (we) will not renew my (our) lease and I (we) intend to vacate the apartment on the expiration date of the current lease.\n1. The owner hereby notifies you that your lease       \n     will expire on:                 /             /\n   Dated:  ________________________  20_________\n   Tenant's Name(s) and Address:       Owner's /Agent's Name and Address:\n   ___________________________________    __________________________________\n   ___________________________________    __________________________________\n   ___________________________________    __________________________________\nColumn A\nRenewal \nTerm\nColumn B\nLegal Rent on \nSept.30th Preceding \nCommencement\n Date of this \nRenewal Lease\nColumn C\nGuideline % or \nMinimum $ Amount\n(If unknown, check box \nand see below)*  \nColumn D\nApplicable Guideline \nSupplement, if any\nColumn E\nLawful Rent Increase, \n if any, Effective after\n Sept. 30th\nColumn F\nNew Legal Rent\n(If a different rent \nis to be charged,\ncheck box and see item \n5 below) \n1 Year\n2 Years\n$_______________\nSame as above\n(        %) $___________\n(        %) $___________\n$______________\n$______________\n$______________\n$______________\n$_______________\n$_______________\n2. You may renew this lease, for one or two years, at your option, as follows:\n   ___________________________________    __________________________________\n*   If applicable guideline rate is unknown at time offer is made, check box in Column C and enter current guideline which will be\n     subject to adjustment when rates are ordered.",
+      "url": null,
+      "as_of": null
+    },
+    {
+      "id": "doc1-d9049896ff-p2",
+      "source_type": "lease",
+      "source_name": "hcr_renewal_2026.pdf",
+      "locator": "page 2",
+      "text": "RTP-8 (6/26) \nINSTRUCTIONS TO OWNER\nIf you wish to accept this offer to renew your lease, you must complete and sign this Renewal Lease Form in the space provided in PART B \non the reverse side of this Form, and you must return all copies of the signed Lease Form to the owner in person or by regular mail within \n60 days of the date this Form was served upon you. You may wish to make a copy for your own records. If you do not sign and return this \nRenewal Lease Form within the prescribed 60-day period, the owner may have grounds to start proceedings to evict you from your \napartment. \nBefore you complete and sign PART B and return this Renewal Lease Form, be sure to check that all lawful provisions and written \nagreements have been attached by the owner to this Form. Please read all attachments carefully. If such other lawful provisions appear, they \nare part of this lease renewal offer and renewal lease. If there are any lawful agreements between you and the owner, attached copies must be \nsigned by both parties.\nTenants that were paying a preferential rent as of June 14, 2019 or thereafter, retain the preferential rent for the life of the tenancy. Rent \nGuidelines Board increases and other increases allowed by the Rent Stabilization Law are to be applied to the preferential rent.\nAs of July 1, 2026, the total household income for a Senior Citizen Rent Increase Exemption (SCRIE) or Disability Rent Increase \nExemption (DRIE) cannot exceed $75,000. For SCRIE and DRIE, more than 1/3 of the total household income must be paid toward \nrent. For SCRIE, the tenant or tenant's spouse must be 62 years of age or older. For more information, tenants in New York City can \nvisit nyc.gov or call 311. Please refer to DHCR Fact Sheets #20 and #21.\nRegulatory agreements issued and approved by a state or municipal agency or other designated party may provide for actual rents that are \nhigher than legal rents and preferential rents, as long as a government program provides rental assistance for the apartment. The tenant share \nis governed by the agency providing rental assistance and the regulatory agreement. The actual rent must also be separately registered. When \nthe rental assistance ends, either during a tenancy or upon vacancy, the lesser of the lower legal rent or preferential rent plus any lawful \nadjustments or a lower rent established by the regulatory agreement must be charged. This requirement is stated in plain language in DHCR \nNotice RA-LR3, which must be attached to all leases when higher actual rents are being charged.\nYour acceptance of this offer to renew shall constitute a renewal of the present lease for the term of years and rent accepted, subject to any \nother lawful changes which appear in writing on the attachments to this Form, and subject also to payment of the new rent and additional \nsecurity, if any. Such additional security shall be deposited by the owner in the manner provided for on initial occupancy. However, \npursuant to the Housing Stability and Tenant Protection Act of 2019, an owner can hold no more than one month security deposit. \nAnything in excess of one month must be refunded to the tenant.\nPlease refer to the New York City Lease Rider for a summary of tenants' rights and owners' responsibilities.\nState of New York \nDivision of Housing and Community Renewal\nOffice of Rent Administration/Gertz Plaza\n92-31 Union Hall Street\nJamaica, New York 11433\nWeb Site: www.hcr.ny.gov\nAt least two copies of this completed Renewal Lease Form must be mailed to the tenant in occupancy or personally delivered not more than \n150 days and not less than 90 days prior to the end of the tenant's lease term, along with the New York City Lease Rider For Rent Stabilized \nTenants.\nIf the owner offers a Renewal Lease less than 90 days prior to the expiration of the existing lease, the lease term selected by the tenant shall \nbegin at the tenant's option either (1) on the date a renewal lease would have begun had a timely offer been made or (2) on the first rent \npayment date occurring no less than 90 days after the date that the owner does offer the lease to the tenant. The guidelines rate applicable for \nsuch lease shall be no greater than the rate in effect on the commencement date of the lease for which a timely offer should have been made, \nand the increased rental shall not begin before the first rent payment date occurring no less than 90 days after such offer is made.\nThe owner must fully complete PART A on the reverse side of this Form explaining how the new rent has been computed. Any rent increase \nmust not exceed the applicable Rent Guidelines Board adjustment(s) plus other adjustments authorized by the Rent Stabilization Code.\nTenants that were paying a preferential rent as of June 14, 2019 or thereafter, retain the preferential rent for the life of the tenancy. Rent \nGuidelines Board increases and other increases allowed by the Rent Stabilization Law are to be applied to the preferential rent.\nRegulatory agreements issued and approved by a state or municipal agency or other designated party may provide for actual rents that are \nhigher than legal rents and preferential rents, as long as a government program provides rental assistance for the apartment. The tenant share \nis governed by the agency providing rental assistance and the regulatory agreement. The actual rent must also be separately registered. When \nthe rental assistance ends, either during a tenancy or upon vacancy, the lesser of the lower legal rent or preferential rent plus any lawful \nadjustments or a lower rent established by the regulatory agreement must be charged. This requirement is stated in plain language in DHCR \nNotice RA-LR3, which must be attached to all leases when higher actual rents are being charged.\nThis Renewal Lease must be offered on the same terms and conditions as the expiring lease, except for such additional provisions as are \npermitted by law or the Rent Stabilization Code which must be set forth by the owner and attached to this Form. If there are any additional \nlawful agreements between the owner and tenant, a copy signed by both parties must be attached to this Form.\nThe tenant must return to the owner all copies of this Form, completed and signed by the tenant in PART B on the reverse side of this Form.\nThe owner must furnish the tenant with a fully executed copy of this Renewal Lease Form bearing the tenant's and owner's signatures in \nPART B, and a copy of the DHCR New York City Lease Rider, within 30 days of the owner's receipt of this Form signed by the tenant. \nService of this fully executed Form, upon the tenant, constitutes a binding renewal lease. If the owner fails to furnish the tenant with a fully \nexecuted copy of this Form within 30 days of receipt of the Form signed by the tenant, the tenant shall continue to have all rights afforded \nby the Rent Stabilization Law and Code, and the owner will be barred from commencing any action or proceeding against the tenant based \nupon non-renewal of lease.\nINSTRUCTIONS TO TENANT\n(Read Owner's and Tenant's Instructions carefully before completing this Renewal Lease Form)",
+      "url": null,
+      "as_of": null
+    }
+  ],
+  "audit_events": [
+    {
+      "tool": "parse_documents",
+      "status": "passed",
+      "duration_ms": 701,
+      "detail": "2 evidence items"
+    },
+    {
+      "tool": "extract_lease",
+      "status": "passed",
+      "duration_ms": 8531,
+      "detail": "structured LeaseProfile validated"
+    },
+    {
+      "tool": "calculate_cost",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "Decimal arithmetic completed"
+    },
+    {
+      "tool": "load_building_snapshot",
+      "status": "unavailable",
+      "duration_ms": 0,
+      "detail": "address unavailable; contract-only mode"
+    },
+    {
+      "tool": "semantic_index",
+      "status": "passed",
+      "duration_ms": 474,
+      "detail": "7 chunks indexed"
+    },
+    {
+      "tool": "investigate_core",
+      "status": "passed",
+      "duration_ms": 35207,
+      "detail": "0 tool calls; critic=on"
+    },
+    {
+      "tool": "publication_gate",
+      "status": "recorded",
+      "duration_ms": 0,
+      "detail": "Critic: pass"
+    }
+  ],
+  "usage": {
+    "model": "gemini-3.8-flash",
+    "input_tokens": 11715,
+    "cached_input_tokens": 0,
+    "output_tokens": 1355,
+    "embedding_tokens": 2864
+  },
+  "status": "partial"
+}
