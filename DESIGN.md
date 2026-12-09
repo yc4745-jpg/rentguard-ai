@@ -2,7 +2,7 @@
 
 ## User story
 
-As someone looking to rent a place in New York, we want to know how much we will actually spend and what we should pay attention to before signing the lease.Leases can be difficult to understand, and we may not find answers to my specific questions online.  A simple summary may also miss hidden fees or unfavorable terms. RentGuard helps tenants find these issues and shows them where they appear in the lease, so they know what questions to ask before signing.
+As someone looking to rent a place in New York, I want to know how much we will actually spend and what I should pay attention to before signing the lease. Leases can be difficult to understand, and I may not find answers to my specific questions online. A simple summary may also miss hidden fees or unfavorable terms. RentGuard helps tenants find these issues and shows them where they appear in the lease, so they know what questions to ask before signing.
 
 
 
