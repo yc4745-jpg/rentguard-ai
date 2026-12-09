@@ -2,7 +2,7 @@
 
 ## User story
 
-As someone looking to rent a place in New York, I want to know how much we will actually spend and what I should pay attention to before signing the lease. Leases can be difficult to understand, and I may not find answers to my specific questions online. A simple summary may also miss hidden fees or unfavorable terms. RentGuard helps tenants find these issues and shows them where they appear in the lease, so they know what questions to ask before signing.
+As someone looking to rent a place in New York, I want to know how much I will actually spend and what I should pay attention to before signing the lease.Leases can be difficult to understand, and I may not find answers to my specific questions online.  A simple summary may also miss hidden fees or unfavorable terms. RentGuard helps tenants find these issues and shows them where they appear in the lease, so they know what questions to ask before signing.
 
 
 
@@ -46,4 +46,4 @@ We will check whether rental expenses are calculated correctly and whether the r
 
 ## Risks
 
-What I'm most worried about is that when the system can't find the address, tenants will think the building has no record of violations. So I did two offline tests. If the address cannot be found, the system will display that the data is unavailable. If the number of violations is unknown, it cannot be filled in as 0. When address matching fails, the violation count will be left blank and the report will be incomplete. I have checked the code but haven't tested this process in the deployed system yet. I have only tested whether the Critic can correct the monthly rental amount, not whether it can handle address matching failures.
+What I'm most worried about is that when the system can't find the address, tenants will think the building has no record of violations. So I did two offline tests. If the address cannot be found, the system will display that the data is unavailable. If the number of violations is unknown, it cannot be filled in as 0. When address matching fails, the violation count will be left blank and the report will be incomplete. I have checked the code but haven't tested this process in the deployed system yet. We have only tested whether the Critic can correct the monthly rental amount, not whether it can handle address matching failures.
