@@ -586,6 +586,38 @@ _UTILITY_LABELS = (
     ("Heat", re.compile(r"(?i)\b(?:heat|heating)\b")),
     ("Internet", re.compile(r"(?i)\b(?:internet|broadband|wifi|wi-fi)\b")),
 )
+_TENANT_UTILITY_HEADING = re.compile(
+    r"(?i)\btenant\b[^\n]{0,120}\bpay\b[^\n]{0,120}\butilities\b"
+)
+_LANDLORD_UTILITY_HEADING = re.compile(
+    r"(?i)\blandlord\b[^\n]{0,120}\b(?:provide|pay)\b"
+)
+_UTILITY_CHECKBOX = re.compile(
+    r"(?i)\[\s*(?P<mark>x)?\s*\]\s*"
+    r"(?P<name>hot\s+water|electricity|electric|gas|water|heat|internet|cable|phone)\b"
+)
+
+
+def _utility_key(name: str) -> str:
+    value = name.casefold().strip()
+    return {"electric": "electricity", "heating": "heat"}.get(value, value)
+
+
+def _tenant_utility_checkboxes(text: str) -> tuple[set[str], set[str]] | None:
+    """Read only marked options in the tenant section of a checklist."""
+    heading = _TENANT_UTILITY_HEADING.search(text)
+    if heading is None:
+        return None
+    section = text[heading.end():heading.end() + 700]
+    landlord = _LANDLORD_UTILITY_HEADING.search(section)
+    if landlord is not None:
+        section = section[:landlord.start()]
+    options = list(_UTILITY_CHECKBOX.finditer(section))
+    if not options:
+        return None
+    selected = {_utility_key(match.group("name")) for match in options if match.group("mark")}
+    listed = {_utility_key(match.group("name")) for match in options}
+    return selected, listed
 
 
 def _reconcile_unknown_obligations(
@@ -611,11 +643,30 @@ def _reconcile_unknown_obligations(
             and any(item_id in specific_ids for item_id in fee.evidence_ids)
         )
     ]
-    covered = " ".join(fee.name.casefold() for fee in result.fees)
     for item in evidence:
         text = item.text
         if not _RESPONSIBILITY.search(text) or _EXCLUDED_RESPONSIBILITY.search(text):
             continue
+        checked = _tenant_utility_checkboxes(text)
+        if checked is not None:
+            selected, listed = checked
+            result.fees = [
+                fee for fee in result.fees
+                if not (
+                    fee.amount is None and _utility_key(fee.name) in listed - selected
+                    and fee.evidence_ids == [item.id]
+                )
+            ]
+            seen_unknown: set[tuple[str, FeeCategory, tuple[str, ...]]] = set()
+            unique_fees: list[FeeItem] = []
+            for fee in result.fees:
+                key = (_utility_key(fee.name), fee.category, tuple(fee.evidence_ids))
+                if fee.amount is None and _utility_key(fee.name) in listed:
+                    if key in seen_unknown:
+                        continue
+                    seen_unknown.add(key)
+                unique_fees.append(fee)
+            result.fees = unique_fees
         if _ADMIN_UTILITY_FEE.search(text) and not any(
             "admin" in fee.name.casefold() and "utilit" in fee.name.casefold()
             for fee in result.fees
@@ -628,14 +679,20 @@ def _reconcile_unknown_obligations(
                 evidence_ids=[item.id],
             ))
             result.evidence_ids = list(dict.fromkeys([*result.evidence_ids, item.id]))
-            covered += " utility administrative fee"
-        matches = [label for label, pattern in _UTILITY_LABELS if pattern.search(text)]
-        if "Utilities" in matches:
+        if checked is not None:
+            matches = [
+                label for label in ("Electricity", "Gas", "Water", "Heat", "Hot Water", "Internet", "Cable", "Phone")
+                if _utility_key(label) in checked[0]
+            ]
+        else:
+            matches = [label for label, pattern in _UTILITY_LABELS if pattern.search(text)]
+        covered = {_utility_key(fee.name) for fee in result.fees}
+        if checked is None and "Utilities" in matches:
             # A generic Utilities row duplicates more specific extracted rows.
             specific = [label for label in matches if label != "Utilities"]
-            matches = specific if any(label.casefold() in covered for label in specific) else ["Utilities"]
+            matches = specific if any(_utility_key(label) in covered for label in specific) else ["Utilities"]
         for label in matches:
-            if label.casefold() in covered or "utilities" in covered:
+            if _utility_key(label) in covered or "utilities" in covered:
                 continue
             result.fees.append(FeeItem(
                 name=label,
@@ -646,7 +703,7 @@ def _reconcile_unknown_obligations(
                 due_at_move_in=None,
             ))
             result.evidence_ids = list(dict.fromkeys([*result.evidence_ids, item.id]))
-            covered += " " + label.casefold()
+            covered.add(_utility_key(label))
     return result
 
 

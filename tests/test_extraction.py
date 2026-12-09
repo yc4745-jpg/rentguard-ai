@@ -288,6 +288,36 @@ def test_reconciliation_preserves_monthly_utility_admin_fee_without_generic_dupl
     assert all(fee.name != "Utilities" for fee in extracted.fees)
 
 
+def test_tenant_utility_checkboxes_do_not_turn_unchecked_gas_into_a_fee() -> None:
+    source = Evidence(
+        id="lease-checkboxes", source_type=SourceType.LEASE,
+        source_name="Synthetic lease", locator="page 2",
+        text=(
+            "UTILITIES: Tenant shall pay for the following utilities and services:\n"
+            "[   ] Gas [X] Electric [X] Water [X] Heat\n"
+            "The Landlord shall provide and pay for the following services:\n"
+            "[X] Gas [   ] Electric\n"
+            "Tenant shall place utilities in the tenant's name. The landlord "
+            "will charge utility costs with an administrative fee on a monthly basis."
+        ),
+    )
+    initial = profile().model_copy(deep=True)
+    for name in ("Electric", "Electricity", "Gas"):
+        initial.fees.append(FeeItem(
+            name=name, amount=None, category=FeeCategory.MONTHLY,
+            evidence_ids=[source.id],
+        ))
+    extracted = asyncio.run(extract_lease(
+        [evidence_item(), source], StaticExtractionProvider(initial),
+    ))
+    names = [fee.name for fee in extracted.fees]
+    assert "Electric" in names and "Electricity" not in names
+    assert "Gas" not in names
+    assert "Water" in names and "Heat" in names
+    assert "Utilities" not in names
+    assert "Utility administrative fee" in names
+
+
 def test_included_utility_is_not_added_as_unknown_obligation() -> None:
     evidence = [
         evidence_item(),
